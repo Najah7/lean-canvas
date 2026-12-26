@@ -12,7 +12,8 @@ English | [日本語](README.ja.md)
 ## Features
 
 - **Create**: Fill in nine blocks to generate a one-page canvas
-- **Social**: User management and sharing
+- **User Management**: Register and log in users
+- **Sharing**: Share generated canvases with other users
 
 ## Use Cases
 
