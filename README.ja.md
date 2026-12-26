@@ -23,6 +23,7 @@
 ## 競合
 
 - [Lean Canvas AI](https://leancanvasai.com/)
+- [SFIMA CANVAS](https://sfima.jp/app/lean-canvas/)
 
 ## クレジット
 

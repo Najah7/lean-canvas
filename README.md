@@ -23,6 +23,7 @@ English | [日本語](README.ja.md)
 ## Competitors
 
 - [Lean Canvas AI](https://leancanvasai.com/)
+- [SFIMA CANVAS](https://sfima.jp/app/lean-canvas/)
 
 ## Credits
 
