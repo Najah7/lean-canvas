@@ -9,7 +9,7 @@ Next.js 16 (App Router) + TypeScript. This version differs from what you may kno
 ## Repo layout
 
 ```
-app/                 Routes only: render a feature component and set metadata
+app/                 Routes: compose components and set metadata
 features/<feature>/  Code owned by one feature
 shared/              Code used by two or more features
 public/              Static assets
