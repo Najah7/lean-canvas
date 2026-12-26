@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lean_canvas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lean_canvas}
+      POSTGRES_DB: ${POSTGRES_DB:-lean_canvas}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP, because the temporary server used during initialization only listens on the socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  migrate:
+    image: migrate/migrate:v4.19.1
+    profiles: [tools]
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend/db/migrations:/migrations
+    entrypoint:
+      - migrate
+      - -path=/migrations
+      - -database=postgres://${POSTGRES_USER:-lean_canvas}:${POSTGRES_PASSWORD:-lean_canvas}@db:5432/${POSTGRES_DB:-lean_canvas}?sslmode=disable
+
+volumes:
+  db-data:

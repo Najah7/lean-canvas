@@ -1,0 +1,37 @@
+COMPOSE := docker compose
+MIGRATE := $(COMPOSE) run --rm migrate
+
+.PHONY: db/up db/down db/logs db/psql db/reset migrate/create migrate/up migrate/down migrate/version migrate/force
+
+db/up:
+	$(COMPOSE) up -d --wait db
+
+db/down:
+	$(COMPOSE) down
+
+db/logs:
+	$(COMPOSE) logs -f db
+
+db/psql: db/up
+	$(COMPOSE) exec db sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+
+db/reset:
+	$(COMPOSE) down --volumes
+	$(MAKE) db/up migrate/up
+
+migrate/create:
+	@test -n "$(name)" || { echo "usage: make migrate/create name=create_users"; exit 1; }
+	$(COMPOSE) run --rm --no-deps --user "$$(id -u):$$(id -g)" migrate create -ext sql -dir /db/migrations -seq "$(name)"
+
+migrate/up:
+	$(MIGRATE) up
+
+migrate/down:
+	$(MIGRATE) down 1
+
+migrate/version:
+	$(MIGRATE) version
+
+migrate/force:
+	@test -n "$(version)" || { echo "usage: make migrate/force version=1"; exit 1; }
+	$(MIGRATE) force "$(version)"
