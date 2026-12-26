@@ -1,0 +1,28 @@
+basePath: /
+definitions:
+  monitor.HealthResponse:
+    properties:
+      status:
+        example: ok
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Lean Canvas backend API
+  title: Lean Canvas API
+  version: "1.0"
+paths:
+  /monitor/health:
+    get:
+      description: Returns the health status of the server
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/monitor.HealthResponse'
+      summary: Health check
+      tags:
+      - monitor
+swagger: "2.0"
