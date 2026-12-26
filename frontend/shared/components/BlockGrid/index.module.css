@@ -1,0 +1,31 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+}
+
+/*
+ * The `border` shorthand resets border-image, so set the longhands individually.
+ * border-image gets higher specificity so that build-time rule merging cannot override it.
+ */
+.box {
+  border-width: 14px;
+  border-style: solid;
+  border-color: transparent;
+  margin: -7px;
+  min-width: 0;
+}
+.box.even { border-image: url("/images/box/even.webp") 30 stretch; }
+.box.thickLeft { border-image: url("/images/box/thick-left.webp") 30 stretch; }
+.box.thickBottom { border-image: url("/images/box/thick-bottom.webp") 30 stretch; }
+
+@media (max-width: 760px) {
+  .grid {
+    display: flex;
+    flex-direction: column;
+  }
+}
