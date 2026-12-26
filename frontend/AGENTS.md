@@ -1,17 +1,97 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Frontend Guide
 
-## This is NOT the Next.js you know
+Next.js 16 (App Router) + TypeScript. This version differs from what you may know: read the relevant guide in `node_modules/next/dist/docs/` before writing code.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Commands
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+`pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm test` · `pnpm build`
 
-<!-- END:nextjs-agent-rules -->
+## Repo layout
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+```
+app/                 Routes only: render a feature component and set metadata
+features/<feature>/  Code owned by one feature
+shared/              Code used by two or more features
+public/              Static assets
+```
 
-## Next.js upgrade reminders
+- A feature must not import from another feature.
+- Any feature may import from `shared/`. `shared/` must not import from `features/`.
+- `app/` may import from any feature and from `shared/`.
+- If two features need the same code, move it to `shared/`.
 
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+## Components
 
-<!-- END:nextjs-agent-upgrade -->
+### Colocation
+
+Put code as close as possible to where it is used:
+
+| Used by | Location |
+|---|---|
+| One component | Inside that component's directory |
+| Several components in one feature | `features/<feature>/` |
+| Several features | `shared/` |
+
+A child component used by only one parent goes in the parent's `parts/`.
+
+```
+features/<feature>/
+  components/<Component>/
+    index.tsx
+    index.module.css
+    data.ts
+    store.ts
+    i18n/ja.ts
+    parts/<Child>/
+  data/
+  models/
+```
+
+`shared/` uses the same structure (`components/`, `data/`, `models/`).
+
+### Barrel files
+
+- Every `components/` and `parts/` directory has an `index.ts` that re-exports its components, and nothing else.
+- From outside the directory, import through it, one statement per directory: `import { CanvasForm, CanvasLayout } from "./parts";`
+- Code inside a `components/` tree (including its `parts/`) imports another component of the same tree by its direct path (`@/features/canvas/components/CanvasSheet`), not through `index.ts`, to avoid circular imports.
+
+### Parts
+
+- Only the parent component may import from its `parts/`. Siblings, other components and `app/` must not.
+- A part must not import from its parent or siblings. Code they both need goes in `features/<feature>/` or `shared/`.
+- If something else needs a part, do not reach into `parts/`. Widen its scope instead: move it to `features/<feature>/components/`, or to `shared/components/` when another feature needs it.
+
+### Files
+
+Create only the files you need.
+
+| File | Responsibility |
+|---|---|
+| `index.tsx` | The component: rendering and UI events |
+| `index.module.css` | Styles for this component only |
+| `data.ts` | Static data |
+| `store.ts` | State and state changes |
+| `models.ts` | Types and pure functions on them |
+| `i18n/<lang>.ts` | UI text owned by the frontend |
+| `*.test.ts` | Tests, next to the file under test |
+
+- One component, one responsibility. A distinct piece of UI (tabs, a picker, a card) goes in its own part, even if only one parent uses it.
+- One file, one responsibility. When a file takes on more than one, turn it into a directory and split it (`data.ts` → `data/blocks.ts`, `data/frames.ts`).
+- `i18n/` is always a directory, one file per language.
+- Other files are fine if their responsibility is clear from the name (e.g. `storage.ts`: reading and writing the draft).
+
+## Notifications
+
+- To tell the user something from anywhere, call `toast.error(message)` or `toast.info(message)` from `@/shared/notification/toast`. Pass text from `i18n/`.
+- `<Toaster />` is mounted once in `app/layout.tsx`.
+
+## Text and data
+
+- Text owned by the frontend (labels, messages, date formats, page metadata) goes in `i18n/`. Do not hardcode it in components or models.
+- Data that the backend will own stays in `data.ts` / `data/`, written in Japanese for now. It will later be fetched from the API.
+
+## Styles
+
+- Component styles go in `index.module.css`.
+- Decorations reused across screens (textures, frames, brush strokes) go in `app/globals.css`.
+- Do not use the `border` shorthand on elements that use `border-image`: it resets the image.
