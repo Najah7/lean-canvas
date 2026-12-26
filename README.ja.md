@@ -25,4 +25,4 @@
 
 ## クレジット
 
-[Lean Canvas](https://leanstack.com/leancanvas) は Ash Maurya 氏が Business Model Canvas をもとに作成したものです（[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)）。詳しくは [LICENSE-LeanCanvas.md](LICENSE-LeanCanvas.md) を参照してください。
+[Lean Canvas](https://leanstack.com/leancanvas) は Ash Maurya 氏が Business Model Canvas をもとに作成したものです（[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)）。詳しくは [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を参照してください。
