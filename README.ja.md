@@ -1,4 +1,4 @@
-# Lean Canvas Share（仮）
+# Lキャンバス（仮）
 
 [English](README.md) | 日本語
 

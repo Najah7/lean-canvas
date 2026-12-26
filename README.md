@@ -1,4 +1,4 @@
-# Lean Canvas Share (working title)
+# L Canvas (working title)
 
 English | [日本語](README.ja.md)
 
