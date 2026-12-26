@@ -80,6 +80,16 @@ Create only the files you need.
 - `i18n/` is always a directory, one file per language.
 - Other files are fine if their responsibility is clear from the name (e.g. `storage.ts`: reading and writing the draft).
 
+## Comments
+
+Comments are code, and code is written in English. No Japanese in comments, identifiers or test names. Japanese belongs only in `i18n/` text, backend-owned data and test fixtures that need it.
+
+Write a comment only to explain **why**: a constraint, a trade-off or a non-obvious reason the code cannot express.
+
+- Do not describe what the code does. It duplicates the code (breaks SSoT) and drifts out of date.
+- This includes summary doc comments on components, functions and types, section headings and boilerplate left by generators.
+- If code needs a "what" comment, improve its names or structure instead.
+
 ## Notifications
 
 - To tell the user something from anywhere, call `toast.error(message)` or `toast.info(message)` from `@/shared/notification/toast`. Pass text from `i18n/`.
