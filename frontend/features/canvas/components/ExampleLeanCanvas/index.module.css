@@ -1,0 +1,18 @@
+.page {
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 clamp(12px, 2.5vw, 36px) 24px;
+}
+
+.heading {
+  margin: 0 0 18px;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 19px;
+}
