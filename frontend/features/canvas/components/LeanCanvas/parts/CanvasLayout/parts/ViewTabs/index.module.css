@@ -1,0 +1,32 @@
+.tabs {
+  display: none;
+  gap: 8px;
+  padding: 0 16px 14px;
+}
+
+.tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid #f5f4f0;
+  border-radius: 4px;
+  background: transparent;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.tab[aria-pressed="true"] {
+  background: #f5f4f0;
+  color: #1d2740;
+}
+
+@media (max-width: 1000px) {
+  .tabs {
+    display: flex;
+  }
+}

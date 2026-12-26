@@ -1,0 +1,98 @@
+.form {
+  box-sizing: border-box;
+  padding: 24px 24px 28px;
+  color: #1d2740;
+  box-shadow: 0 14px 28px -8px rgba(8, 13, 28, 0.6);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.4;
+}
+
+.lead {
+  margin: 4px 0 18px;
+  color: #465069;
+}
+
+.titleLabel {
+  display: block;
+  font-weight: 700;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 2px solid #8b93a5;
+  background: rgba(255, 255, 255, 0.7);
+  color: #1d2740;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.area {
+  resize: vertical;
+}
+
+.area::placeholder {
+  color: #626a7b;
+  opacity: 1;
+}
+
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.blockLabel {
+  display: inline-block;
+  margin: 0 0 4px -6px;
+  padding: 4px 24px 4px 12px;
+  font-weight: 700;
+}
+
+.sub {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.sub label {
+  flex: none;
+  /* Aligns with the first line of the input. */
+  padding-top: 11px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sub .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.sub .list {
+  field-sizing: content;
+  padding-block: 8px;
+  resize: vertical;
+}
+
+@media (min-width: 1001px) {
+  /* Keeps a long form from stretching the page beyond the canvas height. */
+  .form {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+  }
+}

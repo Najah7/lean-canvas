@@ -1,0 +1,21 @@
+.card {
+  flex: 0 1 330px;
+  box-sizing: border-box;
+  padding: 14px 20px;
+  background: #fbfaf7;
+  color: #1d2740;
+  box-shadow: 0 3px 6px rgba(8, 13, 28, 0.5);
+}
+
+.cardTitle {
+  margin: 0;
+  font-weight: 700;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.cardMeta {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #465069;
+}

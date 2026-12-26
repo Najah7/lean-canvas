@@ -1,0 +1,29 @@
+.split {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  padding: 0 clamp(12px, 2.5vw, 36px) 24px;
+}
+
+.side {
+  flex: 0 0 380px;
+  align-self: stretch;
+  position: relative;
+}
+
+.stage {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+@media (max-width: 1000px) {
+  .side {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .showWrite .stage,
+  .showView .side {
+    display: none;
+  }
+}
