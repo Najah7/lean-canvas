@@ -1,0 +1,72 @@
+.heroSection {
+  padding: 4px clamp(12px, 2.5vw, 36px) 0;
+}
+
+.heroFrame {
+  border-width: clamp(24px, 3.6vw, 52px);
+  box-shadow:
+    0 26px 44px -10px rgba(8, 13, 28, 0.7),
+    0 6px 12px rgba(8, 13, 28, 0.45);
+}
+
+.hero {
+  min-height: clamp(520px, 47vw, 760px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  padding: 32px 20% 13%;
+  text-align: center;
+  color: #1d2740;
+  background: #f3f2ee url("/images/hero/wide.webp") center / cover;
+  box-shadow: inset 0 5px 14px rgba(20, 16, 10, 0.45);
+}
+
+.hero h1 {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: clamp(24px, calc(7px + 4.5vw), 72px);
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+}
+
+.hero p {
+  margin: 0;
+  max-width: 32em;
+  font-size: clamp(16px, 1.35vw, 19px);
+  font-weight: 500;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 28px;
+}
+
+.sub {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: #1d2740;
+  text-underline-offset: 6px;
+}
+
+.sub:hover {
+  color: #b5301c;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    background-image: url("/images/hero/tall.webp");
+    background-size: 100% 100%;
+    padding: 84px 14px 112px;
+  }
+}
