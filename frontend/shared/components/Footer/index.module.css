@@ -1,0 +1,16 @@
+.footer {
+  padding: 28px clamp(16px, 2.5vw, 36px) 36px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #d5dbe8;
+}
+
+.footer p {
+  margin: 0;
+  max-width: 900px;
+}
+
+/* Enlarges the hit area to 44px or more without changing the line height. */
+.footer a {
+  padding-block: 15px;
+}
