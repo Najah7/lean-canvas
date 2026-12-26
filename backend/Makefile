@@ -1,7 +1,7 @@
 .PHONY: dev fmt
 
 dev:
-	go run cmd/api/main.go
+	go tool air
 
 fmt:
 	go fmt ./...
