@@ -16,14 +16,10 @@ const DEFAULT_VALUES: SignupValues = { displayName: "", email: "", password: "" 
 export function SignupForm() {
   const router = useRouter();
   const signup = useSignup({
+    onSuccess: () => router.push("/canvases"),
     onFailure: (failure) => toast.error(failure === "emailTaken" ? i18n("ja", "emailTakenError") : authI18n("ja", "requestFailed")),
   });
   const { register, errors, locked, onSubmit } = useZodForm(signupSchema, DEFAULT_VALUES);
-
-  const submit = onSubmit(async (values) => {
-    await signup(values);
-    router.push("/canvases");
-  });
 
   const termsButton = (text: string) => (
     <button type="button" className={styles.termsLink} onClick={() => toast.info(authI18n("ja", "notReady"))}>
@@ -44,7 +40,7 @@ export function SignupForm() {
         noValidate
         method="post"
         className={styles.form}
-        onSubmit={submit}
+        onSubmit={onSubmit(signup)}
       >
         <TextField
           {...register("displayName")}

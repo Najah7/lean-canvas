@@ -5,16 +5,18 @@ import type { SignupValues } from "@/features/auth/models/credentials";
 export type SignupFailure = "emailTaken" | "requestFailed";
 
 type Options = {
+  onSuccess: () => void;
   onFailure: (failure: SignupFailure) => void;
 };
 
-export function useSignup({ onFailure }: Options) {
+export function useSignup({ onSuccess, onFailure }: Options) {
   const client = useQueryClient();
   const { mutateAsync } = usePostSignup({
     mutation: {
       onSuccess: () => {
         // The cache outlives the session, so the previous user's data would be shown until it is fetched again.
         client.removeQueries();
+        onSuccess();
       },
       onError: (error) => onFailure(error.status === 409 ? "emailTaken" : "requestFailed"),
     },
