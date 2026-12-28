@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The name ties the deploy to the Worker that Terraform creates. Another name would create a second Worker.
+  "name": "lean-canvas",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "lean-canvas" }],
+  // Keep these equal to infra/cloudflare/live/frontend, because a deploy overwrites what Terraform set.
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": false
+}

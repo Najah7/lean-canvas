@@ -9,10 +9,13 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "gen:api": "orval"
+    "gen:api": "orval",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:deploy": "opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.36",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@tanstack/react-query": "^5.109.0",
     "html2canvas-pro": "^2.7.0",
     "jspdf": "^4.2.1",
@@ -30,7 +33,8 @@
     "eslint-config-next": "16.5.3",
     "orval": "^8.57.0",
     "typescript": "^5",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "wrangler": "^4.177.0"
   },
   "packageManager": "pnpm@10.5.2"
 }
