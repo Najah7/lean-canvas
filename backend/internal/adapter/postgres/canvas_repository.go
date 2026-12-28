@@ -14,15 +14,19 @@ type canvasRepository struct {
 	queries *db.Queries
 }
 
-func (r *canvasRepository) FindByID(ctx context.Context, canvasID string) (canvas.Canvas, error) {
-	row, err := r.queries.GetCanvas(ctx, canvasID)
+func (r *canvasRepository) FindByID(ctx context.Context, canvasID, ownerID string) (canvas.Canvas, error) {
+	row, err := r.queries.GetCanvas(ctx, db.GetCanvasParams{ID: canvasID, OwnerID: ownerID})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return canvas.Canvas{}, canvas.ErrCanvasNotFound
 	}
 	if err != nil {
 		return canvas.Canvas{}, err
 	}
-	blockRows, err := r.queries.ListCanvasBlocksByCanvasID(ctx, canvasID)
+	return r.withBlocks(ctx, row)
+}
+
+func (r *canvasRepository) withBlocks(ctx context.Context, row db.GetCanvasRow) (canvas.Canvas, error) {
+	blockRows, err := r.queries.ListCanvasBlocksByCanvasID(ctx, row.ID)
 	if err != nil {
 		return canvas.Canvas{}, err
 	}
@@ -191,9 +195,9 @@ func (r *canvasRepository) Delete(ctx context.Context, canvasID string) error {
 	return err
 }
 
-// The blocks are left out, because only the owner of a deleted canvas is needed.
-func (r *canvasRepository) FindDeletedByID(ctx context.Context, canvasID string) (canvas.Canvas, error) {
-	row, err := r.queries.GetDeletedCanvas(ctx, canvasID)
+// The blocks are left out, because only the existence of a deleted canvas is needed.
+func (r *canvasRepository) FindDeletedByID(ctx context.Context, canvasID, ownerID string) (canvas.Canvas, error) {
+	row, err := r.queries.GetDeletedCanvas(ctx, db.GetDeletedCanvasParams{ID: canvasID, OwnerID: ownerID})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return canvas.Canvas{}, canvas.ErrCanvasNotFound
 	}
@@ -201,6 +205,33 @@ func (r *canvasRepository) FindDeletedByID(ctx context.Context, canvasID string)
 		return canvas.Canvas{}, err
 	}
 	return row2canvas(db.GetCanvasRow(row), canvas.Blocks{}), nil
+}
+
+func (r *canvasRepository) FindByShareToken(ctx context.Context, token string) (canvas.Canvas, error) {
+	row, err := r.queries.GetCanvasByShareToken(ctx, token)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return canvas.Canvas{}, canvas.ErrCanvasNotFound
+	}
+	if err != nil {
+		return canvas.Canvas{}, err
+	}
+	return r.withBlocks(ctx, db.GetCanvasRow(row))
+}
+
+func (r *canvasRepository) SaveShareToken(ctx context.Context, canvasID, token string) error {
+	return r.updateShareToken(ctx, canvasID, &token)
+}
+
+func (r *canvasRepository) DeleteShareToken(ctx context.Context, canvasID string) error {
+	return r.updateShareToken(ctx, canvasID, nil)
+}
+
+func (r *canvasRepository) updateShareToken(ctx context.Context, canvasID string, token *string) error {
+	_, err := r.queries.UpdateCanvasShareToken(ctx, db.UpdateCanvasShareTokenParams{ID: canvasID, ShareToken: token})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return canvas.ErrCanvasNotFound
+	}
+	return err
 }
 
 func (r *canvasRepository) Restore(ctx context.Context, canvasID string) error {
@@ -223,7 +254,12 @@ func (r *canvasRepository) MarkOpened(ctx context.Context, canvasID string) (can
 }
 
 func row2canvas(row db.GetCanvasRow, blocks canvas.Blocks) canvas.Canvas {
+	var shareToken string
+	if row.ShareToken != nil {
+		shareToken = *row.ShareToken
+	}
 	return canvas.Canvas{
+		ShareToken:   shareToken,
 		ID:           row.ID,
 		OwnerID:      row.OwnerID,
 		Title:        row.Title,

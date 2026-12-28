@@ -14,9 +14,9 @@ type fakeCanvasRepository struct {
 	deleted  map[string]Canvas
 }
 
-func (r *fakeCanvasRepository) FindByID(_ context.Context, canvasID string) (Canvas, error) {
+func (r *fakeCanvasRepository) FindByID(_ context.Context, canvasID, ownerID string) (Canvas, error) {
 	canvas, ok := r.canvases[canvasID]
-	if !ok {
+	if !ok || canvas.OwnerID != ownerID {
 		return Canvas{}, ErrCanvasNotFound
 	}
 	return canvas, nil
@@ -70,12 +70,35 @@ func (r *fakeCanvasRepository) Delete(_ context.Context, canvasID string) error 
 	return nil
 }
 
-func (r *fakeCanvasRepository) FindDeletedByID(_ context.Context, canvasID string) (Canvas, error) {
+func (r *fakeCanvasRepository) FindDeletedByID(_ context.Context, canvasID, ownerID string) (Canvas, error) {
 	canvas, ok := r.deleted[canvasID]
-	if !ok {
+	if !ok || canvas.OwnerID != ownerID {
 		return Canvas{}, ErrCanvasNotFound
 	}
 	return canvas, nil
+}
+
+func (r *fakeCanvasRepository) FindByShareToken(_ context.Context, token string) (Canvas, error) {
+	for _, canvas := range r.canvases {
+		if canvas.ShareToken == token {
+			return canvas, nil
+		}
+	}
+	return Canvas{}, ErrCanvasNotFound
+}
+
+func (r *fakeCanvasRepository) SaveShareToken(_ context.Context, canvasID, token string) error {
+	canvas, ok := r.canvases[canvasID]
+	if !ok {
+		return ErrCanvasNotFound
+	}
+	canvas.ShareToken = token
+	r.canvases[canvasID] = canvas
+	return nil
+}
+
+func (r *fakeCanvasRepository) DeleteShareToken(ctx context.Context, canvasID string) error {
+	return r.SaveShareToken(ctx, canvasID, "")
 }
 
 func (r *fakeCanvasRepository) Restore(_ context.Context, canvasID string) error {

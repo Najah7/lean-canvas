@@ -20,6 +20,19 @@ func SeedCanvasPageTestData(t *testing.T) {
 	seed(t, "canvas_pages.sql")
 }
 
+// Shares the canvas of SeedCanvasTestData. Call it after that.
+func SeedSharedCanvasTestData(t *testing.T) {
+	t.Helper()
+	seed(t, "shared_canvas.sql")
+}
+
+// Signs in a user who owns nothing. Call it after SeedCanvasTestData.
+func SeedOtherUserTestData(t *testing.T) *http.Cookie {
+	t.Helper()
+	seed(t, "other_user.sql")
+	return &http.Cookie{Name: "session_id", Value: "other-session"}
+}
+
 func seed(t *testing.T, name string) {
 	t.Helper()
 	root, err := rootDir()

@@ -18,10 +18,11 @@ type Querier interface {
 	DeleteCanvasBlock(ctx context.Context, arg DeleteCanvasBlockParams) (DeleteCanvasBlockRow, error)
 	DeleteCanvasRevision(ctx context.Context, id string) (DeleteCanvasRevisionRow, error)
 	DeleteSession(ctx context.Context, id string) (DeleteSessionRow, error)
-	GetCanvas(ctx context.Context, id string) (GetCanvasRow, error)
+	GetCanvas(ctx context.Context, arg GetCanvasParams) (GetCanvasRow, error)
 	GetCanvasBlock(ctx context.Context, arg GetCanvasBlockParams) (GetCanvasBlockRow, error)
+	GetCanvasByShareToken(ctx context.Context, shareToken string) (GetCanvasByShareTokenRow, error)
 	GetCanvasRevision(ctx context.Context, id string) (GetCanvasRevisionRow, error)
-	GetDeletedCanvas(ctx context.Context, id string) (GetDeletedCanvasRow, error)
+	GetDeletedCanvas(ctx context.Context, arg GetDeletedCanvasParams) (GetDeletedCanvasRow, error)
 	// Expired sessions are returned too, so that the caller can delete them.
 	GetSession(ctx context.Context, id string) (GetSessionRow, error)
 	GetUser(ctx context.Context, email string) (GetUserRow, error)
@@ -39,6 +40,7 @@ type Querier interface {
 	SoftDeleteCanvas(ctx context.Context, id string) (SoftDeleteCanvasRow, error)
 	UpdateCanvas(ctx context.Context, arg UpdateCanvasParams) (UpdateCanvasRow, error)
 	UpdateCanvasBlock(ctx context.Context, arg UpdateCanvasBlockParams) (UpdateCanvasBlockRow, error)
+	UpdateCanvasShareToken(ctx context.Context, arg UpdateCanvasShareTokenParams) (string, error)
 	UpdateSession(ctx context.Context, arg UpdateSessionParams) (UpdateSessionRow, error)
 }
 

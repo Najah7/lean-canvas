@@ -12,7 +12,7 @@ func NewDeleteCanvasUseCase(store Store) *DeleteCanvasUseCase {
 
 func (uc *DeleteCanvasUseCase) Execute(ctx context.Context, userID, canvasID string) error {
 	return uc.store.WithinTx(ctx, func(tx Store) error {
-		if _, err := findOwnedCanvas(ctx, tx, userID, canvasID); err != nil {
+		if _, err := tx.Canvases().FindByID(ctx, canvasID, userID); err != nil {
 			return err
 		}
 		return tx.Canvases().Delete(ctx, canvasID)

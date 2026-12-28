@@ -11,7 +11,7 @@ func NewListRevisionsUseCase(store Store) *ListRevisionsUseCase {
 }
 
 func (uc *ListRevisionsUseCase) Execute(ctx context.Context, userID, canvasID string) ([]RevisionSummary, error) {
-	if _, err := findOwnedCanvas(ctx, uc.store, userID, canvasID); err != nil {
+	if _, err := uc.store.Canvases().FindByID(ctx, canvasID, userID); err != nil {
 		return nil, err
 	}
 	return uc.store.Revisions().FindByCanvasID(ctx, canvasID)

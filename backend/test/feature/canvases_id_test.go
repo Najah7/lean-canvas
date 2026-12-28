@@ -125,3 +125,17 @@ func TestDeleteCanvas(t *testing.T) {
 		})
 	}
 }
+
+func TestGetSomeoneElsesCanvas(t *testing.T) {
+	// Arrange
+	sut := testutil.NewServer(t)
+	testutil.SeedCanvasTestData(t)
+	other := testutil.SeedOtherUserTestData(t)
+	output := testutil.Response{Status: http.StatusNotFound, Body: `{"error": "canvas not found"}`}
+
+	// Act
+	res, body := testutil.Send(t, sut, http.MethodGet, "/api/v1/canvases/canvas-id", "", other)
+
+	// Assert
+	testutil.AssertResponse(t, res, body, output)
+}

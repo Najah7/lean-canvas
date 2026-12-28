@@ -159,6 +159,9 @@ definitions:
       lastOpenedAt:
         example: "2026-12-27T19:00:00+09:00"
         type: string
+      shareToken:
+        description: Left out while the canvas is not shared.
+        type: string
       title:
         example: My idea
         type: string
@@ -285,6 +288,33 @@ definitions:
     required:
     - expiresAt
     - userId
+    type: object
+  SharedCanvasResponse:
+    properties:
+      blocks:
+        $ref: '#/definitions/BlocksResponse'
+      frame:
+        enum:
+        - walnut
+        - gold
+        - oak
+        example: walnut
+        type: string
+      id:
+        example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+        type: string
+      title:
+        example: My idea
+        type: string
+      updatedAt:
+        example: "2026-12-27T19:00:00+09:00"
+        type: string
+    required:
+    - blocks
+    - frame
+    - id
+    - title
+    - updatedAt
     type: object
   SignupRequest:
     properties:
@@ -595,6 +625,67 @@ paths:
       summary: Restore a canvas
       tags:
       - canvas
+  /canvases/{canvas_id}:share:
+    post:
+      description: Issues a token with which anyone can read the canvas. A shared
+        canvas keeps its token
+      parameters:
+      - description: Canvas ID
+        in: path
+        name: canvas_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/CanvasResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Share a canvas
+      tags:
+      - canvas
+  /canvases/{canvas_id}:unshare:
+    post:
+      description: Discards the token, so that links handed out stop working
+      parameters:
+      - description: Canvas ID
+        in: path
+        name: canvas_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Stop sharing a canvas
+      tags:
+      - canvas
   /login:
     post:
       consumes:
@@ -678,6 +769,34 @@ paths:
       summary: Health check
       tags:
       - monitor
+  /shared-canvases:
+    get:
+      description: Returns the current content of the canvas shared with the token,
+        without signing in
+      parameters:
+      - description: Share token
+        in: query
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/SharedCanvasResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Get a shared canvas
+      tags:
+      - canvas
   /signup:
     post:
       consumes:

@@ -55,3 +55,18 @@ func TestRestoreDeletedCanvas(t *testing.T) {
 		t.Errorf("got status %d after restoring", resRestored.StatusCode)
 	}
 }
+
+func TestRestoreSomeoneElsesCanvas(t *testing.T) {
+	// Arrange
+	sut := testutil.NewServer(t)
+	owner := testutil.SeedCanvasTestData(t)
+	other := testutil.SeedOtherUserTestData(t)
+	testutil.Send(t, sut, http.MethodDelete, "/api/v1/canvases/canvas-id", "", owner)
+	output := testutil.Response{Status: http.StatusNotFound, Body: `{"error": "canvas not found"}`}
+
+	// Act
+	res, body := testutil.Send(t, sut, http.MethodPost, "/api/v1/canvases/canvas-id:restore", "", other)
+
+	// Assert
+	testutil.AssertResponse(t, res, body, output)
+}

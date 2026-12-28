@@ -12,12 +12,8 @@ func NewRestoreCanvasUseCase(store Store) *RestoreCanvasUseCase {
 
 func (uc *RestoreCanvasUseCase) Execute(ctx context.Context, userID, canvasID string) error {
 	return uc.store.WithinTx(ctx, func(tx Store) error {
-		canvas, err := tx.Canvases().FindDeletedByID(ctx, canvasID)
-		if err != nil {
+		if _, err := tx.Canvases().FindDeletedByID(ctx, canvasID, userID); err != nil {
 			return err
-		}
-		if canvas.OwnerID != userID {
-			return ErrCanvasNotFound
 		}
 		return tx.Canvases().Restore(ctx, canvasID)
 	})

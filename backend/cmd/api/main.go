@@ -54,6 +54,9 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.
 	getCanvas := rest.NewGetCanvasHandler(canvas.NewGetCanvasUseCase(canvasStore), params)
 	updateCanvas := rest.NewUpdateCanvasHandler(canvas.NewUpdateCanvasUseCase(canvasStore, idGenerator), params)
 	deleteCanvas := rest.NewDeleteCanvasHandler(canvas.NewDeleteCanvasUseCase(canvasStore), params)
+	shareCanvas := rest.NewShareCanvasHandler(canvas.NewShareCanvasUseCase(canvasStore), params)
+	unshareCanvas := rest.NewUnshareCanvasHandler(canvas.NewUnshareCanvasUseCase(canvasStore), params)
+	getSharedCanvas := rest.NewGetSharedCanvasHandler(canvas.NewGetSharedCanvasUseCase(canvasStore))
 	listRevisions := rest.NewListRevisionsHandler(canvas.NewListRevisionsUseCase(canvasStore), params)
 	getRevision := rest.NewGetRevisionHandler(canvas.NewGetRevisionUseCase(canvasStore), params)
 
@@ -80,9 +83,13 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.
 			r.Delete("/{canvasID}", deleteCanvas.Handle)
 			r.Post("/{canvasID}:open", openCanvas.Handle)
 			r.Post("/{canvasID}:restore", restoreCanvas.Handle)
+			r.Post("/{canvasID}:share", shareCanvas.Handle)
+			r.Post("/{canvasID}:unshare", unshareCanvas.Handle)
 			r.Get("/{canvasID}/revisions", listRevisions.Handle)
 			r.Get("/{canvasID}@{revisionID}", getRevision.Handle)
 		})
+
+		r.Get("/shared-canvases", getSharedCanvas.Handle)
 
 		r.Route("/monitor", func(r *chi.Router) {
 			r.Get("/health", rest.HealthHandler)

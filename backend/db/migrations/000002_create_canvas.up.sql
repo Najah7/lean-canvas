@@ -19,7 +19,9 @@ CREATE TABLE canvases (
     created_at     timestamptz NOT NULL DEFAULT now(),
     updated_at     timestamptz NOT NULL DEFAULT now(),
     last_opened_at timestamptz NOT NULL DEFAULT now(),
-    deleted_at     timestamptz
+    deleted_at     timestamptz,
+    -- NULL while the canvas is not shared. Kept readable, so that the owner can copy the link again.
+    share_token    text        UNIQUE
 );
 
 CREATE TABLE canvas_blocks (

@@ -11,5 +11,5 @@ func NewGetCanvasUseCase(store Store) *GetCanvasUseCase {
 }
 
 func (uc *GetCanvasUseCase) Execute(ctx context.Context, userID, canvasID string) (Canvas, error) {
-	return findOwnedCanvas(ctx, uc.store, userID, canvasID)
+	return uc.store.Canvases().FindByID(ctx, canvasID, userID)
 }

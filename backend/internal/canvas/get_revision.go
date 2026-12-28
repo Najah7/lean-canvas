@@ -12,7 +12,7 @@ func NewGetRevisionUseCase(store Store) *GetRevisionUseCase {
 
 // The canvas is returned too, because the title and frame are not versioned.
 func (uc *GetRevisionUseCase) Execute(ctx context.Context, userID, canvasID, revisionID string) (Canvas, Revision, error) {
-	canvas, err := findOwnedCanvas(ctx, uc.store, userID, canvasID)
+	canvas, err := uc.store.Canvases().FindByID(ctx, canvasID, userID)
 	if err != nil {
 		return Canvas{}, Revision{}, err
 	}

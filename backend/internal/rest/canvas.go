@@ -25,6 +25,8 @@ type CanvasResponse struct {
 	CreatedAt    time.Time      `json:"createdAt" example:"2026-12-27T19:00:00+09:00" validate:"required"`
 	UpdatedAt    time.Time      `json:"updatedAt" example:"2026-12-27T19:00:00+09:00" validate:"required"`
 	LastOpenedAt time.Time      `json:"lastOpenedAt" example:"2026-12-27T19:00:00+09:00" validate:"required"`
+	// Left out while the canvas is not shared.
+	ShareToken string `json:"shareToken,omitempty"`
 }
 
 func decodeCanvasBody(w http.ResponseWriter, r *http.Request, dst any) error {
@@ -53,6 +55,7 @@ func writeCanvas(w http.ResponseWriter, status int, c canvas.Canvas) {
 		CreatedAt:    c.CreatedAt,
 		UpdatedAt:    c.UpdatedAt,
 		LastOpenedAt: c.LastOpenedAt,
+		ShareToken:   c.ShareToken,
 	})
 }
 

@@ -23,7 +23,7 @@ VALUES (
     $3,
     $4
 )
-RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at
+RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at, share_token
 `
 
 type CreateCanvasParams struct {
@@ -41,6 +41,7 @@ type CreateCanvasRow struct {
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 	LastOpenedAt time.Time
+	ShareToken   *string
 }
 
 func (q *Queries) CreateCanvas(ctx context.Context, arg CreateCanvasParams) (CreateCanvasRow, error) {
@@ -59,6 +60,7 @@ func (q *Queries) CreateCanvas(ctx context.Context, arg CreateCanvasParams) (Cre
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.LastOpenedAt,
+		&i.ShareToken,
 	)
 	return i, err
 }
@@ -68,7 +70,7 @@ UPDATE canvases
 SET last_opened_at = now()
 WHERE id = $1
   AND deleted_at IS NULL
-RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at
+RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at, share_token
 `
 
 type MarkCanvasOpenedRow struct {
@@ -79,6 +81,7 @@ type MarkCanvasOpenedRow struct {
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 	LastOpenedAt time.Time
+	ShareToken   *string
 }
 
 func (q *Queries) MarkCanvasOpened(ctx context.Context, id string) (MarkCanvasOpenedRow, error) {
@@ -92,6 +95,7 @@ func (q *Queries) MarkCanvasOpened(ctx context.Context, id string) (MarkCanvasOp
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.LastOpenedAt,
+		&i.ShareToken,
 	)
 	return i, err
 }
@@ -101,7 +105,7 @@ UPDATE canvases
 SET deleted_at = NULL
 WHERE id = $1
   AND deleted_at IS NOT NULL
-RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at
+RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at, share_token
 `
 
 type RestoreCanvasRow struct {
@@ -112,6 +116,7 @@ type RestoreCanvasRow struct {
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 	LastOpenedAt time.Time
+	ShareToken   *string
 }
 
 func (q *Queries) RestoreCanvas(ctx context.Context, id string) (RestoreCanvasRow, error) {
@@ -125,6 +130,7 @@ func (q *Queries) RestoreCanvas(ctx context.Context, id string) (RestoreCanvasRo
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.LastOpenedAt,
+		&i.ShareToken,
 	)
 	return i, err
 }
@@ -134,7 +140,7 @@ UPDATE canvases
 SET deleted_at = now()
 WHERE id = $1
   AND deleted_at IS NULL
-RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at
+RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at, share_token
 `
 
 type SoftDeleteCanvasRow struct {
@@ -145,6 +151,7 @@ type SoftDeleteCanvasRow struct {
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 	LastOpenedAt time.Time
+	ShareToken   *string
 }
 
 func (q *Queries) SoftDeleteCanvas(ctx context.Context, id string) (SoftDeleteCanvasRow, error) {
@@ -158,6 +165,7 @@ func (q *Queries) SoftDeleteCanvas(ctx context.Context, id string) (SoftDeleteCa
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.LastOpenedAt,
+		&i.ShareToken,
 	)
 	return i, err
 }
@@ -168,7 +176,7 @@ SET title = $1,
     frame = $2
 WHERE id = $3
   AND deleted_at IS NULL
-RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at
+RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at, share_token
 `
 
 type UpdateCanvasParams struct {
@@ -185,6 +193,7 @@ type UpdateCanvasRow struct {
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 	LastOpenedAt time.Time
+	ShareToken   *string
 }
 
 func (q *Queries) UpdateCanvas(ctx context.Context, arg UpdateCanvasParams) (UpdateCanvasRow, error) {
@@ -198,6 +207,27 @@ func (q *Queries) UpdateCanvas(ctx context.Context, arg UpdateCanvasParams) (Upd
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.LastOpenedAt,
+		&i.ShareToken,
 	)
 	return i, err
+}
+
+const updateCanvasShareToken = `-- name: UpdateCanvasShareToken :one
+UPDATE canvases
+SET share_token = $1
+WHERE id = $2
+  AND deleted_at IS NULL
+RETURNING id
+`
+
+type UpdateCanvasShareTokenParams struct {
+	ShareToken *string
+	ID         string
+}
+
+func (q *Queries) UpdateCanvasShareToken(ctx context.Context, arg UpdateCanvasShareTokenParams) (string, error) {
+	row := q.db.QueryRow(ctx, updateCanvasShareToken, arg.ShareToken, arg.ID)
+	var id string
+	err := row.Scan(&id)
+	return id, err
 }

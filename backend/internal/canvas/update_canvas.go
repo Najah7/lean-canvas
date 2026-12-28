@@ -17,7 +17,7 @@ func (uc *UpdateCanvasUseCase) Execute(ctx context.Context, userID, canvasID str
 		if err := tx.Canvases().Lock(ctx, canvasID); err != nil {
 			return err
 		}
-		current, err := findOwnedCanvas(ctx, tx, userID, canvasID)
+		current, err := tx.Canvases().FindByID(ctx, canvasID, userID)
 		if err != nil {
 			return err
 		}

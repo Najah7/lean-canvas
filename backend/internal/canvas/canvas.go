@@ -12,6 +12,8 @@ type Canvas struct {
 	UpdatedAt time.Time
 	// Moves only when the canvas is opened, not when it is edited.
 	LastOpenedAt time.Time
+	// Empty while the canvas is not shared.
+	ShareToken string
 }
 
 // The times are left zero, because the repository decides them.

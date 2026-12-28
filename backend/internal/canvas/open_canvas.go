@@ -12,7 +12,7 @@ func NewOpenCanvasUseCase(store Store) *OpenCanvasUseCase {
 
 func (uc *OpenCanvasUseCase) Execute(ctx context.Context, userID, canvasID string) (opened Canvas, err error) {
 	err = uc.store.WithinTx(ctx, func(tx Store) error {
-		current, err := findOwnedCanvas(ctx, tx, userID, canvasID)
+		current, err := tx.Canvases().FindByID(ctx, canvasID, userID)
 		if err != nil {
 			return err
 		}

@@ -439,6 +439,97 @@ const docTemplate = `{
                 }
             }
         },
+        "/canvases/{canvas_id}:share": {
+            "post": {
+                "description": "Issues a token with which anyone can read the canvas. A shared canvas keeps its token",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "canvas"
+                ],
+                "summary": "Share a canvas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Canvas ID",
+                        "name": "canvas_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/CanvasResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/canvases/{canvas_id}:unshare": {
+            "post": {
+                "description": "Discards the token, so that links handed out stop working",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "canvas"
+                ],
+                "summary": "Stop sharing a canvas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Canvas ID",
+                        "name": "canvas_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/login": {
             "post": {
                 "description": "Verifies the credentials and sets the session cookie",
@@ -561,6 +652,47 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/HealthResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/shared-canvases": {
+            "get": {
+                "description": "Returns the current content of the canvas shared with the token, without signing in",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "canvas"
+                ],
+                "summary": "Get a shared canvas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Share token",
+                        "name": "token",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/SharedCanvasResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
                         }
                     }
                 }
@@ -857,6 +989,10 @@ const docTemplate = `{
                     "type": "string",
                     "example": "2026-12-27T19:00:00+09:00"
                 },
+                "shareToken": {
+                    "description": "Left out while the canvas is not shared.",
+                    "type": "string"
+                },
                 "title": {
                     "type": "string",
                     "example": "My idea"
@@ -1021,6 +1157,42 @@ const docTemplate = `{
                 "userId": {
                     "type": "string",
                     "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+                }
+            }
+        },
+        "SharedCanvasResponse": {
+            "type": "object",
+            "required": [
+                "blocks",
+                "frame",
+                "id",
+                "title",
+                "updatedAt"
+            ],
+            "properties": {
+                "blocks": {
+                    "$ref": "#/definitions/BlocksResponse"
+                },
+                "frame": {
+                    "type": "string",
+                    "enum": [
+                        "walnut",
+                        "gold",
+                        "oak"
+                    ],
+                    "example": "walnut"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+                },
+                "title": {
+                    "type": "string",
+                    "example": "My idea"
+                },
+                "updatedAt": {
+                    "type": "string",
+                    "example": "2026-12-27T19:00:00+09:00"
                 }
             }
         },

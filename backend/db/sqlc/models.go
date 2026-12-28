@@ -17,6 +17,7 @@ type Canvas struct {
 	UpdatedAt    time.Time
 	LastOpenedAt time.Time
 	DeletedAt    *time.Time
+	ShareToken   *string
 }
 
 type CanvasBlock struct {
