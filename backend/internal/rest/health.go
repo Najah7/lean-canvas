@@ -1,4 +1,4 @@
-package monitor
+package rest
 
 import (
 	"encoding/json"
@@ -9,7 +9,6 @@ type HealthResponse struct {
 	Status string `json:"status" example:"ok"`
 }
 
-// HealthHandler godoc
 // @Summary      Health check
 // @Description  Returns the health status of the server
 // @Tags         monitor
