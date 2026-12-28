@@ -27,13 +27,17 @@ type CanvasResponse struct {
 	LastOpenedAt time.Time      `json:"lastOpenedAt" example:"2026-12-27T19:00:00+09:00" validate:"required"`
 }
 
+func decodeCanvasBody(w http.ResponseWriter, r *http.Request, dst any) error {
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxCanvasBodyBytes))
+	// A misspelled block would otherwise be ignored, and what was written in it lost.
+	decoder.DisallowUnknownFields()
+	return decoder.Decode(dst)
+}
+
 func decodeCanvas(w http.ResponseWriter, r *http.Request) (CanvasRequest, bool) {
 	var req CanvasRequest
-	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxCanvasBodyBytes))
-	// A misspelled block would otherwise be ignored, and the replacement would erase its content.
-	decoder.DisallowUnknownFields()
-	// A request without blocks would otherwise erase every block.
-	if err := decoder.Decode(&req); err != nil || req.Blocks == nil {
+	// A request without blocks is more likely a mistake than an empty canvas.
+	if err := decodeCanvasBody(w, r, &req); err != nil || req.Blocks == nil {
 		WriteError(w, http.StatusBadRequest, "invalid request body")
 		return CanvasRequest{}, false
 	}

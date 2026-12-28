@@ -40,8 +40,8 @@ func (r *Router) Post(pattern string, handler http.HandlerFunc) {
 	r.mux.Post(pattern, handler)
 }
 
-func (r *Router) Put(pattern string, handler http.HandlerFunc) {
-	r.mux.Put(pattern, handler)
+func (r *Router) Patch(pattern string, handler http.HandlerFunc) {
+	r.mux.Patch(pattern, handler)
 }
 
 func (r *Router) Delete(pattern string, handler http.HandlerFunc) {

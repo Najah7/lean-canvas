@@ -13,6 +13,8 @@ type CanvasRepository interface {
 	FindByID(ctx context.Context, canvasID string) (Canvas, error)
 	FindByOwnerID(ctx context.Context, userID string) ([]CanvasSummary, error)
 	Save(ctx context.Context, canvas Canvas) (Canvas, error)
+	// Keeps others from updating the canvas until the transaction ends.
+	Lock(ctx context.Context, canvasID string) error
 	Replace(ctx context.Context, canvasID string, newCanvas Canvas) (Canvas, error)
 	Delete(ctx context.Context, canvasID string) error
 	FindDeletedByID(ctx context.Context, canvasID string) (Canvas, error)

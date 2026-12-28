@@ -1,5 +1,32 @@
 basePath: /api/v1
 definitions:
+  BlocksPatchRequest:
+    properties:
+      channels:
+        type: string
+      costStructure:
+        type: string
+      customerSegments:
+        type: string
+      earlyAdopters:
+        type: string
+      existingAlternatives:
+        type: string
+      highLevelConcept:
+        type: string
+      keyMetrics:
+        type: string
+      problem:
+        type: string
+      revenueStreams:
+        type: string
+      solution:
+        type: string
+      unfairAdvantage:
+        type: string
+      uniqueValueProposition:
+        type: string
+    type: object
   BlocksRequest:
     properties:
       channels:
@@ -75,6 +102,21 @@ definitions:
         type: array
     required:
     - canvases
+    type: object
+  CanvasPatchRequest:
+    properties:
+      blocks:
+        $ref: '#/definitions/BlocksPatchRequest'
+      frame:
+        enum:
+        - walnut
+        - gold
+        - oak
+        example: walnut
+        type: string
+      title:
+        example: My idea
+        type: string
     type: object
   CanvasRequest:
     properties:
@@ -385,22 +427,23 @@ paths:
       summary: Get a canvas
       tags:
       - canvas
-    put:
+    patch:
       consumes:
       - application/json
-      description: Replaces a canvas, and creates a revision when its blocks change
+      description: Changes the given fields of a canvas, and creates a revision when
+        its blocks change
       parameters:
       - description: Canvas ID
         in: path
         name: canvas_id
         required: true
         type: string
-      - description: Canvas
+      - description: Fields to change
         in: body
         name: request
         required: true
         schema:
-          $ref: '#/definitions/CanvasRequest'
+          $ref: '#/definitions/CanvasPatchRequest'
       produces:
       - application/json
       responses:

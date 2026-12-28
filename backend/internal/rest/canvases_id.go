@@ -36,6 +36,13 @@ func (h *GetCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	writeCanvas(w, http.StatusOK, found)
 }
 
+// A field that is left out is not changed.
+type CanvasPatchRequest struct {
+	Title  *string             `json:"title,omitempty" example:"My idea"`
+	Frame  *string             `json:"frame,omitempty" example:"walnut" enums:"walnut,gold,oak"`
+	Blocks *BlocksPatchRequest `json:"blocks,omitempty"`
+}
+
 type UpdateCanvasHandler struct {
 	useCase *canvas.UpdateCanvasUseCase
 	params  URLParams
@@ -46,25 +53,30 @@ func NewUpdateCanvasHandler(useCase *canvas.UpdateCanvasUseCase, params URLParam
 }
 
 // @Summary      Update a canvas
-// @Description  Replaces a canvas, and creates a revision when its blocks change
+// @Description  Changes the given fields of a canvas, and creates a revision when its blocks change
 // @Tags         canvas
 // @Accept       json
 // @Produce      json
 // @Param        canvas_id  path  string  true  "Canvas ID"
-// @Param        request  body  CanvasRequest  true  "Canvas"
+// @Param        request  body  CanvasPatchRequest  true  "Fields to change"
 // @Success      200  {object}  CanvasResponse
 // @Failure      401  {object}  ErrorResponse
 // @Failure      400  {object}  ErrorResponse
 // @Failure      404  {object}  ErrorResponse
 // @Failure      500  {object}  ErrorResponse
-// @Router       /canvases/{canvas_id} [put]
+// @Router       /canvases/{canvas_id} [patch]
 func (h *UpdateCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {
-	req, ok := decodeCanvas(w, r)
-	if !ok {
+	var req CanvasPatchRequest
+	if err := decodeCanvasBody(w, r, &req); err != nil {
+		WriteError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	patch := canvas.CanvasPatch{Title: req.Title, Frame: req.Frame}
+	if req.Blocks != nil {
+		patch.Blocks = canvas.BlocksPatch(*req.Blocks)
+	}
 
-	updated, err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID"), req.Title, req.Frame, canvas.Blocks(*req.Blocks))
+	updated, err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID"), patch)
 	if err != nil {
 		writeCanvasError(w, err)
 		return

@@ -149,69 +149,6 @@ const docTemplate = `{
                     }
                 }
             },
-            "put": {
-                "description": "Replaces a canvas, and creates a revision when its blocks change",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "canvas"
-                ],
-                "summary": "Update a canvas",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Canvas ID",
-                        "name": "canvas_id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "Canvas",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/CanvasRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/CanvasResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    }
-                }
-            },
             "delete": {
                 "description": "Deletes a canvas. It and its revisions can be brought back by restoring it",
                 "consumes": [
@@ -236,6 +173,69 @@ const docTemplate = `{
                 "responses": {
                     "204": {
                         "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "description": "Changes the given fields of a canvas, and creates a revision when its blocks change",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "canvas"
+                ],
+                "summary": "Update a canvas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Canvas ID",
+                        "name": "canvas_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Fields to change",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/CanvasPatchRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/CanvasResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
                     },
                     "401": {
                         "description": "Unauthorized",
@@ -580,6 +580,47 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "BlocksPatchRequest": {
+            "type": "object",
+            "properties": {
+                "channels": {
+                    "type": "string"
+                },
+                "costStructure": {
+                    "type": "string"
+                },
+                "customerSegments": {
+                    "type": "string"
+                },
+                "earlyAdopters": {
+                    "type": "string"
+                },
+                "existingAlternatives": {
+                    "type": "string"
+                },
+                "highLevelConcept": {
+                    "type": "string"
+                },
+                "keyMetrics": {
+                    "type": "string"
+                },
+                "problem": {
+                    "type": "string"
+                },
+                "revenueStreams": {
+                    "type": "string"
+                },
+                "solution": {
+                    "type": "string"
+                },
+                "unfairAdvantage": {
+                    "type": "string"
+                },
+                "uniqueValueProposition": {
+                    "type": "string"
+                }
+            }
+        },
         "BlocksRequest": {
             "type": "object",
             "properties": {
@@ -687,6 +728,27 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/CanvasSummaryResponse"
                     }
+                }
+            }
+        },
+        "CanvasPatchRequest": {
+            "type": "object",
+            "properties": {
+                "blocks": {
+                    "$ref": "#/definitions/BlocksPatchRequest"
+                },
+                "frame": {
+                    "type": "string",
+                    "enum": [
+                        "walnut",
+                        "gold",
+                        "oak"
+                    ],
+                    "example": "walnut"
+                },
+                "title": {
+                    "type": "string",
+                    "example": "My idea"
                 }
             }
         },

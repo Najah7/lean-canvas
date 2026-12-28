@@ -38,6 +38,13 @@ func (r *fakeCanvasRepository) Save(_ context.Context, canvas Canvas) (Canvas, e
 	return canvas, nil
 }
 
+func (r *fakeCanvasRepository) Lock(_ context.Context, canvasID string) error {
+	if _, ok := r.canvases[canvasID]; !ok {
+		return ErrCanvasNotFound
+	}
+	return nil
+}
+
 func (r *fakeCanvasRepository) Replace(_ context.Context, canvasID string, canvas Canvas) (Canvas, error) {
 	if _, ok := r.canvases[canvasID]; !ok {
 		return Canvas{}, ErrCanvasNotFound

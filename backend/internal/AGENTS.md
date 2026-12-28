@@ -44,6 +44,7 @@ Every method, and every use case's `Execute`, takes `ctx context.Context` first.
 | `Save(XXX)` | Persists a new value. Pass a value built by its constructor. |
 | `Replace(xxxID, newXXX XXX)` | Updates by ID. The use case decides what changes; the repository only replaces the stored values and ignores any field that is not updatable. |
 | `Delete(xxxID)` | Deletes by ID. |
+| `Lock(xxxID)` | Holds the row until the transaction ends. Call it before reading values that the write depends on. |
 
 ### Transactions
 

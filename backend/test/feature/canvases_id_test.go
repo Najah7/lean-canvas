@@ -47,13 +47,33 @@ func TestUpdateCanvas(t *testing.T) {
 		output testutil.Response
 	}{
 		{
-			name:   "updated",
-			input:  testutil.Request{Method: http.MethodPut, Path: "/api/v1/canvases/canvas-id", Body: `{"title": "t", "frame": "gold", "blocks": {"solution": "s"}}`},
-			output: testutil.Response{Status: http.StatusOK, Body: `{"id": "canvas-id", "title": "t", "frame": "gold", "blocks": {"problem": "", "customerSegments": "", "uniqueValueProposition": "", "solution": "s", "channels": "", "revenueStreams": "", "costStructure": "", "keyMetrics": "", "unfairAdvantage": "", "existingAlternatives": "", "earlyAdopters": "", "highLevelConcept": ""}, "createdAt": "<time>", "updatedAt": "<time>", "lastOpenedAt": "<time>"}`},
+			name:   "every kind of field",
+			input:  testutil.Request{Method: http.MethodPatch, Path: "/api/v1/canvases/canvas-id", Body: `{"title": "t", "frame": "gold", "blocks": {"solution": "s"}}`},
+			output: testutil.Response{Status: http.StatusOK, Body: `{"id": "canvas-id", "title": "t", "frame": "gold", "blocks": {"problem": "new", "customerSegments": "", "uniqueValueProposition": "", "solution": "s", "channels": "", "revenueStreams": "", "costStructure": "", "keyMetrics": "", "unfairAdvantage": "", "existingAlternatives": "", "earlyAdopters": "", "highLevelConcept": ""}, "createdAt": "<time>", "updatedAt": "<time>", "lastOpenedAt": "<time>"}`},
+		},
+		{
+			name:   "title only",
+			input:  testutil.Request{Method: http.MethodPatch, Path: "/api/v1/canvases/canvas-id", Body: `{"title": "t"}`},
+			output: testutil.Response{Status: http.StatusOK, Body: `{"id": "canvas-id", "title": "t", "frame": "oak", "blocks": {"problem": "new", "customerSegments": "", "uniqueValueProposition": "", "solution": "", "channels": "", "revenueStreams": "", "costStructure": "", "keyMetrics": "", "unfairAdvantage": "", "existingAlternatives": "", "earlyAdopters": "", "highLevelConcept": ""}, "createdAt": "<time>", "updatedAt": "<time>", "lastOpenedAt": "<time>"}`},
+		},
+		{
+			name:   "cleared block",
+			input:  testutil.Request{Method: http.MethodPatch, Path: "/api/v1/canvases/canvas-id", Body: `{"blocks": {"problem": ""}}`},
+			output: testutil.Response{Status: http.StatusOK, Body: `{"id": "canvas-id", "title": "My idea", "frame": "oak", "blocks": {"problem": "", "customerSegments": "", "uniqueValueProposition": "", "solution": "", "channels": "", "revenueStreams": "", "costStructure": "", "keyMetrics": "", "unfairAdvantage": "", "existingAlternatives": "", "earlyAdopters": "", "highLevelConcept": ""}, "createdAt": "<time>", "updatedAt": "<time>", "lastOpenedAt": "<time>"}`},
+		},
+		{
+			name:   "unknown frame",
+			input:  testutil.Request{Method: http.MethodPatch, Path: "/api/v1/canvases/canvas-id", Body: `{"frame": "steel"}`},
+			output: testutil.Response{Status: http.StatusBadRequest, Body: `{"error": "frame must be walnut, gold or oak"}`},
+		},
+		{
+			name:   "misspelled block",
+			input:  testutil.Request{Method: http.MethodPatch, Path: "/api/v1/canvases/canvas-id", Body: `{"blocks": {"problme": "p"}}`},
+			output: testutil.Response{Status: http.StatusBadRequest, Body: `{"error": "invalid request body"}`},
 		},
 		{
 			name:   "unknown canvas",
-			input:  testutil.Request{Method: http.MethodPut, Path: "/api/v1/canvases/unknown", Body: `{"frame": "gold", "blocks": {}}`},
+			input:  testutil.Request{Method: http.MethodPatch, Path: "/api/v1/canvases/unknown", Body: `{"title": "t"}`},
 			output: testutil.Response{Status: http.StatusNotFound, Body: `{"error": "canvas not found"}`},
 		},
 	}

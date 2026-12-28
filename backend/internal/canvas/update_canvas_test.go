@@ -9,9 +9,10 @@ import (
 
 func TestUpdateCanvas(t *testing.T) {
 	type updateInput struct {
-		userID, title string
-		blocks        Blocks
+		userID         string
+		title, problem *string
 	}
+	oldText, newText := "old", "new"
 	failure := errors.New("failure")
 	tests := []struct {
 		name            string
@@ -23,24 +24,24 @@ func TestUpdateCanvas(t *testing.T) {
 	}{
 		{
 			name:            "changed blocks make a revision",
-			input:           updateInput{userID: "user-id", title: "old", blocks: Blocks{Problem: "new"}},
+			input:           updateInput{userID: "user-id", problem: &newText},
 			outputTitle:     "old",
 			outputRevisions: []Revision{{ID: "id-1", CanvasID: "canvas-id", Blocks: Blocks{Problem: "new"}}},
 		},
 		{
 			name:        "same blocks make no revision",
-			input:       updateInput{userID: "user-id", title: "new", blocks: Blocks{Problem: "old"}},
+			input:       updateInput{userID: "user-id", title: &newText, problem: &oldText},
 			outputTitle: "new",
 		},
 		{
 			name:        "someone else's canvas",
-			input:       updateInput{userID: "other-id", title: "new", blocks: Blocks{}},
+			input:       updateInput{userID: "other-id", title: &newText},
 			outputErr:   ErrCanvasNotFound,
 			outputTitle: "old",
 		},
 		{
 			name:        "revision cannot be saved",
-			input:       updateInput{userID: "user-id", title: "new", blocks: Blocks{Problem: "new"}},
+			input:       updateInput{userID: "user-id", title: &newText, problem: &newText},
 			writeErr:    failure,
 			outputErr:   failure,
 			outputTitle: "old",
@@ -57,7 +58,8 @@ func TestUpdateCanvas(t *testing.T) {
 			sut := NewUpdateCanvasUseCase(store, &fakeIDGenerator{})
 
 			// Act
-			_, err := sut.Execute(context.Background(), tt.input.userID, "canvas-id", tt.input.title, "oak", tt.input.blocks)
+			patch := CanvasPatch{Title: tt.input.title, Blocks: BlocksPatch{Problem: tt.input.problem}}
+			_, err := sut.Execute(context.Background(), tt.input.userID, "canvas-id", patch)
 
 			// Assert
 			if !errors.Is(err, tt.outputErr) {

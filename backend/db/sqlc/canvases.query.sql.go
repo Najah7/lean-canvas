@@ -119,3 +119,18 @@ func (q *Queries) ListCanvasesByOwnerID(ctx context.Context, ownerID string) ([]
 	}
 	return items, nil
 }
+
+const lockCanvas = `-- name: LockCanvas :one
+SELECT id
+FROM canvases
+WHERE id = $1
+  AND deleted_at IS NULL
+FOR UPDATE
+`
+
+func (q *Queries) LockCanvas(ctx context.Context, id string) (string, error) {
+	row := q.db.QueryRow(ctx, lockCanvas, id)
+	var id_2 string
+	err := row.Scan(&id_2)
+	return id_2, err
+}

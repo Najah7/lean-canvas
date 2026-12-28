@@ -11,18 +11,21 @@ func NewUpdateCanvasUseCase(store Store, idGenerator IDGenerator) *UpdateCanvasU
 	return &UpdateCanvasUseCase{store: store, idGenerator: idGenerator}
 }
 
-func (uc *UpdateCanvasUseCase) Execute(ctx context.Context, userID, canvasID, title, frame string, blocks Blocks) (updated Canvas, err error) {
-	canvas, err := NewCanvas(canvasID, userID, title, frame, blocks)
-	if err != nil {
-		return Canvas{}, err
-	}
-
+func (uc *UpdateCanvasUseCase) Execute(ctx context.Context, userID, canvasID string, patch CanvasPatch) (updated Canvas, err error) {
 	err = uc.store.WithinTx(ctx, func(tx Store) error {
+		// Locked before reading, so that a concurrent update is not undone by the values read here.
+		if err := tx.Canvases().Lock(ctx, canvasID); err != nil {
+			return err
+		}
 		current, err := findOwnedCanvas(ctx, tx, userID, canvasID)
 		if err != nil {
 			return err
 		}
-		updated, err = tx.Canvases().Replace(ctx, canvasID, canvas)
+		patched, err := current.Apply(patch)
+		if err != nil {
+			return err
+		}
+		updated, err = tx.Canvases().Replace(ctx, canvasID, patched)
 		if err != nil {
 			return err
 		}

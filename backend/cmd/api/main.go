@@ -76,7 +76,7 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.
 			r.Post("/", createCanvas.Handle)
 			r.Get("/", listCanvases.Handle)
 			r.Get("/{canvasID}", getCanvas.Handle)
-			r.Put("/{canvasID}", updateCanvas.Handle)
+			r.Patch("/{canvasID}", updateCanvas.Handle)
 			r.Delete("/{canvasID}", deleteCanvas.Handle)
 			r.Post("/{canvasID}:open", openCanvas.Handle)
 			r.Post("/{canvasID}:restore", restoreCanvas.Handle)

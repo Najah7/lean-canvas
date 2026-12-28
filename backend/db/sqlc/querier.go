@@ -32,6 +32,7 @@ type Querier interface {
 	ListCanvasRevisionBlocksByRevisionID(ctx context.Context, revisionID string) ([]ListCanvasRevisionBlocksByRevisionIDRow, error)
 	ListCanvasRevisionsByCanvasID(ctx context.Context, canvasID string) ([]ListCanvasRevisionsByCanvasIDRow, error)
 	ListCanvasesByOwnerID(ctx context.Context, ownerID string) ([]ListCanvasesByOwnerIDRow, error)
+	LockCanvas(ctx context.Context, id string) (string, error)
 	MarkCanvasOpened(ctx context.Context, id string) (MarkCanvasOpenedRow, error)
 	RestoreCanvas(ctx context.Context, id string) (RestoreCanvasRow, error)
 	SoftDeleteCanvas(ctx context.Context, id string) (SoftDeleteCanvasRow, error)

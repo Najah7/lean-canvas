@@ -92,6 +92,14 @@ func (r *canvasRepository) Save(ctx context.Context, newCanvas canvas.Canvas) (c
 	return row2canvas(db.GetCanvasRow(row), newCanvas.Blocks), nil
 }
 
+func (r *canvasRepository) Lock(ctx context.Context, canvasID string) error {
+	_, err := r.queries.LockCanvas(ctx, canvasID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return canvas.ErrCanvasNotFound
+	}
+	return err
+}
+
 func (r *canvasRepository) Replace(ctx context.Context, canvasID string, newCanvas canvas.Canvas) (canvas.Canvas, error) {
 	// The canvas is updated first, so that its row lock serializes concurrent replacements of the blocks.
 	row, err := r.queries.UpdateCanvas(ctx, db.UpdateCanvasParams{ID: canvasID, Title: newCanvas.Title, Frame: string(newCanvas.Frame)})
