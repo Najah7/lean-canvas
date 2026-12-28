@@ -6,7 +6,14 @@
  * OpenAPI spec version: 1.0
  */
 
+export * from './blocksBody';
+export * from './canvasListResponse';
+export * from './canvasRequest';
+export * from './canvasResponse';
+export * from './canvasSummaryResponse';
 export * from './credentialsRequest';
 export * from './errorResponse';
 export * from './healthResponse';
+export * from './revisionListResponse';
+export * from './revisionSummaryResponse';
 export * from './sessionResponse';
