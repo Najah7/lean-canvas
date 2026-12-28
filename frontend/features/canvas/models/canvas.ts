@@ -38,6 +38,10 @@ export function isBlank(value: string): boolean {
   return value.trim() === "";
 }
 
+export function displayTitle(title: string, untitled: string): string {
+  return isBlank(title) ? untitled : title;
+}
+
 export function countEmptyBlocks({ blocks }: Pick<CanvasContent, "blocks">): number {
   return BLOCKS.filter(({ key }) => isBlank(blocks[key])).length;
 }

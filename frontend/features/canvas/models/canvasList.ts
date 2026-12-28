@@ -1,4 +1,4 @@
-import { isBlank, type LeanCanvas } from "@/features/canvas/models/canvas";
+import { displayTitle, type LeanCanvas } from "@/features/canvas/models/canvas";
 
 export type SortKey = "opened" | "name";
 export type ListView = "picture" | "row";
@@ -15,7 +15,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export type ListedCanvas = LeanCanvas & { displayName: string };
 
 export function toListed(canvas: LeanCanvas, untitled: string): ListedCanvas {
-  return { ...canvas, displayName: isBlank(canvas.title) ? untitled : canvas.title };
+  return { ...canvas, displayName: displayTitle(canvas.title, untitled) };
 }
 
 const time = (iso: string) => Date.parse(iso) || 0;

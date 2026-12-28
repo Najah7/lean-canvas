@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countEmptyBlocks, emptyContent } from "./canvas";
+import { countEmptyBlocks, displayTitle, emptyContent } from "./canvas";
 
 describe("countEmptyBlocks", () => {
   it("is 9 initially", () => {
@@ -27,5 +27,15 @@ describe("countEmptyBlocks", () => {
       canvas.blocks[key] = "a";
     }
     expect(countEmptyBlocks(canvas)).toBe(0);
+  });
+});
+
+describe("displayTitle", () => {
+  it.each([
+    ["", "Untitled"],
+    [" 　\n", "Untitled"],
+    [" shop ", " shop "],
+  ])("shows %j as %j", (title, shown) => {
+    expect(displayTitle(title, "Untitled")).toBe(shown);
   });
 });
