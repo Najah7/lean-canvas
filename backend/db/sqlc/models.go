@@ -8,6 +8,49 @@ import (
 	"time"
 )
 
+type CanvasBlock struct {
+	CanvasID     string
+	BlockTypeKey string
+	Content      string
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+}
+
+type CanvasBlockType struct {
+	Key       string
+	ParentKey *string
+	Number    *int16
+	Name      string
+	Prompt    *string
+	Guide     *string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+type CanvasRevision struct {
+	ID        string
+	CanvasID  string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+type CanvasRevisionBlock struct {
+	RevisionID   string
+	BlockTypeKey string
+	Content      string
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+}
+
+type Canvase struct {
+	ID        string
+	UserID    string
+	Title     string
+	Frame     string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
 type Session struct {
 	ID        string
 	UserID    string

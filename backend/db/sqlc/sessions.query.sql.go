@@ -7,24 +7,25 @@ package db
 
 import (
 	"context"
+	"time"
 )
 
 const getSession = `-- name: GetSession :one
-SELECT id, user_id, expires_at, created_at, updated_at
+SELECT id, user_id, expires_at
 FROM sessions
 WHERE id = $1
 `
 
+type GetSessionRow struct {
+	ID        string
+	UserID    string
+	ExpiresAt time.Time
+}
+
 // Expired sessions are returned too, so that the caller can delete them.
-func (q *Queries) GetSession(ctx context.Context, id string) (Session, error) {
+func (q *Queries) GetSession(ctx context.Context, id string) (GetSessionRow, error) {
 	row := q.db.QueryRow(ctx, getSession, id)
-	var i Session
-	err := row.Scan(
-		&i.ID,
-		&i.UserID,
-		&i.ExpiresAt,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
+	var i GetSessionRow
+	err := row.Scan(&i.ID, &i.UserID, &i.ExpiresAt)
 	return i, err
 }

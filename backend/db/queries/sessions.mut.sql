@@ -9,15 +9,15 @@ VALUES (
     @user_id,
     @expires_at
 )
-RETURNING *;
+RETURNING id, user_id, expires_at;
 
 -- name: UpdateSession :one
 UPDATE sessions
 SET expires_at = @expires_at
 WHERE id = @id
-RETURNING *;
+RETURNING id, user_id, expires_at;
 
 -- name: DeleteSession :one
 DELETE FROM sessions
 WHERE id = @id
-RETURNING *;
+RETURNING id, user_id, expires_at;

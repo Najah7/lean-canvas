@@ -86,26 +86,29 @@ func (r *postgresSessionRepository) FindByID(ctx context.Context, sessionID stri
 }
 
 func (r *postgresSessionRepository) Save(ctx context.Context, session auth.Session) (auth.Session, error) {
-	return row2session(r.queries.CreateSession(ctx, db.CreateSessionParams{
+	row, err := r.queries.CreateSession(ctx, db.CreateSessionParams{
 		ID:        session.ID,
 		UserID:    session.UserID,
 		ExpiresAt: session.Expiry,
-	}))
+	})
+	return row2session(db.GetSessionRow(row), err)
 }
 
 func (r *postgresSessionRepository) Replace(ctx context.Context, sessionID string, newSession auth.Session) (auth.Session, error) {
-	return row2session(r.queries.UpdateSession(ctx, db.UpdateSessionParams{
+	row, err := r.queries.UpdateSession(ctx, db.UpdateSessionParams{
 		ID:        sessionID,
 		ExpiresAt: newSession.Expiry,
-	}))
+	})
+	return row2session(db.GetSessionRow(row), err)
 }
 
 func (r *postgresSessionRepository) Delete(ctx context.Context, sessionID string) error {
-	_, err := row2session(r.queries.DeleteSession(ctx, sessionID))
+	row, err := r.queries.DeleteSession(ctx, sessionID)
+	_, err = row2session(db.GetSessionRow(row), err)
 	return err
 }
 
-func row2session(row db.Session, err error) (auth.Session, error) {
+func row2session(row db.GetSessionRow, err error) (auth.Session, error) {
 	if errors.Is(err, pgx.ErrNoRows) {
 		return auth.NewEmptySession(), auth.ErrSessionNotFound
 	}

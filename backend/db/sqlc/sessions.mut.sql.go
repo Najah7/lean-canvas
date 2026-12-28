@@ -21,7 +21,7 @@ VALUES (
     $2,
     $3
 )
-RETURNING id, user_id, expires_at, created_at, updated_at
+RETURNING id, user_id, expires_at
 `
 
 type CreateSessionParams struct {
@@ -30,35 +30,35 @@ type CreateSessionParams struct {
 	ExpiresAt time.Time
 }
 
-func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) (Session, error) {
+type CreateSessionRow struct {
+	ID        string
+	UserID    string
+	ExpiresAt time.Time
+}
+
+func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) (CreateSessionRow, error) {
 	row := q.db.QueryRow(ctx, createSession, arg.ID, arg.UserID, arg.ExpiresAt)
-	var i Session
-	err := row.Scan(
-		&i.ID,
-		&i.UserID,
-		&i.ExpiresAt,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
+	var i CreateSessionRow
+	err := row.Scan(&i.ID, &i.UserID, &i.ExpiresAt)
 	return i, err
 }
 
 const deleteSession = `-- name: DeleteSession :one
 DELETE FROM sessions
 WHERE id = $1
-RETURNING id, user_id, expires_at, created_at, updated_at
+RETURNING id, user_id, expires_at
 `
 
-func (q *Queries) DeleteSession(ctx context.Context, id string) (Session, error) {
+type DeleteSessionRow struct {
+	ID        string
+	UserID    string
+	ExpiresAt time.Time
+}
+
+func (q *Queries) DeleteSession(ctx context.Context, id string) (DeleteSessionRow, error) {
 	row := q.db.QueryRow(ctx, deleteSession, id)
-	var i Session
-	err := row.Scan(
-		&i.ID,
-		&i.UserID,
-		&i.ExpiresAt,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
+	var i DeleteSessionRow
+	err := row.Scan(&i.ID, &i.UserID, &i.ExpiresAt)
 	return i, err
 }
 
@@ -66,7 +66,7 @@ const updateSession = `-- name: UpdateSession :one
 UPDATE sessions
 SET expires_at = $1
 WHERE id = $2
-RETURNING id, user_id, expires_at, created_at, updated_at
+RETURNING id, user_id, expires_at
 `
 
 type UpdateSessionParams struct {
@@ -74,15 +74,15 @@ type UpdateSessionParams struct {
 	ID        string
 }
 
-func (q *Queries) UpdateSession(ctx context.Context, arg UpdateSessionParams) (Session, error) {
+type UpdateSessionRow struct {
+	ID        string
+	UserID    string
+	ExpiresAt time.Time
+}
+
+func (q *Queries) UpdateSession(ctx context.Context, arg UpdateSessionParams) (UpdateSessionRow, error) {
 	row := q.db.QueryRow(ctx, updateSession, arg.ExpiresAt, arg.ID)
-	var i Session
-	err := row.Scan(
-		&i.ID,
-		&i.UserID,
-		&i.ExpiresAt,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
+	var i UpdateSessionRow
+	err := row.Scan(&i.ID, &i.UserID, &i.ExpiresAt)
 	return i, err
 }
