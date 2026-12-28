@@ -7,17 +7,6 @@
   padding: 12px clamp(16px, 2.5vw, 36px);
 }
 
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  text-decoration: none;
-  font-family: var(--font-hand);
-  font-weight: 600;
-  font-size: 20px;
-}
-
 .nav {
   display: flex;
   gap: 28px;

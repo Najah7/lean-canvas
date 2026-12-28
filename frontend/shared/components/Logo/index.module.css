@@ -1,0 +1,10 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  text-decoration: none;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 20px;
+}
