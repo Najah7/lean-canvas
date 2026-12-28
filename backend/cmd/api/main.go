@@ -12,8 +12,10 @@ import (
 	"github.com/Najah7/lean-canvas/backend/internal/adapter/swagger"
 	"github.com/Najah7/lean-canvas/backend/internal/adapter/ulid"
 	"github.com/Najah7/lean-canvas/backend/internal/auth"
+	"github.com/Najah7/lean-canvas/backend/internal/canvas"
 	"github.com/Najah7/lean-canvas/backend/internal/conf"
 	"github.com/Najah7/lean-canvas/backend/internal/rest"
+	"github.com/Najah7/lean-canvas/backend/internal/rest/middleware"
 )
 
 // @title           Lean Canvas API
@@ -34,21 +36,42 @@ func main() {
 	r := chi.NewRouter()
 	r.Use(chi.RequestLogger)
 	r.Get("/docs/*", swagger.UI())
-	r.Mount("/", newRouter(postgres.NewAuthStore(pool), ulid.Generator{}, argon2id.Hasher{}))
+	r.Mount("/", newRouter(postgres.NewAuthStore(pool), postgres.NewCanvasStore(pool), ulid.Generator{}, argon2id.Hasher{}, chi.URLParams{}))
 
 	log.Print(http.ListenAndServe(":"+conf.Server.Port, r))
 }
 
-func newRouter(authStore auth.Store, idGenerator auth.IDGenerator, hasher auth.PasswordHasher) http.Handler {
+func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.IDGenerator, hasher auth.PasswordHasher, params rest.URLParams) http.Handler {
+	authenticate := middleware.NewAuthenticator(auth.NewVerifySessionUseCase(authStore), rest.WriteError, rest.WriteInternalError)
+
 	signup := rest.NewSignupHandler(auth.NewSignupUseCase(authStore, idGenerator, hasher))
 	login := rest.NewLoginHandler(auth.NewLoginUseCase(authStore, idGenerator, hasher))
 	logout := rest.NewLogoutHandler(auth.NewLogoutUseCase(authStore))
+
+	createCanvas := rest.NewCreateCanvasHandler(canvas.NewCreateCanvasUseCase(canvasStore, idGenerator))
+	listCanvases := rest.NewListCanvasesHandler(canvas.NewListCanvasesUseCase(canvasStore))
+	getCanvas := rest.NewGetCanvasHandler(canvas.NewGetCanvasUseCase(canvasStore), params)
+	updateCanvas := rest.NewUpdateCanvasHandler(canvas.NewUpdateCanvasUseCase(canvasStore, idGenerator), params)
+	deleteCanvas := rest.NewDeleteCanvasHandler(canvas.NewDeleteCanvasUseCase(canvasStore), params)
+	listRevisions := rest.NewListRevisionsHandler(canvas.NewListRevisionsUseCase(canvasStore), params)
+	getRevision := rest.NewGetRevisionHandler(canvas.NewGetRevisionUseCase(canvasStore), params)
 
 	r := chi.NewRouter()
 	r.Route("/api/v1", func(r *chi.Router) {
 		r.Post("/signup", signup.Handle)
 		r.Post("/login", login.Handle)
 		r.Post("/logout", logout.Handle)
+
+		r.Route("/canvases", func(r *chi.Router) {
+			r.Use(authenticate.Middleware)
+			r.Post("/", createCanvas.Handle)
+			r.Get("/", listCanvases.Handle)
+			r.Get("/{canvasID}", getCanvas.Handle)
+			r.Put("/{canvasID}", updateCanvas.Handle)
+			r.Delete("/{canvasID}", deleteCanvas.Handle)
+			r.Get("/{canvasID}/revisions", listRevisions.Handle)
+			r.Get("/{canvasID}@{revisionID}", getRevision.Handle)
+		})
 
 		r.Route("/monitor", func(r *chi.Router) {
 			r.Get("/health", rest.HealthHandler)

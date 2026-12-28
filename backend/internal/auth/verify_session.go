@@ -9,6 +9,10 @@ type VerifySessionUseCase struct {
 	store Store
 }
 
+func NewVerifySessionUseCase(store Store) *VerifySessionUseCase {
+	return &VerifySessionUseCase{store: store}
+}
+
 func (uc *VerifySessionUseCase) Execute(ctx context.Context, sessionID string) (Session, error) {
 	session, err := uc.store.Sessions().FindByID(ctx, sessionID)
 	if errors.Is(err, ErrSessionNotFound) {
