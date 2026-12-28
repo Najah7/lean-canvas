@@ -12,6 +12,7 @@ export interface CanvasResponse {
   created_at: string;
   frame: string;
   id: string;
+  last_opened_at: string;
   title: string;
   updated_at: string;
 }

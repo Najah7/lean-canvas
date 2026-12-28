@@ -102,7 +102,7 @@ export const getGetCanvasesUrl = () => {
 }
 
 /**
- * Returns the canvases of the user, newest update first
+ * Returns the canvases of the user, most recently opened first
  * @summary List canvases
  */
 export const getCanvases = async ( options?: RequestInit): Promise<getCanvasesResponseSuccess> => {
@@ -168,7 +168,7 @@ export type GetCanvasesQueryError = globalThis.Error & { info?: ErrorResponse; s
 
 
 /**
- * Returns the canvases of the user, newest update first
+ * Returns the canvases of the user, most recently opened first
  * @summary List canvases
  */
 export function useGetCanvases<TData = Awaited<ReturnType<typeof getCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
@@ -182,7 +182,7 @@ export function useGetCanvases<TData = Awaited<ReturnType<typeof getCanvases>>, 
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCanvases>>, TError> }
 /**
- * Returns the canvases of the user, newest update first
+ * Returns the canvases of the user, most recently opened first
  * @summary List canvases
  */
 export function useGetCanvases<TData = Awaited<ReturnType<typeof getCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
@@ -196,7 +196,7 @@ export function useGetCanvases<TData = Awaited<ReturnType<typeof getCanvases>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCanvases>>, TError> }
 /**
- * Returns the canvases of the user, newest update first
+ * Returns the canvases of the user, most recently opened first
  * @summary List canvases
  */
 export function useGetCanvases<TData = Awaited<ReturnType<typeof getCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
@@ -204,7 +204,7 @@ export function useGetCanvases<TData = Awaited<ReturnType<typeof getCanvases>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCanvases>>, TError> }
 /**
- * Returns the canvases of the user, newest update first
+ * Returns the canvases of the user, most recently opened first
  * @summary List canvases
  */
 export function useGetCanvases<TData = Awaited<ReturnType<typeof getCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
@@ -670,7 +670,7 @@ export const getDeleteCanvasesCanvasIdUrl = (canvasId: string,) => {
 }
 
 /**
- * Deletes a canvas and its revisions
+ * Deletes a canvas. It and its revisions can be brought back by restoring it
  * @summary Delete a canvas
  * @param canvasId Canvas ID
  */
@@ -743,7 +743,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 canvasId: string}
 
     /**
- * Deletes a canvas and its revisions
+ * Deletes a canvas. It and its revisions can be brought back by restoring it
  * @summary Delete a canvas
  */
 export const useDeleteCanvasesCanvasId = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
@@ -919,3 +919,247 @@ export function useGetCanvasesCanvasIdRevisions<TData = Awaited<ReturnType<typeo
 
 
 
+export type postCanvasesCanvasIdopenResponse200 = {
+  data: CanvasResponse
+  status: 200
+}
+
+export type postCanvasesCanvasIdopenResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type postCanvasesCanvasIdopenResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type postCanvasesCanvasIdopenResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type postCanvasesCanvasIdopenResponseSuccess = (postCanvasesCanvasIdopenResponse200) & {
+  headers: Headers;
+};
+export type postCanvasesCanvasIdopenResponseError = (postCanvasesCanvasIdopenResponse401 | postCanvasesCanvasIdopenResponse404 | postCanvasesCanvasIdopenResponse500) & {
+  headers: Headers;
+};
+
+export const getPostCanvasesCanvasIdopenUrl = (canvasId: string,) => {
+
+
+
+
+  return `/api/v1/canvases/${canvasId}:open`
+}
+
+/**
+ * Returns a canvas and records that it was opened
+ * @summary Open a canvas
+ * @param canvasId Canvas ID
+ */
+export const postCanvasesCanvasIdopen = async (canvasId: string, options?: RequestInit): Promise<postCanvasesCanvasIdopenResponseSuccess> => {
+
+  const res = await fetch(getPostCanvasesCanvasIdopenUrl(canvasId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: postCanvasesCanvasIdopenResponseError['data'], status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: postCanvasesCanvasIdopenResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as postCanvasesCanvasIdopenResponseSuccess
+}
+
+
+
+
+
+export const getPostCanvasesCanvasIdopenMutationKey = () => ['postCanvasesCanvasIdopen'] as const;
+
+export const getPostCanvasesCanvasIdopenMutationOptions = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdopen>>, TError,PostCanvasesCanvasIdopenMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdopen>>, TError,PostCanvasesCanvasIdopenMutationVariables, TContext> => {
+
+const mutationKey = getPostCanvasesCanvasIdopenMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postCanvasesCanvasIdopen>>, PostCanvasesCanvasIdopenMutationVariables> = (props) => {
+          const {canvasId} = props ?? {};
+
+          return  postCanvasesCanvasIdopen(canvasId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostCanvasesCanvasIdopenMutationResult = NonNullable<Awaited<ReturnType<typeof postCanvasesCanvasIdopen>>>
+
+    export type PostCanvasesCanvasIdopenMutationError = globalThis.Error & { info?: ErrorResponse; status?: number }
+    export type PostCanvasesCanvasIdopenMutationVariables = {
+/** Canvas ID */
+canvasId: string}
+
+    /**
+ * Returns a canvas and records that it was opened
+ * @summary Open a canvas
+ */
+export const usePostCanvasesCanvasIdopen = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdopen>>, TError,PostCanvasesCanvasIdopenMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postCanvasesCanvasIdopen>>,
+        TError,
+        PostCanvasesCanvasIdopenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostCanvasesCanvasIdopenMutationOptions(options), queryClient);
+    }
+    export type postCanvasesCanvasIdrestoreResponse204 = {
+  data: void
+  status: 204
+}
+
+export type postCanvasesCanvasIdrestoreResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type postCanvasesCanvasIdrestoreResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type postCanvasesCanvasIdrestoreResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type postCanvasesCanvasIdrestoreResponseSuccess = (postCanvasesCanvasIdrestoreResponse204) & {
+  headers: Headers;
+};
+export type postCanvasesCanvasIdrestoreResponseError = (postCanvasesCanvasIdrestoreResponse401 | postCanvasesCanvasIdrestoreResponse404 | postCanvasesCanvasIdrestoreResponse500) & {
+  headers: Headers;
+};
+
+export const getPostCanvasesCanvasIdrestoreUrl = (canvasId: string,) => {
+
+
+
+
+  return `/api/v1/canvases/${canvasId}:restore`
+}
+
+/**
+ * Brings back a deleted canvas
+ * @summary Restore a canvas
+ * @param canvasId Canvas ID
+ */
+export const postCanvasesCanvasIdrestore = async (canvasId: string, options?: RequestInit): Promise<postCanvasesCanvasIdrestoreResponseSuccess> => {
+
+  const res = await fetch(getPostCanvasesCanvasIdrestoreUrl(canvasId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: postCanvasesCanvasIdrestoreResponseError['data'], status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: postCanvasesCanvasIdrestoreResponseSuccess['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as postCanvasesCanvasIdrestoreResponseSuccess
+}
+
+
+
+
+
+export const getPostCanvasesCanvasIdrestoreMutationKey = () => ['postCanvasesCanvasIdrestore'] as const;
+
+export const getPostCanvasesCanvasIdrestoreMutationOptions = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdrestore>>, TError,PostCanvasesCanvasIdrestoreMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdrestore>>, TError,PostCanvasesCanvasIdrestoreMutationVariables, TContext> => {
+
+const mutationKey = getPostCanvasesCanvasIdrestoreMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postCanvasesCanvasIdrestore>>, PostCanvasesCanvasIdrestoreMutationVariables> = (props) => {
+          const {canvasId} = props ?? {};
+
+          return  postCanvasesCanvasIdrestore(canvasId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostCanvasesCanvasIdrestoreMutationResult = NonNullable<Awaited<ReturnType<typeof postCanvasesCanvasIdrestore>>>
+
+    export type PostCanvasesCanvasIdrestoreMutationError = globalThis.Error & { info?: ErrorResponse; status?: number }
+    export type PostCanvasesCanvasIdrestoreMutationVariables = {
+/** Canvas ID */
+canvasId: string}
+
+    /**
+ * Brings back a deleted canvas
+ * @summary Restore a canvas
+ */
+export const usePostCanvasesCanvasIdrestore = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdrestore>>, TError,PostCanvasesCanvasIdrestoreMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postCanvasesCanvasIdrestore>>,
+        TError,
+        PostCanvasesCanvasIdrestoreMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostCanvasesCanvasIdrestoreMutationOptions(options), queryClient);
+    }
