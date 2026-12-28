@@ -6,7 +6,7 @@ import styles from "./index.module.css";
 export function CanvasNotFound() {
   return (
     <div className={styles.page}>
-      <Header />
+      <Header homeHref="/canvases" />
       <main className={styles.main}>
         <h1 className={styles.heading}>{i18n("ja", "heading")}</h1>
         <p className={styles.lead}>{i18n("ja", "lead")}</p>

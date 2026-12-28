@@ -4,13 +4,14 @@ import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 type Props = {
+  homeHref?: string;
   links?: { href: string; text: string }[];
 };
 
-export function Header({ links = [] }: Props) {
+export function Header({ homeHref, links = [] }: Props) {
   return (
     <header className={styles.header}>
-      <Logo />
+      <Logo href={homeHref} />
       {links.length > 0 && (
         <nav aria-label={i18n("ja", "navLabel")} className={styles.nav}>
           {links.map(({ href, text }) => (
