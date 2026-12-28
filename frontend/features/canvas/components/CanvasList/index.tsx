@@ -14,7 +14,7 @@ import { i18n } from "./i18n";
 import { EmptyState, ListHeader, ListToolbar, LoadMore, UndoBar } from "./parts";
 import { LOADING } from "./store";
 
-const openSaved = (id: string) => `/canvas?id=${encodeURIComponent(id)}`;
+const openSaved = (id: string) => `/canvases/${encodeURIComponent(id)}`;
 const getServerSnapshot = () => LOADING;
 
 export function CanvasList() {

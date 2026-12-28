@@ -36,11 +36,15 @@ export type SaveOptions = {
 export type OpenResult = { canvas: LeanCanvas } | { failure: CanvasFailure | "missing" };
 export type CreateResult = { canvas: LeanCanvas } | { failure: CanvasFailure };
 
+export type ShareResult = { shareToken: string | undefined } | { failure: CanvasFailure };
+
 export type EditorOperations = {
   checkSignedIn(): Promise<CanvasFailure | null>;
   open(id: string): Promise<OpenResult>;
   create(canvas: LeanCanvas, options: SaveOptions): Promise<CreateResult>;
   save(id: string, changes: CanvasPatch, options: SaveOptions): Promise<CanvasFailure | null>;
+  share(id: string): Promise<ShareResult>;
+  unshare(id: string): Promise<CanvasFailure | null>;
 };
 
 type Options = {
@@ -162,6 +166,14 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     else toast.error(i18n("ja", "loadFailed"));
   }
 
+  // Listened on the window, because keys pressed while nothing is focused reach no element of the page.
+  function saveByKey(event: KeyboardEvent) {
+    if (event.key.toLowerCase() !== "s" || !(event.metaKey || event.ctrlKey)) return;
+    if (state.status !== "ready") return;
+    event.preventDefault();
+    void save();
+  }
+
   async function open() {
     // Reloading would discard input that has not been saved yet.
     if (version !== savedVersion || inFlight) return;
@@ -212,21 +224,51 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     update("frame", { frame });
   }
 
+  function setShareToken(shareToken: string | undefined) {
+    if (state.status === "ready") set({ ...state, canvas: { ...state.canvas, shareToken } });
+  }
+
+  function failToShare(failure: CanvasFailure) {
+    toast.error(i18n("ja", failure === "unauthorized" ? "signInAgain" : "shareFailed"));
+  }
+
+  async function share() {
+    // Saved first, so that whoever follows the link sees what is on screen.
+    await save();
+    if (savedId === null) {
+      // With text, the creation has failed and has already been reported.
+      if (state.canvas && !hasText(state.canvas)) toast.info(i18n("ja", "writeBeforeSharing"));
+      return;
+    }
+    const result = await operations.share(savedId);
+    if ("failure" in result) failToShare(result.failure);
+    else setShareToken(result.shareToken);
+  }
+
+  async function unshare() {
+    if (savedId === null) return;
+    const failure = await operations.unshare(savedId);
+    if (failure) failToShare(failure);
+    else setShareToken(undefined);
+  }
+
   function subscribe(listener: () => void) {
     listeners.add(listener);
     const target = typeof window === "undefined" ? null : window;
     target?.addEventListener("pagehide", leave);
+    target?.addEventListener("keydown", saveByKey);
     target?.document?.addEventListener("visibilitychange", leaveWhenHidden);
     // Next.js keeps hidden pages alive, and the list may have changed this canvas meanwhile.
     void open();
     return () => {
       listeners.delete(listener);
       target?.removeEventListener("pagehide", leave);
+      target?.removeEventListener("keydown", saveByKey);
       target?.document?.removeEventListener("visibilitychange", leaveWhenHidden);
       // In-app navigation does not fire pagehide, so also save on unsubscribe.
       leave();
     };
   }
 
-  return { getSnapshot: () => state, getSavedId: () => savedId, subscribe, setTitle, setBlock, setFrame, save };
+  return { getSnapshot: () => state, getSavedId: () => savedId, subscribe, setTitle, setBlock, setFrame, save, share, unshare };
 }

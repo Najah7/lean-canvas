@@ -10,6 +10,7 @@ import {
   type CreateResult,
   type EditorOperations,
   type OpenResult,
+  type ShareResult,
 } from "./store";
 
 const OPENED_BEFORE = "2026-01-01T00:00:00.000Z";
@@ -27,6 +28,8 @@ function setup(source: CanvasSource, stored: LeanCanvas | null = null) {
       if (stored) stored = { ...stored, ...changes, id, blocks: { ...stored.blocks, ...blocks } };
       return null;
     }),
+    share: vi.fn(async (): Promise<ShareResult> => ({ shareToken: "token" })),
+    unshare: vi.fn(async (): Promise<CanvasFailure | null> => null),
   } satisfies EditorOperations;
   const onCreate = vi.fn();
   const onUnauthorized = vi.fn();
@@ -301,5 +304,72 @@ describe("closing the tab", () => {
     unsubscribe();
     await settle();
     expect(warns()).toBe(true);
+  });
+});
+
+describe("sharing", () => {
+  async function opened(source: CanvasSource, stored: LeanCanvas | null = null) {
+    const context = setup(source, stored);
+    context.store.subscribe(() => {});
+    await settle();
+    return context;
+  }
+
+  it("saves what is on screen before issuing the link", async () => {
+    const { store, operations } = await opened({ kind: "blank" });
+    store.setTitle("a");
+    await store.share();
+    expect(operations.create).toHaveBeenCalledTimes(1);
+    expect(operations.share).toHaveBeenCalledExactlyOnceWith("issued");
+    expect(store.getSnapshot().canvas?.shareToken).toBe("token");
+  });
+
+  it("does not share a canvas with nothing written", async () => {
+    const { store, operations } = await opened({ kind: "blank" });
+    await store.share();
+    expect(operations.share).not.toHaveBeenCalled();
+    expect(getToasts().at(-1)?.message).toBe("何か書くと共有できます");
+  });
+
+  it("drops the token when sharing is stopped", async () => {
+    const { store, operations } = await opened({ kind: "saved", id: "issued" }, { ...saved, id: "issued", shareToken: "token" });
+    await store.unshare();
+    expect(operations.unshare).toHaveBeenCalledExactlyOnceWith("issued");
+    expect(store.getSnapshot().canvas?.shareToken).toBeUndefined();
+  });
+});
+
+describe("saving by key", () => {
+  async function opened() {
+    const page = new EventTarget();
+    vi.stubGlobal("window", page);
+    const context = setup({ kind: "saved", id: saved.id }, saved);
+    const unsubscribe = context.store.subscribe(() => {});
+    await settle();
+    const press = (key: string, metaKey: boolean) => {
+      const event = Object.assign(new Event("keydown", { cancelable: true }), { key, metaKey, ctrlKey: false });
+      page.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    return { ...context, unsubscribe, press };
+  }
+
+  it("saves at once instead of the browser saving the page", async () => {
+    const { store, operations, press } = await opened();
+    store.setTitle("a");
+    expect(press("s", true)).toBe(true);
+    await settle();
+    expect(operations.save).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves other keys alone", async () => {
+    const { press } = await opened();
+    expect(press("s", false)).toBe(false);
+  });
+
+  it("stops listening once the page is left", async () => {
+    const { unsubscribe, press } = await opened();
+    unsubscribe();
+    expect(press("s", true)).toBe(false);
   });
 });

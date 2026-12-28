@@ -13,7 +13,7 @@ function OpenedCanvas() {
   const { status, canvas, saveStatus } = useSyncExternalStore(store.subscribe, store.getSnapshot, getServerSnapshot);
 
   if (status === "missing") return <CanvasNotFound />;
-  return <LeanCanvas canvas={canvas} store={store} save={{ status: saveStatus, onSave: store.save }} />;
+  return <LeanCanvas canvas={canvas} store={store} saveStatus={saveStatus} />;
 }
 
 export function CanvasEditor() {

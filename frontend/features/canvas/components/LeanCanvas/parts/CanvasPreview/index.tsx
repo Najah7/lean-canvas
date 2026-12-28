@@ -1,27 +1,37 @@
 import { countEmptyBlocks, type CanvasContent, type Frame } from "@/features/canvas/models/canvas";
-import type { SaveControl } from "@/features/canvas/models/save";
+import type { SaveStatus } from "@/features/canvas/models/save";
 import type { BlockKey } from "@/shared/models/block";
+import { CanvasCaption } from "@/features/canvas/components/CanvasCaption";
 import { CanvasSheet } from "@/features/canvas/components/CanvasSheet";
-import { CanvasCaption, FramePicker, Toolbar } from "./parts";
+import { FramePicker, Toolbar } from "./parts";
 import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 type Store = {
   setFrame: (frame: Frame) => void;
+  save: () => Promise<void>;
+  share: () => Promise<void>;
+  unshare: () => Promise<void>;
 };
 
 type Props = {
-  canvas: CanvasContent & { updatedAt: string };
+  canvas: CanvasContent & { updatedAt: string; id?: string; shareToken?: string };
   ready: boolean;
   activeKey: BlockKey | null;
   store?: Store;
-  save?: SaveControl;
+  saveStatus?: SaveStatus;
 };
 
-export function CanvasPreview({ canvas, ready, activeKey, store, save }: Props) {
+export function CanvasPreview({ canvas, ready, activeKey, store, saveStatus }: Props) {
   return (
     <>
-      <Toolbar progress={ready ? i18n("ja", "progress")(countEmptyBlocks(canvas)) : ""} save={save} />
+      <Toolbar
+        progress={ready ? i18n("ja", "progress")(countEmptyBlocks(canvas)) : ""}
+        saveStatus={saveStatus}
+        canvasId={canvas.id}
+        shareToken={canvas.shareToken}
+        store={store}
+      />
       <CanvasSheet canvas={canvas} activeKey={activeKey} />
       <div className={styles.footerRow}>
         <CanvasCaption title={canvas.title} updatedAt={canvas.updatedAt} />

@@ -1,8 +1,10 @@
 export type CanvasSource = { kind: "blank" } | { kind: "saved"; id: string } | { kind: "template"; id: string };
 
-export function parseSource(params: Pick<URLSearchParams, "get">): CanvasSource {
-  const id = params.get("id");
-  if (id !== null) return { kind: "saved", id };
+const SAVED_PATH = /^\/canvases\/([^/]+)$/;
+
+export function parseSource(pathname: string, params: Pick<URLSearchParams, "get">): CanvasSource {
+  const id = SAVED_PATH.exec(pathname)?.[1];
+  if (id !== undefined) return { kind: "saved", id: decodeURIComponent(id) };
   const template = params.get("template");
   if (template !== null) return { kind: "template", id: template };
   return { kind: "blank" };

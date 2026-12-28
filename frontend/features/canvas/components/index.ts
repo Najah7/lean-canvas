@@ -1,4 +1,7 @@
 export { CanvasEditor } from "./CanvasEditor";
+export { CanvasCaption } from "./CanvasCaption";
+export { CanvasScreen } from "./CanvasScreen";
+export { ReadOnlyCanvas } from "./ReadOnlyCanvas";
 export { CanvasSheet } from "./CanvasSheet";
 export { ExampleLeanCanvas } from "./ExampleLeanCanvas";
 export { CanvasItemMenu } from "./CanvasItemMenu";
