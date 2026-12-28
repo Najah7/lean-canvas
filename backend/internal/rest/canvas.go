@@ -18,12 +18,13 @@ type CanvasRequest struct {
 }
 
 type CanvasResponse struct {
-	ID        string     `json:"id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
-	Title     string     `json:"title" example:"My idea" validate:"required"`
-	Frame     string     `json:"frame" example:"walnut" validate:"required"`
-	Blocks    BlocksBody `json:"blocks" validate:"required"`
-	CreatedAt time.Time  `json:"created_at" example:"2026-12-27T19:00:00+09:00" validate:"required"`
-	UpdatedAt time.Time  `json:"updated_at" example:"2026-12-27T19:00:00+09:00" validate:"required"`
+	ID           string     `json:"id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
+	Title        string     `json:"title" example:"My idea" validate:"required"`
+	Frame        string     `json:"frame" example:"walnut" validate:"required"`
+	Blocks       BlocksBody `json:"blocks" validate:"required"`
+	CreatedAt    time.Time  `json:"created_at" example:"2026-12-27T19:00:00+09:00" validate:"required"`
+	UpdatedAt    time.Time  `json:"updated_at" example:"2026-12-27T19:00:00+09:00" validate:"required"`
+	LastOpenedAt time.Time  `json:"last_opened_at" example:"2026-12-27T19:00:00+09:00" validate:"required"`
 }
 
 func decodeCanvas(w http.ResponseWriter, r *http.Request) (CanvasRequest, bool) {
@@ -41,12 +42,13 @@ func decodeCanvas(w http.ResponseWriter, r *http.Request) (CanvasRequest, bool) 
 
 func writeCanvas(w http.ResponseWriter, status int, c canvas.Canvas) {
 	writeJSON(w, status, CanvasResponse{
-		ID:        c.ID,
-		Title:     c.Title,
-		Frame:     string(c.Frame),
-		Blocks:    BlocksBody(c.Blocks),
-		CreatedAt: c.CreatedAt,
-		UpdatedAt: c.UpdatedAt,
+		ID:           c.ID,
+		Title:        c.Title,
+		Frame:        string(c.Frame),
+		Blocks:       BlocksBody(c.Blocks),
+		CreatedAt:    c.CreatedAt,
+		UpdatedAt:    c.UpdatedAt,
+		LastOpenedAt: c.LastOpenedAt,
 	})
 }
 

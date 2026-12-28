@@ -82,7 +82,7 @@ func NewDeleteCanvasHandler(useCase *canvas.DeleteCanvasUseCase, params URLParam
 }
 
 // @Summary      Delete a canvas
-// @Description  Deletes a canvas and its revisions
+// @Description  Deletes a canvas. It and its revisions can be brought back by restoring it
 // @Tags         canvas
 // @Accept       json
 // @Produce      json

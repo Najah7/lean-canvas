@@ -17,7 +17,7 @@ const docTemplate = `{
     "paths": {
         "/canvases": {
             "get": {
-                "description": "Returns the canvases of the user, newest update first",
+                "description": "Returns the canvases of the user, most recently opened first",
                 "consumes": [
                     "application/json"
                 ],
@@ -213,7 +213,7 @@ const docTemplate = `{
                 }
             },
             "delete": {
-                "description": "Deletes a canvas and its revisions",
+                "description": "Deletes a canvas. It and its revisions can be brought back by restoring it",
                 "consumes": [
                     "application/json"
                 ],
@@ -286,6 +286,97 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/RevisionListResponse"
                         }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/canvases/{canvas_id}:open": {
+            "post": {
+                "description": "Returns a canvas and records that it was opened",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "canvas"
+                ],
+                "summary": "Open a canvas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Canvas ID",
+                        "name": "canvas_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/CanvasResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/canvases/{canvas_id}:restore": {
+            "post": {
+                "description": "Brings back a deleted canvas",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "canvas"
+                ],
+                "summary": "Restore a canvas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Canvas ID",
+                        "name": "canvas_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
                     },
                     "401": {
                         "description": "Unauthorized",
@@ -539,6 +630,7 @@ const docTemplate = `{
                 "created_at",
                 "frame",
                 "id",
+                "last_opened_at",
                 "title",
                 "updated_at"
             ],
@@ -558,6 +650,10 @@ const docTemplate = `{
                     "type": "string",
                     "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
                 },
+                "last_opened_at": {
+                    "type": "string",
+                    "example": "2026-12-27T19:00:00+09:00"
+                },
                 "title": {
                     "type": "string",
                     "example": "My idea"
@@ -571,13 +667,18 @@ const docTemplate = `{
         "CanvasSummaryResponse": {
             "type": "object",
             "required": [
+                "blocks",
                 "created_at",
                 "frame",
                 "id",
+                "last_opened_at",
                 "title",
                 "updated_at"
             ],
             "properties": {
+                "blocks": {
+                    "$ref": "#/definitions/BlocksBody"
+                },
                 "created_at": {
                     "type": "string",
                     "example": "2026-12-27T19:00:00+09:00"
@@ -589,6 +690,10 @@ const docTemplate = `{
                 "id": {
                     "type": "string",
                     "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+                },
+                "last_opened_at": {
+                    "type": "string",
+                    "example": "2026-12-27T19:00:00+09:00"
                 },
                 "title": {
                     "type": "string",

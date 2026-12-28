@@ -9,12 +9,14 @@ import (
 )
 
 type Canvas struct {
-	ID        string
-	UserID    string
-	Title     string
-	Frame     string
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	ID           string
+	UserID       string
+	Title        string
+	Frame        string
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+	LastOpenedAt time.Time
+	DeletedAt    *time.Time
 }
 
 type CanvasBlock struct {

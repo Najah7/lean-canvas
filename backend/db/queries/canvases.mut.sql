@@ -11,16 +11,33 @@ VALUES (
     @title,
     @frame
 )
-RETURNING id, user_id, title, frame, created_at, updated_at;
+RETURNING id, user_id, title, frame, created_at, updated_at, last_opened_at;
 
 -- name: UpdateCanvas :one
 UPDATE canvases
 SET title = @title,
     frame = @frame
 WHERE id = @id
-RETURNING id, user_id, title, frame, created_at, updated_at;
+  AND deleted_at IS NULL
+RETURNING id, user_id, title, frame, created_at, updated_at, last_opened_at;
 
--- name: DeleteCanvas :one
-DELETE FROM canvases
+-- name: MarkCanvasOpened :one
+UPDATE canvases
+SET last_opened_at = now()
 WHERE id = @id
-RETURNING id, user_id, title, frame, created_at, updated_at;
+  AND deleted_at IS NULL
+RETURNING id, user_id, title, frame, created_at, updated_at, last_opened_at;
+
+-- name: SoftDeleteCanvas :one
+UPDATE canvases
+SET deleted_at = now()
+WHERE id = @id
+  AND deleted_at IS NULL
+RETURNING id, user_id, title, frame, created_at, updated_at, last_opened_at;
+
+-- name: RestoreCanvas :one
+UPDATE canvases
+SET deleted_at = NULL
+WHERE id = @id
+  AND deleted_at IS NOT NULL
+RETURNING id, user_id, title, frame, created_at, updated_at, last_opened_at;

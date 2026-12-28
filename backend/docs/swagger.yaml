@@ -63,6 +63,9 @@ definitions:
       id:
         example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
         type: string
+      last_opened_at:
+        example: "2026-12-27T19:00:00+09:00"
+        type: string
       title:
         example: My idea
         type: string
@@ -74,11 +77,14 @@ definitions:
     - created_at
     - frame
     - id
+    - last_opened_at
     - title
     - updated_at
     type: object
   CanvasSummaryResponse:
     properties:
+      blocks:
+        $ref: '#/definitions/BlocksBody'
       created_at:
         example: "2026-12-27T19:00:00+09:00"
         type: string
@@ -88,6 +94,9 @@ definitions:
       id:
         example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
         type: string
+      last_opened_at:
+        example: "2026-12-27T19:00:00+09:00"
+        type: string
       title:
         example: My idea
         type: string
@@ -95,9 +104,11 @@ definitions:
         example: "2026-12-27T19:00:00+09:00"
         type: string
     required:
+    - blocks
     - created_at
     - frame
     - id
+    - last_opened_at
     - title
     - updated_at
     type: object
@@ -172,7 +183,7 @@ paths:
     get:
       consumes:
       - application/json
-      description: Returns the canvases of the user, newest update first
+      description: Returns the canvases of the user, most recently opened first
       produces:
       - application/json
       responses:
@@ -228,7 +239,8 @@ paths:
     delete:
       consumes:
       - application/json
-      description: Deletes a canvas and its revisions
+      description: Deletes a canvas. It and its revisions can be brought back by restoring
+        it
       parameters:
       - description: Canvas ID
         in: path
@@ -362,6 +374,66 @@ paths:
           schema:
             $ref: '#/definitions/ErrorResponse'
       summary: List revisions
+      tags:
+      - canvas
+  /canvases/{canvas_id}:open:
+    post:
+      description: Returns a canvas and records that it was opened
+      parameters:
+      - description: Canvas ID
+        in: path
+        name: canvas_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/CanvasResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Open a canvas
+      tags:
+      - canvas
+  /canvases/{canvas_id}:restore:
+    post:
+      description: Brings back a deleted canvas
+      parameters:
+      - description: Canvas ID
+        in: path
+        name: canvas_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Restore a canvas
       tags:
       - canvas
   /login:

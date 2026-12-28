@@ -56,6 +56,9 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.
 	listRevisions := rest.NewListRevisionsHandler(canvas.NewListRevisionsUseCase(canvasStore), params)
 	getRevision := rest.NewGetRevisionHandler(canvas.NewGetRevisionUseCase(canvasStore), params)
 
+	openCanvas := rest.NewOpenCanvasHandler(canvas.NewOpenCanvasUseCase(canvasStore), params)
+	restoreCanvas := rest.NewRestoreCanvasHandler(canvas.NewRestoreCanvasUseCase(canvasStore), params)
+
 	r := chi.NewRouter()
 	r.Route("/api/v1", func(r *chi.Router) {
 		r.Post("/signup", signup.Handle)
@@ -69,6 +72,8 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.
 			r.Get("/{canvasID}", getCanvas.Handle)
 			r.Put("/{canvasID}", updateCanvas.Handle)
 			r.Delete("/{canvasID}", deleteCanvas.Handle)
+			r.Post("/{canvasID}:open", openCanvas.Handle)
+			r.Post("/{canvasID}:restore", restoreCanvas.Handle)
 			r.Get("/{canvasID}/revisions", listRevisions.Handle)
 			r.Get("/{canvasID}@{revisionID}", getRevision.Handle)
 		})

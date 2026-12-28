@@ -1,9 +1,15 @@
 package canvas
 
-import "context"
+import (
+	"context"
+	"time"
+)
+
+var fakeOpenedAt = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 
 type fakeCanvasRepository struct {
 	canvases map[string]Canvas
+	deleted  map[string]Canvas
 }
 
 func (r *fakeCanvasRepository) FindByID(_ context.Context, canvasID string) (Canvas, error) {
@@ -41,9 +47,45 @@ func (r *fakeCanvasRepository) Replace(_ context.Context, canvasID string, canva
 }
 
 func (r *fakeCanvasRepository) Delete(_ context.Context, canvasID string) error {
-	if _, ok := r.canvases[canvasID]; !ok {
+	canvas, ok := r.canvases[canvasID]
+	if !ok {
 		return ErrCanvasNotFound
 	}
+	if r.deleted == nil {
+		r.deleted = map[string]Canvas{}
+	}
+	r.deleted[canvasID] = canvas
 	delete(r.canvases, canvasID)
 	return nil
+}
+
+func (r *fakeCanvasRepository) FindDeletedByID(_ context.Context, canvasID string) (Canvas, error) {
+	canvas, ok := r.deleted[canvasID]
+	if !ok {
+		return Canvas{}, ErrCanvasNotFound
+	}
+	return canvas, nil
+}
+
+func (r *fakeCanvasRepository) Restore(_ context.Context, canvasID string) error {
+	canvas, ok := r.deleted[canvasID]
+	if !ok {
+		return ErrCanvasNotFound
+	}
+	if r.canvases == nil {
+		r.canvases = map[string]Canvas{}
+	}
+	r.canvases[canvasID] = canvas
+	delete(r.deleted, canvasID)
+	return nil
+}
+
+func (r *fakeCanvasRepository) MarkOpened(_ context.Context, canvasID string) (Canvas, error) {
+	canvas, ok := r.canvases[canvasID]
+	if !ok {
+		return Canvas{}, ErrCanvasNotFound
+	}
+	canvas.LastOpenedAt = fakeOpenedAt
+	r.canvases[canvasID] = canvas
+	return canvas, nil
 }

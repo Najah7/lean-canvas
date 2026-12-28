@@ -12,12 +12,14 @@ CREATE TABLE canvas_block_types (
 );
 
 CREATE TABLE canvases (
-    id         text        PRIMARY KEY,
-    user_id    text        NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    title      text        NOT NULL,
-    frame      text        NOT NULL CHECK (frame IN ('walnut', 'gold', 'oak')),
-    created_at timestamptz NOT NULL DEFAULT now(),
-    updated_at timestamptz NOT NULL DEFAULT now()
+    id             text        PRIMARY KEY,
+    user_id        text        NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    title          text        NOT NULL,
+    frame          text        NOT NULL CHECK (frame IN ('walnut', 'gold', 'oak')),
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    updated_at     timestamptz NOT NULL DEFAULT now(),
+    last_opened_at timestamptz NOT NULL DEFAULT now(),
+    deleted_at     timestamptz
 );
 
 CREATE TABLE canvas_blocks (
@@ -54,8 +56,9 @@ CREATE TRIGGER canvas_block_types_set_timestamps
     BEFORE UPDATE ON canvas_block_types
     FOR EACH ROW EXECUTE FUNCTION set_timestamps();
 
+-- Opening, deleting and restoring a canvas do not edit it, so they must leave updated_at alone.
 CREATE TRIGGER canvases_set_timestamps
-    BEFORE UPDATE ON canvases
+    BEFORE UPDATE OF title, frame ON canvases
     FOR EACH ROW EXECUTE FUNCTION set_timestamps();
 
 CREATE TRIGGER canvas_blocks_set_timestamps

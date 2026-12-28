@@ -1,6 +1,8 @@
 package postgres
 
 import (
+	"fmt"
+
 	"github.com/Najah7/lean-canvas/backend/internal/canvas"
 )
 
@@ -31,4 +33,17 @@ func blockContents(blocks canvas.Blocks) map[string]string {
 		}
 	}
 	return contents
+}
+
+func blocksFrom(contents map[string]string) (canvas.Blocks, error) {
+	blocks := canvas.Blocks{}
+	fields := blockFields(&blocks)
+	for key, content := range contents {
+		field, ok := fields[key]
+		if !ok {
+			return canvas.Blocks{}, fmt.Errorf("unknown block type %q", key)
+		}
+		*field = content
+	}
+	return blocks, nil
 }

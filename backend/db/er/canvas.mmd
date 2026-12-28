@@ -18,6 +18,8 @@ erDiagram
         text frame "walnut, gold or oak"
         timestamptz created_at
         timestamptz updated_at
+        timestamptz last_opened_at
+        timestamptz deleted_at "nullable, set while the canvas is deleted"
     }
 
     canvas_blocks {

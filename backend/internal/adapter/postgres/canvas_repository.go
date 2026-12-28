@@ -3,7 +3,6 @@ package postgres
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	db "github.com/Najah7/lean-canvas/backend/db/sqlc"
 	"github.com/Najah7/lean-canvas/backend/internal/canvas"
@@ -27,14 +26,13 @@ func (r *canvasRepository) FindByID(ctx context.Context, canvasID string) (canva
 		return canvas.Canvas{}, err
 	}
 
-	blocks := canvas.Blocks{}
-	fields := blockFields(&blocks)
+	contents := map[string]string{}
 	for _, block := range blockRows {
-		field, ok := fields[block.BlockTypeKey]
-		if !ok {
-			return canvas.Canvas{}, fmt.Errorf("unknown block type %q", block.BlockTypeKey)
-		}
-		*field = block.Content
+		contents[block.BlockTypeKey] = block.Content
+	}
+	blocks, err := blocksFrom(contents)
+	if err != nil {
+		return canvas.Canvas{}, err
 	}
 	return row2canvas(row, blocks), nil
 }
@@ -45,14 +43,32 @@ func (r *canvasRepository) FindByUserID(ctx context.Context, userID string) ([]c
 		return nil, err
 	}
 
+	blockRows, err := r.queries.ListCanvasBlocksByUserID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	contents := map[string]map[string]string{}
+	for _, block := range blockRows {
+		if contents[block.CanvasID] == nil {
+			contents[block.CanvasID] = map[string]string{}
+		}
+		contents[block.CanvasID][block.BlockTypeKey] = block.Content
+	}
+
 	summaries := make([]canvas.CanvasSummary, 0, len(rows))
 	for _, row := range rows {
+		blocks, err := blocksFrom(contents[row.ID])
+		if err != nil {
+			return nil, err
+		}
 		summaries = append(summaries, canvas.CanvasSummary{
-			ID:        row.ID,
-			Title:     row.Title,
-			Frame:     row.Frame,
-			CreatedAt: row.CreatedAt,
-			UpdatedAt: row.UpdatedAt,
+			ID:           row.ID,
+			Title:        row.Title,
+			Frame:        row.Frame,
+			Blocks:       blocks,
+			CreatedAt:    row.CreatedAt,
+			UpdatedAt:    row.UpdatedAt,
+			LastOpenedAt: row.LastOpenedAt,
 		})
 	}
 	return summaries, nil
@@ -73,7 +89,7 @@ func (r *canvasRepository) Save(ctx context.Context, newCanvas canvas.Canvas) (c
 			return canvas.Canvas{}, err
 		}
 	}
-	return row2canvas(row, newCanvas.Blocks), nil
+	return row2canvas(db.GetCanvasRow(row), newCanvas.Blocks), nil
 }
 
 func (r *canvasRepository) Replace(ctx context.Context, canvasID string, newCanvas canvas.Canvas) (canvas.Canvas, error) {
@@ -88,7 +104,7 @@ func (r *canvasRepository) Replace(ctx context.Context, canvasID string, newCanv
 	if err := r.replaceBlocks(ctx, canvasID, blockContents(newCanvas.Blocks)); err != nil {
 		return canvas.Canvas{}, err
 	}
-	return row2canvas(row, newCanvas.Blocks), nil
+	return row2canvas(db.GetCanvasRow(row), newCanvas.Blocks), nil
 }
 
 func (r *canvasRepository) replaceBlocks(ctx context.Context, canvasID string, blocks map[string]string) error {
@@ -123,21 +139,53 @@ func (r *canvasRepository) replaceBlocks(ctx context.Context, canvasID string, b
 }
 
 func (r *canvasRepository) Delete(ctx context.Context, canvasID string) error {
-	_, err := r.queries.DeleteCanvas(ctx, canvasID)
+	_, err := r.queries.SoftDeleteCanvas(ctx, canvasID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return canvas.ErrCanvasNotFound
 	}
 	return err
 }
 
-func row2canvas(row db.Canvas, blocks canvas.Blocks) canvas.Canvas {
+// The blocks are left out, because only the owner of a deleted canvas is needed.
+func (r *canvasRepository) FindDeletedByID(ctx context.Context, canvasID string) (canvas.Canvas, error) {
+	row, err := r.queries.GetDeletedCanvas(ctx, canvasID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return canvas.Canvas{}, canvas.ErrCanvasNotFound
+	}
+	if err != nil {
+		return canvas.Canvas{}, err
+	}
+	return row2canvas(db.GetCanvasRow(row), canvas.Blocks{}), nil
+}
+
+func (r *canvasRepository) Restore(ctx context.Context, canvasID string) error {
+	_, err := r.queries.RestoreCanvas(ctx, canvasID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return canvas.ErrCanvasNotFound
+	}
+	return err
+}
+
+func (r *canvasRepository) MarkOpened(ctx context.Context, canvasID string) (canvas.Canvas, error) {
+	row, err := r.queries.MarkCanvasOpened(ctx, canvasID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return canvas.Canvas{}, canvas.ErrCanvasNotFound
+	}
+	if err != nil {
+		return canvas.Canvas{}, err
+	}
+	return row2canvas(db.GetCanvasRow(row), canvas.Blocks{}), nil
+}
+
+func row2canvas(row db.GetCanvasRow, blocks canvas.Blocks) canvas.Canvas {
 	return canvas.Canvas{
-		ID:        row.ID,
-		UserID:    row.UserID,
-		Title:     row.Title,
-		Frame:     canvas.Frame(row.Frame),
-		Blocks:    blocks,
-		CreatedAt: row.CreatedAt,
-		UpdatedAt: row.UpdatedAt,
+		ID:           row.ID,
+		UserID:       row.UserID,
+		Title:        row.Title,
+		Frame:        canvas.Frame(row.Frame),
+		Blocks:       blocks,
+		CreatedAt:    row.CreatedAt,
+		UpdatedAt:    row.UpdatedAt,
+		LastOpenedAt: row.LastOpenedAt,
 	}
 }

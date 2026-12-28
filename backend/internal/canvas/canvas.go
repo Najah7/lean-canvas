@@ -10,6 +10,8 @@ type Canvas struct {
 	Blocks    Blocks
 	CreatedAt time.Time
 	UpdatedAt time.Time
+	// Moves only when the canvas is opened, not when it is edited.
+	LastOpenedAt time.Time
 }
 
 // The times are left zero, because the repository decides them.

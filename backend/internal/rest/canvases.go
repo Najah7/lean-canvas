@@ -42,11 +42,13 @@ func (h *CreateCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {
 }
 
 type CanvasSummaryResponse struct {
-	ID        string    `json:"id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
-	Title     string    `json:"title" example:"My idea" validate:"required"`
-	Frame     string    `json:"frame" example:"walnut" validate:"required"`
-	CreatedAt time.Time `json:"created_at" example:"2026-12-27T19:00:00+09:00" validate:"required"`
-	UpdatedAt time.Time `json:"updated_at" example:"2026-12-27T19:00:00+09:00" validate:"required"`
+	Blocks       BlocksBody `json:"blocks" validate:"required"`
+	LastOpenedAt time.Time  `json:"last_opened_at" example:"2026-12-27T19:00:00+09:00" validate:"required"`
+	ID           string     `json:"id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
+	Title        string     `json:"title" example:"My idea" validate:"required"`
+	Frame        string     `json:"frame" example:"walnut" validate:"required"`
+	CreatedAt    time.Time  `json:"created_at" example:"2026-12-27T19:00:00+09:00" validate:"required"`
+	UpdatedAt    time.Time  `json:"updated_at" example:"2026-12-27T19:00:00+09:00" validate:"required"`
 }
 
 type CanvasListResponse struct {
@@ -62,7 +64,7 @@ func NewListCanvasesHandler(useCase *canvas.ListCanvasesUseCase) *ListCanvasesHa
 }
 
 // @Summary      List canvases
-// @Description  Returns the canvases of the user, newest update first
+// @Description  Returns the canvases of the user, most recently opened first
 // @Tags         canvas
 // @Accept       json
 // @Produce      json
@@ -79,7 +81,7 @@ func (h *ListCanvasesHandler) Handle(w http.ResponseWriter, r *http.Request) {
 
 	res := CanvasListResponse{Canvases: make([]CanvasSummaryResponse, 0, len(summaries))}
 	for _, s := range summaries {
-		res.Canvases = append(res.Canvases, CanvasSummaryResponse{ID: s.ID, Title: s.Title, Frame: s.Frame, CreatedAt: s.CreatedAt, UpdatedAt: s.UpdatedAt})
+		res.Canvases = append(res.Canvases, CanvasSummaryResponse{ID: s.ID, Title: s.Title, Frame: s.Frame, CreatedAt: s.CreatedAt, UpdatedAt: s.UpdatedAt, Blocks: BlocksBody(s.Blocks), LastOpenedAt: s.LastOpenedAt})
 	}
 	writeJSON(w, http.StatusOK, res)
 }

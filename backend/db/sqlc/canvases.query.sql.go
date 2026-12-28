@@ -7,17 +7,29 @@ package db
 
 import (
 	"context"
+	"time"
 )
 
 const getCanvas = `-- name: GetCanvas :one
-SELECT id, user_id, title, frame, created_at, updated_at
+SELECT id, user_id, title, frame, created_at, updated_at, last_opened_at
 FROM canvases
 WHERE id = $1
+  AND deleted_at IS NULL
 `
 
-func (q *Queries) GetCanvas(ctx context.Context, id string) (Canvas, error) {
+type GetCanvasRow struct {
+	ID           string
+	UserID       string
+	Title        string
+	Frame        string
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+	LastOpenedAt time.Time
+}
+
+func (q *Queries) GetCanvas(ctx context.Context, id string) (GetCanvasRow, error) {
 	row := q.db.QueryRow(ctx, getCanvas, id)
-	var i Canvas
+	var i GetCanvasRow
 	err := row.Scan(
 		&i.ID,
 		&i.UserID,
@@ -25,26 +37,70 @@ func (q *Queries) GetCanvas(ctx context.Context, id string) (Canvas, error) {
 		&i.Frame,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.LastOpenedAt,
+	)
+	return i, err
+}
+
+const getDeletedCanvas = `-- name: GetDeletedCanvas :one
+SELECT id, user_id, title, frame, created_at, updated_at, last_opened_at
+FROM canvases
+WHERE id = $1
+  AND deleted_at IS NOT NULL
+`
+
+type GetDeletedCanvasRow struct {
+	ID           string
+	UserID       string
+	Title        string
+	Frame        string
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+	LastOpenedAt time.Time
+}
+
+func (q *Queries) GetDeletedCanvas(ctx context.Context, id string) (GetDeletedCanvasRow, error) {
+	row := q.db.QueryRow(ctx, getDeletedCanvas, id)
+	var i GetDeletedCanvasRow
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Title,
+		&i.Frame,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.LastOpenedAt,
 	)
 	return i, err
 }
 
 const listCanvasesByUserID = `-- name: ListCanvasesByUserID :many
-SELECT id, user_id, title, frame, created_at, updated_at
+SELECT id, user_id, title, frame, created_at, updated_at, last_opened_at
 FROM canvases
 WHERE user_id = $1
-ORDER BY updated_at DESC, id DESC
+  AND deleted_at IS NULL
+ORDER BY last_opened_at DESC, id DESC
 `
 
-func (q *Queries) ListCanvasesByUserID(ctx context.Context, userID string) ([]Canvas, error) {
+type ListCanvasesByUserIDRow struct {
+	ID           string
+	UserID       string
+	Title        string
+	Frame        string
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+	LastOpenedAt time.Time
+}
+
+func (q *Queries) ListCanvasesByUserID(ctx context.Context, userID string) ([]ListCanvasesByUserIDRow, error) {
 	rows, err := q.db.Query(ctx, listCanvasesByUserID, userID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []Canvas{}
+	items := []ListCanvasesByUserIDRow{}
 	for rows.Next() {
-		var i Canvas
+		var i ListCanvasesByUserIDRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.UserID,
@@ -52,6 +108,7 @@ func (q *Queries) ListCanvasesByUserID(ctx context.Context, userID string) ([]Ca
 			&i.Frame,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.LastOpenedAt,
 		); err != nil {
 			return nil, err
 		}

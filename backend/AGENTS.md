@@ -84,6 +84,8 @@ REST is organized around resources, so the handler files in `internal/rest/` and
 - Drop `/api/v1` and replace each `/` with `_`.
 - Write a path parameter as its name without braces: `id` for the resource's own ID, `revision_id` for another one.
 - Keep other characters of the path, such as `@`.
+- Write the `:` of a custom method as `_`, because a file name cannot contain it on every system. `/canvases/{canvasID}:open` is in `canvases_id_open.go`.
+- An operation that is not plain CRUD is a custom method (`POST /canvases/{canvasID}:open`), not a sub path.
 - Handlers of the same path share one file, whatever their method.
 
 For example, the handlers of `/canvases/{canvasID}@{revisionID}` are in `canvases_id@revision_id.go`.

@@ -65,3 +65,37 @@ func (q *Queries) ListCanvasBlocksByCanvasID(ctx context.Context, canvasID strin
 	}
 	return items, nil
 }
+
+const listCanvasBlocksByUserID = `-- name: ListCanvasBlocksByUserID :many
+SELECT canvas_blocks.canvas_id, canvas_blocks.block_type_key, canvas_blocks.content
+FROM canvas_blocks
+JOIN canvases ON canvases.id = canvas_blocks.canvas_id
+WHERE canvases.user_id = $1
+  AND canvases.deleted_at IS NULL
+`
+
+type ListCanvasBlocksByUserIDRow struct {
+	CanvasID     string
+	BlockTypeKey string
+	Content      string
+}
+
+func (q *Queries) ListCanvasBlocksByUserID(ctx context.Context, userID string) ([]ListCanvasBlocksByUserIDRow, error) {
+	rows, err := q.db.Query(ctx, listCanvasBlocksByUserID, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListCanvasBlocksByUserIDRow{}
+	for rows.Next() {
+		var i ListCanvasBlocksByUserIDRow
+		if err := rows.Scan(&i.CanvasID, &i.BlockTypeKey, &i.Content); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

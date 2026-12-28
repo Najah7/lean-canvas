@@ -15,6 +15,9 @@ type CanvasRepository interface {
 	Save(ctx context.Context, canvas Canvas) (Canvas, error)
 	Replace(ctx context.Context, canvasID string, newCanvas Canvas) (Canvas, error)
 	Delete(ctx context.Context, canvasID string) error
+	FindDeletedByID(ctx context.Context, canvasID string) (Canvas, error)
+	Restore(ctx context.Context, canvasID string) error
+	MarkOpened(ctx context.Context, canvasID string) (Canvas, error)
 }
 
 type RevisionRepository interface {
