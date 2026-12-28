@@ -1,3 +1,4 @@
+import { useForm } from "react-hook-form";
 import type { BlockKey } from "@/shared/models/block";
 import { BLOCKS } from "@/shared/data/blocks";
 import type { CanvasChange, CanvasContent } from "@/features/canvas/models/canvas";
@@ -12,6 +13,9 @@ type Props = {
 };
 
 export function CanvasForm({ canvas, ready, onChange, onActiveChange }: Props) {
+  // The store owns the content and saves it; the form follows it, so that a canvas opened later replaces the fields.
+  const { register } = useForm<CanvasContent>({ values: canvas });
+
   return (
     <section className={`${styles.form} linen`} aria-label={t.formLabel}>
       <h1 className={styles.heading}>{t.heading}</h1>
@@ -23,12 +27,13 @@ export function CanvasForm({ canvas, ready, onChange, onActiveChange }: Props) {
       <input
         id="f-title"
         className={styles.field}
-        value={canvas.title}
+        {...register("title", {
+          onChange: (event) => {
+            const title = event.target.value;
+            onChange((current) => ({ ...current, title }));
+          },
+        })}
         readOnly={!ready}
-        onChange={(event) => {
-          const title = event.target.value;
-          onChange((current) => ({ ...current, title }));
-        }}
       />
 
       <div className={styles.blocks}>
@@ -46,15 +51,16 @@ export function CanvasForm({ canvas, ready, onChange, onActiveChange }: Props) {
               className={`${styles.field} ${styles.area}`}
               rows={rows}
               placeholder={prompt}
-              value={canvas.blocks[key]}
+              {...register(`blocks.${key}`, {
+                onChange: (event) => {
+                  const value = event.target.value;
+                  onChange((current) => ({
+                    ...current,
+                    blocks: { ...current.blocks, [key]: value },
+                  }));
+                },
+              })}
               readOnly={!ready}
-              onChange={(event) => {
-                const value = event.target.value;
-                onChange((current) => ({
-                  ...current,
-                  blocks: { ...current.blocks, [key]: value },
-                }));
-              }}
             />
             {sub && (
               <div className={styles.sub}>
@@ -67,12 +73,13 @@ export function CanvasForm({ canvas, ready, onChange, onActiveChange }: Props) {
                       className={`${styles.field} ${sub.multiline ? styles.list : ""}`}
                       // Browsers without field-sizing still need to grow with line breaks.
                       rows={sub.multiline ? canvas[sub.key].split("\n").length : undefined}
-                      value={canvas[sub.key]}
+                      {...register(sub.key, {
+                        onChange: (event) => {
+                          const value = event.target.value;
+                          onChange((current) => ({ ...current, [sub.key]: value }));
+                        },
+                      })}
                       readOnly={!ready}
-                      onChange={(event) => {
-                        const value = event.target.value;
-                        onChange((current) => ({ ...current, [sub.key]: value }));
-                      }}
                     />
                   );
                 })()}

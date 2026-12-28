@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef } from "react";
+import { useForm } from "react-hook-form";
 import { ja as t } from "./i18n/ja";
 import styles from "./index.module.css";
 
@@ -12,8 +13,8 @@ type Props = {
 };
 
 export function RenameInput({ title, placeholder, onEnd }: Props) {
-  const [value, setValue] = useState(title);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const { register, getValues, setFocus } = useForm({ defaultValues: { title } });
+  const field = register("title");
   const ended = useRef(false);
   const id = useId();
 
@@ -26,9 +27,8 @@ export function RenameInput({ title, placeholder, onEnd }: Props) {
   }, []);
 
   useEffect(() => {
-    inputRef.current?.focus();
-    inputRef.current?.select();
-  }, []);
+    setFocus("title", { shouldSelect: true });
+  }, [setFocus]);
 
   function end(next: string | null, byKeyboard: boolean) {
     if (ended.current) return;
@@ -42,20 +42,21 @@ export function RenameInput({ title, placeholder, onEnd }: Props) {
         {t.label}
       </label>
       <input
-        ref={inputRef}
+        {...field}
         id={id}
         className={styles.input}
         type="text"
-        value={value}
         placeholder={placeholder}
-        onChange={(event) => setValue(event.target.value)}
-        onBlur={() => end(value, false)}
+        onBlur={(event) => {
+          void field.onBlur(event);
+          end(getValues("title"), false);
+        }}
         onKeyDown={(event) => {
           // Safari reports the Enter that ends an IME composition only through keyCode 229.
           if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           if (event.key !== "Enter" && event.key !== "Escape") return;
           event.preventDefault();
-          end(event.key === "Enter" ? value : null, true);
+          end(event.key === "Enter" ? getValues("title") : null, true);
         }}
       />
     </>
