@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 import { CanvasCaption } from "@/features/canvas/components/CanvasCaption";
 import { CanvasSheet } from "@/features/canvas/components/CanvasSheet";
+import { ExportButtons } from "@/features/canvas/components/ExportButtons";
 import { Footer, Header } from "@/shared/components";
 import { useSharedCanvas } from "./api/useSharedCanvas";
 import { i18n } from "./i18n";
@@ -17,6 +19,7 @@ type Props = {
 
 export function ReadOnlyCanvas({ canvasId, token }: Props) {
   const { canvas, failure, reload } = useSharedCanvas(canvasId, token);
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   return (
     <div className={styles.page}>
@@ -24,8 +27,11 @@ export function ReadOnlyCanvas({ canvasId, token }: Props) {
       <main className={styles.main}>
         {canvas && (
           <>
-            <p className={styles.badge}>{i18n("ja", "readOnly")}</p>
-            <CanvasSheet canvas={canvas} activeKey={null} />
+            <div className={styles.bar}>
+              <p className={styles.badge}>{i18n("ja", "readOnly")}</p>
+              <ExportButtons title={canvas.title} sheet={sheetRef} />
+            </div>
+            <CanvasSheet ref={sheetRef} canvas={canvas} activeKey={null} />
             <div className={styles.caption}>
               <CanvasCaption title={canvas.title} updatedAt={canvas.updatedAt} />
             </div>

@@ -1,0 +1,49 @@
+.buttons {
+  position: relative;
+  display: flex;
+  gap: 10px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-width: 2px;
+  border-style: solid;
+  border-color: #f5f4f0;
+  border-radius: 4px;
+  background-color: transparent;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Overlaid below the buttons to avoid shifting the layout. */
+.status {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 1;
+  margin: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.status span {
+  display: block;
+  padding: 4px 14px;
+  border-radius: 4px;
+  background: #fbfaf7;
+  color: #1d2740;
+  font-weight: 700;
+  box-shadow: 0 3px 6px rgba(8, 13, 28, 0.5);
+}

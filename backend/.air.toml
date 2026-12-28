@@ -2,7 +2,7 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-pre_cmd = ["go tool swag init -g cmd/api/main.go -o docs"]
+pre_cmd = ["make gen/doc"]
 cmd = "go build -o ./tmp/main ./cmd/api"
 entrypoint = ["./tmp/main"]
 include_ext = ["go"]

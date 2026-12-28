@@ -1,4 +1,5 @@
 import { countEmptyBlocks, type CanvasContent, type Frame } from "@/features/canvas/models/canvas";
+import { useRef } from "react";
 import type { SaveStatus } from "@/features/canvas/models/save";
 import type { BlockKey } from "@/shared/models/block";
 import { CanvasCaption } from "@/features/canvas/components/CanvasCaption";
@@ -23,16 +24,20 @@ type Props = {
 };
 
 export function CanvasPreview({ canvas, ready, activeKey, store, saveStatus }: Props) {
+  const sheetRef = useRef<HTMLDivElement>(null);
+
   return (
     <>
       <Toolbar
         progress={ready ? i18n("ja", "progress")(countEmptyBlocks(canvas)) : ""}
         saveStatus={saveStatus}
+        title={canvas.title}
+        sheet={ready ? sheetRef : undefined}
         canvasId={canvas.id}
         shareToken={canvas.shareToken}
         store={store}
       />
-      <CanvasSheet canvas={canvas} activeKey={activeKey} />
+      <CanvasSheet ref={sheetRef} canvas={canvas} activeKey={activeKey} />
       <div className={styles.footerRow}>
         <CanvasCaption title={canvas.title} updatedAt={canvas.updatedAt} />
         <FramePicker

@@ -1,5 +1,6 @@
 export { CanvasEditor } from "./CanvasEditor";
 export { CanvasCaption } from "./CanvasCaption";
+export { ExportButtons } from "./ExportButtons";
 export { CanvasScreen } from "./CanvasScreen";
 export { ReadOnlyCanvas } from "./ReadOnlyCanvas";
 export { CanvasSheet } from "./CanvasSheet";
