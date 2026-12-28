@@ -28,14 +28,13 @@ Application logic (`signup.go`, `login.go`).
 
 ### repository
 
-Persistence (`repository.go` in the context, `postgres.go` in `adapter/`).
+Persistence (`repository.go` in the context, `adapter/postgres/`).
 
 - `repository.go` declares the interfaces use cases depend on: `Store`, the repositories and other dependencies such as `IDGenerator`.
 - `Store` groups the repositories of the context, one method per repository (`Users()`, `Sessions()`). Use cases receive `Store`, not individual repositories, so a new repository does not change any constructor.
-- `postgres.go` implements `Store` and the repositories. Name each implementation after its context: `AuthStore` implements `auth.Store`. The repository types are unexported and reached only through `Store`. It is a thin wrapper around sqlc that converts between sqlc models and domain types or read models. Keep business logic out.
-- Only `adapter/` imports `db` and `pgx`.
+- `adapter/postgres/` implements `Store` and the repositories. Name each implementation after its context: `AuthStore` implements `auth.Store`. The repository types are unexported and reached only through `Store`. Put each store in `<context>_store.go` and each repository in `<entity>_repository.go`. It is a thin wrapper around sqlc that converts between sqlc models and domain types or read models. Keep business logic out.
+- Only `adapter/postgres/` imports `db` and `pgx`.
 - Return the errors in `errors.go` instead of driver errors.
-- If `postgres.go` grows too large, split it by context (`postgres_auth.go`).
 
 Every method, and every use case's `Execute`, takes `ctx context.Context` first.
 
@@ -59,7 +58,7 @@ When writes must succeed or fail together, the use case wraps them in `store.Wit
 
 Handlers live in `rest/`, not in the context.
 
-- Add a route in `router.go`, with a feature test of the endpoint.
+- Add a route in `newRouter` in `cmd/api/main.go`, with a feature test of the endpoint in `test/feature/`.
 - A handler decodes input, calls the use case and maps its errors to status codes. Keep business logic out.
 - Context packages do not import `net/http`.
 - `response.go` holds nothing specific to a context.
