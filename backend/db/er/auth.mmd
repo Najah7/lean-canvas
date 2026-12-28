@@ -1,0 +1,18 @@
+erDiagram
+    users ||--o{ sessions : has
+
+    users {
+        text id PK
+        citext email UK
+        text password_hash
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    sessions {
+        text id PK "ULID, used as the session credential"
+        text user_id FK
+        timestamptz expires_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
