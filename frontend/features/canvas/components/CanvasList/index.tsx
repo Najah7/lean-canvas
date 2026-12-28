@@ -6,24 +6,26 @@ import { CanvasListItem } from "@/features/canvas/components/CanvasListItem";
 import { NewCanvasPicker } from "@/features/canvas/components/NewCanvasPicker";
 import { CanvasListLayout } from "@/features/canvas/layout/CanvasListLayout";
 import { CanvasSection } from "@/features/canvas/layout/CanvasSection";
-import { queryCanvases, toSections } from "@/features/canvas/models/canvasList";
+import { toSections } from "@/features/canvas/models/canvasList";
 import { useListCanvases } from "./api/useListCanvases";
 import { useFocusReturn } from "./hooks/useFocusReturn";
 import { useCanvasListStore } from "./hooks/useCanvasListStore";
 import { i18n } from "./i18n";
-import { EmptyState, ListHeader, ListToolbar, UndoBar } from "./parts";
+import { EmptyState, ListHeader, ListToolbar, LoadMore, UndoBar } from "./parts";
 import { LOADING } from "./store";
 
 const openSaved = (id: string) => `/canvas?id=${encodeURIComponent(id)}`;
 const getServerSnapshot = () => LOADING;
 
 export function CanvasList() {
-  const { canvases, now, failure: loadFailure } = useListCanvases();
   const store = useCanvasListStore();
-  const { view, search, sort, deleted } = useSyncExternalStore(store.subscribe, store.getSnapshot, getServerSnapshot);
+  const { view, search, appliedSearch, sort, deleted } = useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    getServerSnapshot,
+  );
+  const { canvases, now, failure: loadFailure, stale, nextPage } = useListCanvases({ search: appliedSearch, sort });
   const { listRef, returnFocusTo } = useFocusReturn(canvases);
-
-  const visible = canvases && queryCanvases(canvases, { search, sort });
 
   if (loadFailure === "unauthorized") redirect("/login");
 
@@ -48,10 +50,10 @@ export function CanvasList() {
     >
       <div ref={listRef}>
         {loadFailure && <p role="alert">{i18n("ja", "requestFailed")}</p>}
-        {canvases && visible && now && visible.length === 0 && <EmptyState hasCanvases={canvases.length > 0} />}
-        {visible &&
+        {canvases?.length === 0 && !stale && <EmptyState searched={appliedSearch !== ""} />}
+        {canvases &&
           now &&
-          toSections(visible, { view, sort, now }).map(({ group, canvases }) => (
+          toSections(canvases, { view, sort, now }).map(({ group, canvases }) => (
             <CanvasSection key={group ?? "all"} view={view} group={group}>
               {canvases.map((canvas) => (
                 <CanvasListItem
@@ -65,6 +67,7 @@ export function CanvasList() {
               ))}
             </CanvasSection>
           ))}
+        {nextPage.available && <LoadMore loading={nextPage.loading} onLoad={nextPage.load} />}
         <UndoBar
           id={deleted?.id ?? null}
           name={deleted?.displayName ?? ""}

@@ -10,6 +10,7 @@ export type ExampleEntry = {
 };
 
 // TODO: temporary data, this data should be managed by the backend.
+// In the order the list shows them: most recently opened first.
 export const EXAMPLE_ENTRIES: readonly ExampleEntry[] = [
   { title: "となりの工具箱", frame: "walnut", daysAgo: 0, time: "17:20", filled: [1, 2, 3, 4, 5, 6, 7, 8] },
   { title: "朝いちパン予約便", frame: "gold", daysAgo: 0, time: "9:05", filled: [1, 2, 3, 4, 5, 6, 7, 8, 9] },

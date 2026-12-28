@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createCanvas, emptyContent } from "./canvas";
-import { dateGroup, dateKind, queryCanvases, toListed, toSections, type ListedCanvas } from "./canvasList";
+import { dateGroup, dateKind, toListed, toSections, type ListedCanvas } from "./canvasList";
 
 const at = (year: number, month: number, day: number, hour = 12, minute = 0) =>
   new Date(year, month - 1, day, hour, minute).toISOString();
@@ -9,42 +9,6 @@ function canvas(title: string, openedAt: string): ListedCanvas {
   const created = createCanvas({ ...emptyContent(), title }, openedAt);
   return toListed({ ...created, id: title || "blank" }, "Untitled");
 }
-
-const canvases = [
-  canvas("Beta box", at(2026, 3, 1)),
-  canvas("alpha box", at(2026, 3, 3)),
-  canvas("Gamma", at(2026, 3, 2)),
-  canvas("", at(2026, 2, 1)),
-];
-
-const titles = (query: Partial<Parameters<typeof queryCanvases>[1]>) =>
-  queryCanvases(canvases, { search: "", sort: "opened", ...query }).map(
-    ({ id }) => id,
-  );
-
-describe("queryCanvases", () => {
-  it("sorts by last opened, newest first", () => {
-    expect(titles({})).toEqual(["alpha box", "Gamma", "Beta box", "blank"]);
-  });
-
-  it("ignores case and surrounding spaces in the search", () => {
-    expect(titles({ search: "  BOX " })).toEqual(["alpha box", "Beta box"]);
-  });
-
-  it("matches a blank title by the name shown for it", () => {
-    expect(titles({ search: "untit" })).toEqual(["blank"]);
-  });
-
-  it("combines search and sort", () => {
-    expect(titles({ search: "a", sort: "name" })).toEqual(["alpha box", "Beta box", "Gamma"]);
-  });
-
-  it("breaks ties in the same order whatever the input order", () => {
-    const same = [canvas("b", at(2026, 1, 1)), canvas("a", at(2026, 1, 1))];
-    const query = { search: "", sort: "opened" } as const;
-    expect(queryCanvases(same, query)).toEqual(queryCanvases([...same].reverse(), query));
-  });
-});
 
 describe("date grouping", () => {
   const justAfterMidnight = new Date(2026, 2, 1, 0, 1);

@@ -5,37 +5,12 @@ export type ListView = "picture" | "row";
 export type DateGroup = "today" | "yesterday" | "week" | "month" | "older";
 export type DateKind = "today" | "thisYear" | "older";
 
-type Query = {
-  search: string;
-  sort: SortKey;
-};
-
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type ListedCanvas = LeanCanvas & { displayName: string };
 
 export function toListed(canvas: LeanCanvas, untitled: string): ListedCanvas {
   return { ...canvas, displayName: displayTitle(canvas.title, untitled) };
-}
-
-const time = (iso: string) => Date.parse(iso) || 0;
-
-// The last two keys make the order total, so that a restored canvas returns to its old place.
-function byOpened(a: LeanCanvas, b: LeanCanvas): number {
-  return (
-    time(b.lastOpenedAt) - time(a.lastOpenedAt) ||
-    time(b.createdAt) - time(a.createdAt) ||
-    a.id.localeCompare(b.id)
-  );
-}
-
-export function queryCanvases(canvases: readonly ListedCanvas[], { search, sort }: Query): ListedCanvas[] {
-  const needle = search.trim().toLowerCase();
-  return canvases
-    .filter(({ displayName }) => displayName.toLowerCase().includes(needle))
-    .sort((a, b) =>
-      sort === "name" ? a.displayName.localeCompare(b.displayName, "ja") || byOpened(a, b) : byOpened(a, b),
-    );
 }
 
 // Rounded because a calendar day is not 24 hours long across a DST change.
@@ -67,7 +42,7 @@ export type ListSection = {
 
 type Sectioning = { view: ListView; sort: SortKey; now: Date };
 
-/** Expects canvases already sorted by the given key. */
+/** Expects canvases already sorted by the given key, as the backend returns them. */
 export function toSections(canvases: readonly ListedCanvas[], { view, sort, now }: Sectioning): ListSection[] {
   // Dates only follow each other in rows sorted by the time they were opened.
   const dated = view === "row" && sort === "opened";

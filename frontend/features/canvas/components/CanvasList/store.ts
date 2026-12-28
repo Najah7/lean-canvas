@@ -12,11 +12,16 @@ export type CanvasListOperations = {
 export type CanvasListState = {
   view: ListView;
   search: string;
+  /** The search the list is read with, which follows the input once typing pauses. */
+  appliedSearch: string;
   sort: SortKey;
   deleted: ListedCanvas | null;
 };
 
-export const LOADING: CanvasListState = { view: "picture", search: "", sort: "opened", deleted: null };
+export const LOADING: CanvasListState = { view: "picture", search: "", appliedSearch: "", sort: "opened", deleted: null };
+
+// Every applied search is a request.
+export const SEARCH_DELAY_MS = 300;
 
 type Options = {
   operations: CanvasListOperations;
@@ -32,6 +37,7 @@ export function createCanvasListStore({
   let state = LOADING;
   // Advances when the undo bar is dismissed, so that a slow delete cannot bring it back.
   let undoEpoch = 0;
+  let searchTimer: ReturnType<typeof setTimeout> | undefined;
   const listeners = new Set<() => void>();
 
   function set(change: Partial<CanvasListState>) {
@@ -63,6 +69,8 @@ export function createCanvasListStore({
   function setSearch(search: string) {
     dismissUndo();
     set({ search });
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => set({ appliedSearch: search }), SEARCH_DELAY_MS);
   }
 
   function setSort(sort: SortKey) {

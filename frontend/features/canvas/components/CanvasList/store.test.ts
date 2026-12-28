@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createCanvas, emptyContent } from "@/features/canvas/models/canvas";
 import { toListed, type ListView } from "@/features/canvas/models/canvasList";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
-import { createCanvasListStore, type CanvasListOperations } from "./store";
+import { createCanvasListStore, SEARCH_DELAY_MS, type CanvasListOperations } from "./store";
 
 const canvas = toListed({ ...createCanvas(emptyContent(), "2026-01-01T00:00:00.000Z"), id: "a" }, "Untitled");
 
@@ -69,6 +69,19 @@ describe("list store", () => {
     await store.remove(canvas);
     store.setSort("name");
     expect(store.getSnapshot()).toMatchObject({ sort: "name", deleted: null });
+  });
+
+  it("applies the search once typing pauses", async () => {
+    vi.useFakeTimers();
+    const { store } = setup();
+    store.setSearch("b");
+    await vi.advanceTimersByTimeAsync(SEARCH_DELAY_MS - 1);
+    store.setSearch("bo");
+    expect(store.getSnapshot()).toMatchObject({ search: "bo", appliedSearch: "" });
+
+    await vi.advanceTimersByTimeAsync(SEARCH_DELAY_MS);
+    expect(store.getSnapshot()).toMatchObject({ appliedSearch: "bo" });
+    vi.useRealTimers();
   });
 
   it("does not bring the undo back after a slow removal", async () => {
