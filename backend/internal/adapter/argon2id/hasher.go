@@ -1,4 +1,4 @@
-package adapter
+package argon2id
 
 import (
 	"crypto/rand"
@@ -19,9 +19,9 @@ const (
 	argonKeyLen    = 32
 )
 
-type Argon2idHasher struct{}
+type Hasher struct{}
 
-func (Argon2idHasher) Hash(password string) (string, error) {
+func (Hasher) Hash(password string) (string, error) {
 	salt := make([]byte, argonSaltLen)
 	if _, err := rand.Read(salt); err != nil {
 		return "", fmt.Errorf("generate salt: %w", err)
@@ -36,7 +36,7 @@ func (Argon2idHasher) Hash(password string) (string, error) {
 }
 
 // The parameters are read from the stored hash, so that they can be raised without breaking old hashes.
-func (Argon2idHasher) Matches(password, hash string) bool {
+func (Hasher) Matches(password, hash string) bool {
 	parts := strings.Split(hash, "$")
 	if len(parts) != 6 || parts[0] != "" || parts[1] != "argon2id" {
 		return false

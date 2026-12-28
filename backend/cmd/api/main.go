@@ -6,7 +6,9 @@ import (
 	"net/http"
 
 	_ "github.com/Najah7/lean-canvas/backend/docs"
-	"github.com/Najah7/lean-canvas/backend/internal/adapter"
+	"github.com/Najah7/lean-canvas/backend/internal/adapter/argon2id"
+	"github.com/Najah7/lean-canvas/backend/internal/adapter/postgres"
+	"github.com/Najah7/lean-canvas/backend/internal/adapter/ulid"
 	"github.com/Najah7/lean-canvas/backend/internal/conf"
 	"github.com/Najah7/lean-canvas/backend/internal/rest"
 	"github.com/go-chi/chi/v5"
@@ -33,7 +35,7 @@ func main() {
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
 	r.Get("/docs/*", httpSwagger.WrapHandler)
-	r.Mount("/", rest.NewRouter(adapter.NewAuthStore(pool), adapter.ULIDGenerator{}, adapter.Argon2idHasher{}))
+	r.Mount("/", rest.NewRouter(postgres.NewAuthStore(pool), ulid.Generator{}, argon2id.Hasher{}))
 
 	log.Print(http.ListenAndServe(":"+conf.Server.Port, r))
 }

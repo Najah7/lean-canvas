@@ -1,4 +1,4 @@
-package adapter
+package argon2id
 
 import (
 	"strings"
@@ -7,7 +7,7 @@ import (
 
 func TestArgon2idHasherHash(t *testing.T) {
 	// Arrange
-	sut := Argon2idHasher{}
+	sut := Hasher{}
 	input := "password123"
 
 	// Act
@@ -113,7 +113,7 @@ func TestArgon2idHasherMatches(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// Arrange
-			sut := Argon2idHasher{}
+			sut := Hasher{}
 
 			// Act
 			got := sut.Matches(tt.input.password, tt.input.hash)
