@@ -2,16 +2,19 @@
 
 Next.js 16 (App Router) + TypeScript. This version differs from what you may know: read the relevant guide in `node_modules/next/dist/docs/` before writing code.
 
+Read [features/AGENTS.md](features/AGENTS.md) before writing components, in `features/` or in `shared/`.
+
 ## Commands
 
-`pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm test` · `pnpm build`
+`pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm test` · `pnpm build` · `pnpm gen:api`
 
 ## Repo layout
 
 ```
 app/                 Routes: compose components and set metadata
 features/<feature>/  Code owned by one feature
-shared/              Code used by two or more features
+shared/              Code used by two or more features, and generic building blocks
+generated/           Generated code. Do not edit by hand.
 public/              Static assets
 ```
 
@@ -19,85 +22,30 @@ public/              Static assets
 - Any feature may import from `shared/`. `shared/` must not import from `features/`.
 - `app/` may import from any feature and from `shared/`.
 - If two features need the same code, move it to `shared/`.
+- A building block that knows nothing of its feature, such as a form field or the account menu, goes in `shared/` from the start.
 
-## Components
+## API client
 
-### Colocation
+- `generated/orval/` holds the React Query client of the backend. After the API changes, run `make gen/doc` in `backend/`, then `pnpm gen:api`.
+- `next.config.ts` forwards `/api/v1` to the backend at `API_ORIGIN` (default `http://localhost:8080`). It is read at build time.
+- Call the backend only through it, from the [API layer](features/AGENTS.md#api-layer) of a component. A response with an error status is thrown, with the body in `error.info`.
 
-Put code as close as possible to where it is used:
+## Forms
 
-| Used by | Location |
-|---|---|
-| One component | Inside that component's directory |
-| Several components in one feature | `features/<feature>/` |
-| Several features | `shared/` |
-
-A child component used by only one parent goes in the parent's `parts/`.
-
-```
-features/<feature>/
-  components/<Component>/
-    index.tsx
-    index.module.css
-    data.ts
-    store.ts
-    i18n/ja.ts
-    parts/<Child>/
-  data/
-  models/
-```
-
-`shared/` uses the same structure (`components/`, `data/`, `models/`).
-
-### Barrel files
-
-- Every `components/` and `parts/` directory has an `index.ts` that re-exports its components, and nothing else.
-- From outside the directory, import through it, one statement per directory: `import { CanvasForm, CanvasLayout } from "./parts";`
-- Code inside a `components/` tree (including its `parts/`) imports another component of the same tree by its direct path (`@/features/canvas/components/CanvasSheet`), not through `index.ts`, to avoid circular imports.
-
-### Parts
-
-- Only the parent component may import from its `parts/`. Siblings, other components and `app/` must not.
-- A part must not import from its parent or siblings. Code they both need goes in `features/<feature>/` or `shared/`.
-- If something else needs a part, do not reach into `parts/`. Widen its scope instead: move it to `features/<feature>/components/`, or to `shared/components/` when another feature needs it.
-
-### Files
-
-Create only the files you need.
-
-| File | Responsibility |
-|---|---|
-| `index.tsx` | The component: rendering and UI events |
-| `index.module.css` | Styles for this component only |
-| `data.ts` | Static data |
-| `store.ts` | State and state changes |
-| `models.ts` | Types and pure functions on them |
-| `i18n/<lang>.ts` | UI text owned by the frontend |
-| `*.test.ts` | Tests, next to the file under test |
-
-- One component, one responsibility. A distinct piece of UI (tabs, a picker, a card) goes in its own part, even if only one parent uses it.
-- One file, one responsibility. When a file takes on more than one, turn it into a directory and split it (`data.ts` → `data/blocks.ts`, `data/frames.ts`).
-- `i18n/` is always a directory, one file per language.
-- Other files are fine if their responsibility is clear from the name (e.g. `storage.ts`: reading and writing the draft).
-
-## Comments
-
-Comments are code, and code is written in English. No Japanese in comments, identifiers or test names. Japanese belongs only in `i18n/` text, backend-owned data and test fixtures that need it.
-
-Write a comment only to explain **why**: a constraint, a trade-off or a non-obvious reason the code cannot express.
-
-- Do not describe what the code does. It duplicates the code (breaks SSoT) and drifts out of date.
-- This includes summary doc comments on components, functions and types, section headings and boilerplate left by generators.
-- If code needs a "what" comment, improve its names or structure instead.
+Inputs are managed with React Hook Form. See [Forms](features/AGENTS.md#forms).
 
 ## Notifications
 
 - To tell the user something from anywhere, call `toast.error(message)` or `toast.info(message)` from `@/shared/notification/toast`. Pass text from `i18n/`.
-- `<Toaster />` is mounted once in `app/layout.tsx`.
+- `<Toaster />` is mounted once in `app/layout.tsx`, as is `<QueryProvider>`.
 
 ## Text and data
 
 - Text owned by the frontend (labels, messages, date formats, page metadata) goes in `i18n/`. Do not hardcode it in components or models.
+- Each `i18n/` directory has one file per language and an `index.ts` that exports `i18n`, made with `createI18n` from `@/shared/i18n/createI18n`.
+- `shared/i18n/` is the exception: it holds only `createI18n` and the `Lang` type, not text.
+- Read text only through it: `i18n("ja", "heading")`. Do not import `ja` from outside the directory.
+- A file that reads another directory's text as well renames that import after its owner (`i18n as authI18n`).
 - Data that the backend will own stays in `data.ts` / `data/`, written in Japanese for now. It will later be fetched from the API.
 
 ## Styles
