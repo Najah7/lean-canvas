@@ -13,13 +13,13 @@ func TestSignupCreatesUserAndSession(t *testing.T) {
 	sut := NewSignupUseCase(store, &fakeIDGenerator{}, fakeHasher{})
 
 	// Act
-	got, err := sut.Execute(context.Background(), "a@example.com", "password123")
+	got, err := sut.Execute(context.Background(), "a@example.com", "password123", "Alice")
 
 	// Assert
 	if err != nil {
 		t.Fatal(err)
 	}
-	outputUser := User{ID: "id-1", Email: "a@example.com", PasswordHash: "hashed:password123"}
+	outputUser := User{ID: "id-1", Email: "a@example.com", PasswordHash: "hashed:password123", DisplayName: "Alice"}
 	if !slices.Equal(store.users.users, []User{outputUser}) {
 		t.Errorf("saved users %+v", store.users.users)
 	}
@@ -75,7 +75,7 @@ func TestSignupFailures(t *testing.T) {
 			sut := NewSignupUseCase(&store, &fakeIDGenerator{}, tt.hasher)
 
 			// Act
-			got, err := sut.Execute(context.Background(), tt.input.email, tt.input.password)
+			got, err := sut.Execute(context.Background(), tt.input.email, tt.input.password, "Alice")
 
 			// Assert
 			if !errors.Is(err, tt.outputErr) || !got.IsZero() {

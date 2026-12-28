@@ -23,7 +23,7 @@ func TestGetRevision(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			// Arrange
 			store := &fakeStore{
-				canvases:  fakeCanvasRepository{canvases: map[string]Canvas{"canvas-id": {ID: "canvas-id", UserID: "user-id"}}},
+				canvases:  fakeCanvasRepository{canvases: map[string]Canvas{"canvas-id": {ID: "canvas-id", OwnerID: "user-id"}}},
 				revisions: fakeRevisionRepository{revisions: []Revision{{ID: "revision-id", CanvasID: "canvas-id"}, {ID: "other-revision", CanvasID: "other-canvas"}}},
 			}
 			sut := NewGetRevisionUseCase(store)

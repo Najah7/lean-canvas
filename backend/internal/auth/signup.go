@@ -12,8 +12,8 @@ func NewSignupUseCase(store Store, idGenerator IDGenerator, hasher PasswordHashe
 	return &SignupUseCase{store: store, idGenerator: idGenerator, hasher: hasher}
 }
 
-func (uc *SignupUseCase) Execute(ctx context.Context, email, password string) (newSession Session, err error) {
-	user, err := NewUser(uc.idGenerator.NewID(), email, password, uc.hasher)
+func (uc *SignupUseCase) Execute(ctx context.Context, email, password, displayName string) (newSession Session, err error) {
+	user, err := NewUser(uc.idGenerator.NewID(), email, password, displayName, uc.hasher)
 	if err != nil {
 		return NewEmptySession(), err
 	}

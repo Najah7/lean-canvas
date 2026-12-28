@@ -13,7 +13,7 @@ CREATE TABLE canvas_block_types (
 
 CREATE TABLE canvases (
     id             text        PRIMARY KEY,
-    user_id        text        NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    owner_id       text        NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     title          text        NOT NULL,
     frame          text        NOT NULL CHECK (frame IN ('walnut', 'gold', 'oak')),
     created_at     timestamptz NOT NULL DEFAULT now(),
@@ -49,7 +49,7 @@ CREATE TABLE canvas_revision_blocks (
 
 -- PostgreSQL does not index foreign keys, and cascading deletes would scan the whole table.
 -- The keys referencing canvas_block_types are left out, because block types are master data that is rarely deleted.
-CREATE INDEX canvases_user_id_idx ON canvases (user_id);
+CREATE INDEX canvases_owner_id_idx ON canvases (owner_id);
 CREATE INDEX canvas_revisions_canvas_id_idx ON canvas_revisions (canvas_id);
 
 CREATE TRIGGER canvas_block_types_set_timestamps

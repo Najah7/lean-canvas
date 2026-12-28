@@ -15,10 +15,10 @@ func TestSignup(t *testing.T) {
 	}{
 		{
 			name:  "created",
-			input: `{"email":"new@example.com","password":"password123"}`,
+			input: `{"email":"new@example.com","password":"password123","displayName":"Alice"}`,
 			output: testutil.Response{
 				Status: http.StatusCreated,
-				Body:   `{"user_id":"<ulid>","expires_at":"<time>"}`,
+				Body:   `{"userId":"<ulid>","expiresAt":"<time>"}`,
 				Cookie: testutil.SessionIssued,
 			},
 		},
@@ -32,7 +32,7 @@ func TestSignup(t *testing.T) {
 		},
 		{
 			name:  "invalid email",
-			input: `{"email":"example.com","password":"password123"}`,
+			input: `{"email":"example.com","password":"password123","displayName":"Alice"}`,
 			output: testutil.Response{
 				Status: http.StatusBadRequest,
 				Body:   `{"error":"invalid email syntax"}`,
@@ -40,7 +40,7 @@ func TestSignup(t *testing.T) {
 		},
 		{
 			name:  "short password",
-			input: `{"email":"new@example.com","password":"short"}`,
+			input: `{"email":"new@example.com","password":"short","displayName":"Alice"}`,
 			output: testutil.Response{
 				Status: http.StatusBadRequest,
 				Body:   `{"error":"password must be at least 8 characters long"}`,
@@ -48,7 +48,7 @@ func TestSignup(t *testing.T) {
 		},
 		{
 			name:  "email already exists",
-			input: `{"email":"registered@example.com","password":"password123"}`,
+			input: `{"email":"registered@example.com","password":"password123","displayName":"Alice"}`,
 			output: testutil.Response{
 				Status: http.StatusConflict,
 				Body:   `{"error":"email already exists"}`,
@@ -60,7 +60,7 @@ func TestSignup(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			// Arrange
 			sut := testutil.NewServer(t)
-			testutil.Send(t, sut, http.MethodPost, "/api/v1/signup", `{"email":"registered@example.com","password":"password123"}`)
+			testutil.Send(t, sut, http.MethodPost, "/api/v1/signup", `{"email":"registered@example.com","password":"password123","displayName":"Alice"}`)
 
 			// Act
 			res, body := testutil.Send(t, sut, http.MethodPost, "/api/v1/signup", tt.input)

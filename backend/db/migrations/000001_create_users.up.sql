@@ -15,6 +15,7 @@ CREATE TABLE users (
     id            text        PRIMARY KEY,
     email         citext      NOT NULL UNIQUE,
     password_hash text        NOT NULL,
+    display_name  text        NOT NULL,
     created_at    timestamptz NOT NULL DEFAULT now(),
     updated_at    timestamptz NOT NULL DEFAULT now()
 );

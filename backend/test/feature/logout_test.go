@@ -44,7 +44,7 @@ func TestLogout(t *testing.T) {
 			sut := testutil.NewServer(t)
 			// Inserted directly, because the API issues random session IDs that the table cannot name.
 			testutil.Exec(t, `
-				INSERT INTO users (id, email, password_hash) VALUES ('user-id', 'registered@example.com', 'unused');
+				INSERT INTO users (id, email, password_hash, display_name) VALUES ('user-id', 'registered@example.com', 'unused', 'Alice');
 				INSERT INTO sessions (id, user_id, expires_at) VALUES ('existing-session', 'user-id', now() + interval '1 hour');
 			`)
 

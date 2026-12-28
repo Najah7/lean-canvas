@@ -16,7 +16,7 @@ func TestGetRevision(t *testing.T) {
 		{
 			name:   "found",
 			input:  testutil.Request{Method: http.MethodGet, Path: "/api/v1/canvases/canvas-id@revision-id", Body: ``},
-			output: testutil.Response{Status: http.StatusOK, Body: `{"id": "canvas-id", "revision_id": "revision-id", "title": "My idea", "frame": "oak", "blocks": {"problem": "old"}, "created_at": "<time>"}`},
+			output: testutil.Response{Status: http.StatusOK, Body: `{"id": "canvas-id", "revisionId": "revision-id", "title": "My idea", "frame": "oak", "blocks": {"problem": "old", "customerSegments": "", "uniqueValueProposition": "", "solution": "", "channels": "", "revenueStreams": "", "costStructure": "", "keyMetrics": "", "unfairAdvantage": "", "existingAlternatives": "", "earlyAdopters": "", "highLevelConcept": ""}, "createdAt": "<time>"}`},
 		},
 		{
 			name:   "unknown revision",

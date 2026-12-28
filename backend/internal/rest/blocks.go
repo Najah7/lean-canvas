@@ -1,6 +1,6 @@
 package rest
 
-type BlocksBody struct {
+type BlocksRequest struct {
 	Problem                string `json:"problem,omitempty"`
 	CustomerSegments       string `json:"customerSegments,omitempty"`
 	UniqueValueProposition string `json:"uniqueValueProposition,omitempty"`
@@ -13,4 +13,19 @@ type BlocksBody struct {
 	ExistingAlternatives   string `json:"existingAlternatives,omitempty"`
 	EarlyAdopters          string `json:"earlyAdopters,omitempty"`
 	HighLevelConcept       string `json:"highLevelConcept,omitempty"`
+}
+
+type BlocksResponse struct {
+	Problem                string `json:"problem" validate:"required"`
+	CustomerSegments       string `json:"customerSegments" validate:"required"`
+	UniqueValueProposition string `json:"uniqueValueProposition" validate:"required"`
+	Solution               string `json:"solution" validate:"required"`
+	Channels               string `json:"channels" validate:"required"`
+	RevenueStreams         string `json:"revenueStreams" validate:"required"`
+	CostStructure          string `json:"costStructure" validate:"required"`
+	KeyMetrics             string `json:"keyMetrics" validate:"required"`
+	UnfairAdvantage        string `json:"unfairAdvantage" validate:"required"`
+	ExistingAlternatives   string `json:"existingAlternatives" validate:"required"`
+	EarlyAdopters          string `json:"earlyAdopters" validate:"required"`
+	HighLevelConcept       string `json:"highLevelConcept" validate:"required"`
 }

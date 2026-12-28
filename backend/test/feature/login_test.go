@@ -18,7 +18,7 @@ func TestLogin(t *testing.T) {
 			input: `{"email":"registered@example.com","password":"password123"}`,
 			output: testutil.Response{
 				Status: http.StatusOK,
-				Body:   `{"user_id":"<ulid>","expires_at":"<time>"}`,
+				Body:   `{"userId":"<ulid>","expiresAt":"<time>"}`,
 				Cookie: testutil.SessionIssued,
 			},
 		},
@@ -52,7 +52,7 @@ func TestLogin(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			// Arrange
 			sut := testutil.NewServer(t)
-			testutil.Send(t, sut, http.MethodPost, "/api/v1/signup", `{"email":"registered@example.com","password":"password123"}`)
+			testutil.Send(t, sut, http.MethodPost, "/api/v1/signup", `{"email":"registered@example.com","password":"password123","displayName":"Alice"}`)
 
 			// Act
 			res, body := testutil.Send(t, sut, http.MethodPost, "/api/v1/login", tt.input)

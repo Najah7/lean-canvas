@@ -87,6 +87,7 @@ REST is organized around resources, so the handler files in `internal/rest/` and
 - Write the `:` of a custom method as `_`, because a file name cannot contain it on every system. `/canvases/{canvasID}:open` is in `canvases_id_open.go`.
 - An operation that is not plain CRUD is a custom method (`POST /canvases/{canvasID}:open`), not a sub path.
 - Handlers of the same path share one file, whatever their method.
+- Keys of JSON bodies are camelCase, so that the generated client can be used without renaming.
 
 For example, the handlers of `/canvases/{canvasID}@{revisionID}` are in `canvases_id@revision_id.go`.
 

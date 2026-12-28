@@ -81,7 +81,7 @@ func TestNewEmail(t *testing.T) {
 }
 
 func TestNewUser(t *testing.T) {
-	type newUserInput struct{ email, password string }
+	type newUserInput struct{ email, password, displayName string }
 	failure := errors.New("hash failure")
 	tests := []struct {
 		name      string
@@ -92,30 +92,36 @@ func TestNewUser(t *testing.T) {
 	}{
 		{
 			name:   "valid",
-			input:  newUserInput{email: "a@example.com", password: "password123"},
-			output: User{ID: "id", Email: "a@example.com", PasswordHash: "hashed:password123"},
+			input:  newUserInput{email: "a@example.com", password: "password123", displayName: " Alice "},
+			output: User{ID: "id", Email: "a@example.com", PasswordHash: "hashed:password123", DisplayName: "Alice"},
 		},
 		{
 			name:      "invalid email",
-			input:     newUserInput{email: "a", password: "password123"},
+			input:     newUserInput{email: "a", password: "password123", displayName: "Alice"},
 			output:    NewEmptyUser(),
 			outputErr: ErrInvalidEmailSyntax,
 		},
 		{
 			name:      "invalid password",
-			input:     newUserInput{email: "a@example.com", password: "short"},
+			input:     newUserInput{email: "a@example.com", password: "short", displayName: "Alice"},
 			output:    NewEmptyUser(),
 			outputErr: ErrShortPassword,
 		},
 		{
 			name:      "email is checked first",
-			input:     newUserInput{email: "a", password: ""},
+			input:     newUserInput{email: "a", password: "", displayName: "Alice"},
 			output:    NewEmptyUser(),
 			outputErr: ErrInvalidEmailSyntax,
 		},
 		{
+			name:      "blank display name",
+			input:     newUserInput{email: "a@example.com", password: "password123", displayName: "  "},
+			output:    NewEmptyUser(),
+			outputErr: ErrEmptyDisplayName,
+		},
+		{
 			name:      "hasher failure",
-			input:     newUserInput{email: "a@example.com", password: "password123"},
+			input:     newUserInput{email: "a@example.com", password: "password123", displayName: " Alice "},
 			hasher:    fakeHasher{err: failure},
 			output:    NewEmptyUser(),
 			outputErr: failure,
@@ -128,7 +134,7 @@ func TestNewUser(t *testing.T) {
 			sut := NewUser
 
 			// Act
-			got, err := sut("id", tt.input.email, tt.input.password, tt.hasher)
+			got, err := sut("id", tt.input.email, tt.input.password, tt.input.displayName, tt.hasher)
 
 			// Assert
 			if !errors.Is(err, tt.outputErr) || got != tt.output {

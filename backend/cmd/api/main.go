@@ -47,6 +47,7 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.
 	signup := rest.NewSignupHandler(auth.NewSignupUseCase(authStore, idGenerator, hasher))
 	login := rest.NewLoginHandler(auth.NewLoginUseCase(authStore, idGenerator, hasher))
 	logout := rest.NewLogoutHandler(auth.NewLogoutUseCase(authStore))
+	getMe := rest.NewGetMeHandler(auth.NewGetUserUseCase(authStore))
 
 	createCanvas := rest.NewCreateCanvasHandler(canvas.NewCreateCanvasUseCase(canvasStore, idGenerator))
 	listCanvases := rest.NewListCanvasesHandler(canvas.NewListCanvasesUseCase(canvasStore))
@@ -64,6 +65,11 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.
 		r.Post("/signup", signup.Handle)
 		r.Post("/login", login.Handle)
 		r.Post("/logout", logout.Handle)
+
+		r.Route("/me", func(r *chi.Router) {
+			r.Use(authenticate.Middleware)
+			r.Get("/", getMe.Handle)
+		})
 
 		r.Route("/canvases", func(r *chi.Router) {
 			r.Use(authenticate.Middleware)

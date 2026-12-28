@@ -16,7 +16,7 @@ func TestGetCanvas(t *testing.T) {
 		{
 			name:   "found",
 			input:  testutil.Request{Method: http.MethodGet, Path: "/api/v1/canvases/canvas-id", Body: ``},
-			output: testutil.Response{Status: http.StatusOK, Body: `{"id": "canvas-id", "title": "My idea", "frame": "oak", "blocks": {"problem": "new"}, "created_at": "<time>", "updated_at": "<time>", "last_opened_at": "<time>"}`},
+			output: testutil.Response{Status: http.StatusOK, Body: `{"id": "canvas-id", "title": "My idea", "frame": "oak", "blocks": {"problem": "new", "customerSegments": "", "uniqueValueProposition": "", "solution": "", "channels": "", "revenueStreams": "", "costStructure": "", "keyMetrics": "", "unfairAdvantage": "", "existingAlternatives": "", "earlyAdopters": "", "highLevelConcept": ""}, "createdAt": "<time>", "updatedAt": "<time>", "lastOpenedAt": "<time>"}`},
 		},
 		{
 			name:   "unknown canvas",
@@ -49,7 +49,7 @@ func TestUpdateCanvas(t *testing.T) {
 		{
 			name:   "updated",
 			input:  testutil.Request{Method: http.MethodPut, Path: "/api/v1/canvases/canvas-id", Body: `{"title": "t", "frame": "gold", "blocks": {"solution": "s"}}`},
-			output: testutil.Response{Status: http.StatusOK, Body: `{"id": "canvas-id", "title": "t", "frame": "gold", "blocks": {"solution": "s"}, "created_at": "<time>", "updated_at": "<time>", "last_opened_at": "<time>"}`},
+			output: testutil.Response{Status: http.StatusOK, Body: `{"id": "canvas-id", "title": "t", "frame": "gold", "blocks": {"problem": "", "customerSegments": "", "uniqueValueProposition": "", "solution": "s", "channels": "", "revenueStreams": "", "costStructure": "", "keyMetrics": "", "unfairAdvantage": "", "existingAlternatives": "", "earlyAdopters": "", "highLevelConcept": ""}, "createdAt": "<time>", "updatedAt": "<time>", "lastOpenedAt": "<time>"}`},
 		},
 		{
 			name:   "unknown canvas",

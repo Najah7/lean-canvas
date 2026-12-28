@@ -16,7 +16,7 @@ func (uc *RestoreCanvasUseCase) Execute(ctx context.Context, userID, canvasID st
 		if err != nil {
 			return err
 		}
-		if canvas.UserID != userID {
+		if canvas.OwnerID != userID {
 			return ErrCanvasNotFound
 		}
 		return tx.Canvases().Restore(ctx, canvasID)

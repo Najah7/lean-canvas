@@ -20,10 +20,10 @@ func (r *fakeCanvasRepository) FindByID(_ context.Context, canvasID string) (Can
 	return canvas, nil
 }
 
-func (r *fakeCanvasRepository) FindByUserID(_ context.Context, userID string) ([]CanvasSummary, error) {
+func (r *fakeCanvasRepository) FindByOwnerID(_ context.Context, userID string) ([]CanvasSummary, error) {
 	summaries := []CanvasSummary{}
 	for _, c := range r.canvases {
-		if c.UserID == userID {
+		if c.OwnerID == userID {
 			summaries = append(summaries, CanvasSummary{ID: c.ID, Title: c.Title, Frame: string(c.Frame)})
 		}
 	}

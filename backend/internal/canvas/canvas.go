@@ -4,7 +4,7 @@ import "time"
 
 type Canvas struct {
 	ID        string
-	UserID    string
+	OwnerID   string
 	Title     string
 	Frame     Frame
 	Blocks    Blocks
@@ -15,10 +15,10 @@ type Canvas struct {
 }
 
 // The times are left zero, because the repository decides them.
-func NewCanvas(id, userID, title, frame string, blocks Blocks) (Canvas, error) {
+func NewCanvas(id, ownerID, title, frame string, blocks Blocks) (Canvas, error) {
 	canvasFrame, err := NewFrame(frame)
 	if err != nil {
 		return Canvas{}, err
 	}
-	return Canvas{ID: id, UserID: userID, Title: title, Frame: canvasFrame, Blocks: blocks}, nil
+	return Canvas{ID: id, OwnerID: ownerID, Title: title, Frame: canvasFrame, Blocks: blocks}, nil
 }

@@ -10,7 +10,7 @@ import (
 )
 
 const getUser = `-- name: GetUser :one
-SELECT id, email, password_hash
+SELECT id, email, password_hash, display_name
 FROM users
 WHERE email = $1
 `
@@ -19,11 +19,42 @@ type GetUserRow struct {
 	ID           string
 	Email        string
 	PasswordHash string
+	DisplayName  string
 }
 
 func (q *Queries) GetUser(ctx context.Context, email string) (GetUserRow, error) {
 	row := q.db.QueryRow(ctx, getUser, email)
 	var i GetUserRow
-	err := row.Scan(&i.ID, &i.Email, &i.PasswordHash)
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.PasswordHash,
+		&i.DisplayName,
+	)
+	return i, err
+}
+
+const getUserByID = `-- name: GetUserByID :one
+SELECT id, email, password_hash, display_name
+FROM users
+WHERE id = $1
+`
+
+type GetUserByIDRow struct {
+	ID           string
+	Email        string
+	PasswordHash string
+	DisplayName  string
+}
+
+func (q *Queries) GetUserByID(ctx context.Context, id string) (GetUserByIDRow, error) {
+	row := q.db.QueryRow(ctx, getUserByID, id)
+	var i GetUserByIDRow
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.PasswordHash,
+		&i.DisplayName,
+	)
 	return i, err
 }

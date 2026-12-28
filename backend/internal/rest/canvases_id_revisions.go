@@ -10,7 +10,7 @@ import (
 
 type RevisionSummaryResponse struct {
 	ID        string    `json:"id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
-	CreatedAt time.Time `json:"created_at" example:"2026-12-27T19:00:00+09:00" validate:"required"`
+	CreatedAt time.Time `json:"createdAt" example:"2026-12-27T19:00:00+09:00" validate:"required"`
 }
 
 type RevisionListResponse struct {

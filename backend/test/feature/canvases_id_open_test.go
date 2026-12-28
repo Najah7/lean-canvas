@@ -16,7 +16,7 @@ func TestOpenCanvas(t *testing.T) {
 		{
 			name:   "opened",
 			input:  testutil.Request{Method: http.MethodPost, Path: "/api/v1/canvases/canvas-id:open"},
-			output: testutil.Response{Status: http.StatusOK, Body: `{"id": "canvas-id", "title": "My idea", "frame": "oak", "blocks": {"problem": "new"}, "created_at": "<time>", "updated_at": "<time>", "last_opened_at": "<time>"}`},
+			output: testutil.Response{Status: http.StatusOK, Body: `{"id": "canvas-id", "title": "My idea", "frame": "oak", "blocks": {"problem": "new", "customerSegments": "", "uniqueValueProposition": "", "solution": "", "channels": "", "revenueStreams": "", "costStructure": "", "keyMetrics": "", "unfairAdvantage": "", "existingAlternatives": "", "earlyAdopters": "", "highLevelConcept": ""}, "createdAt": "<time>", "updatedAt": "<time>", "lastOpenedAt": "<time>"}`},
 		},
 		{
 			name:   "unknown canvas",

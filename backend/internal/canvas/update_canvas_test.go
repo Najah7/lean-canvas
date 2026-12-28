@@ -51,7 +51,7 @@ func TestUpdateCanvas(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			// Arrange
 			store := &fakeStore{
-				canvases:  fakeCanvasRepository{canvases: map[string]Canvas{"canvas-id": {ID: "canvas-id", UserID: "user-id", Title: "old", Frame: FrameOak, Blocks: Blocks{Problem: "old"}}}},
+				canvases:  fakeCanvasRepository{canvases: map[string]Canvas{"canvas-id": {ID: "canvas-id", OwnerID: "user-id", Title: "old", Frame: FrameOak, Blocks: Blocks{Problem: "old"}}}},
 				revisions: fakeRevisionRepository{writeErr: tt.writeErr},
 			}
 			sut := NewUpdateCanvasUseCase(store, &fakeIDGenerator{})

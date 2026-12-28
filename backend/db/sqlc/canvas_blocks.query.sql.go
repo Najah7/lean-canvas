@@ -66,29 +66,29 @@ func (q *Queries) ListCanvasBlocksByCanvasID(ctx context.Context, canvasID strin
 	return items, nil
 }
 
-const listCanvasBlocksByUserID = `-- name: ListCanvasBlocksByUserID :many
+const listCanvasBlocksByOwnerID = `-- name: ListCanvasBlocksByOwnerID :many
 SELECT canvas_blocks.canvas_id, canvas_blocks.block_type_key, canvas_blocks.content
 FROM canvas_blocks
 JOIN canvases ON canvases.id = canvas_blocks.canvas_id
-WHERE canvases.user_id = $1
+WHERE canvases.owner_id = $1
   AND canvases.deleted_at IS NULL
 `
 
-type ListCanvasBlocksByUserIDRow struct {
+type ListCanvasBlocksByOwnerIDRow struct {
 	CanvasID     string
 	BlockTypeKey string
 	Content      string
 }
 
-func (q *Queries) ListCanvasBlocksByUserID(ctx context.Context, userID string) ([]ListCanvasBlocksByUserIDRow, error) {
-	rows, err := q.db.Query(ctx, listCanvasBlocksByUserID, userID)
+func (q *Queries) ListCanvasBlocksByOwnerID(ctx context.Context, ownerID string) ([]ListCanvasBlocksByOwnerIDRow, error) {
+	rows, err := q.db.Query(ctx, listCanvasBlocksByOwnerID, ownerID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []ListCanvasBlocksByUserIDRow{}
+	items := []ListCanvasBlocksByOwnerIDRow{}
 	for rows.Next() {
-		var i ListCanvasBlocksByUserIDRow
+		var i ListCanvasBlocksByOwnerIDRow
 		if err := rows.Scan(&i.CanvasID, &i.BlockTypeKey, &i.Content); err != nil {
 			return nil, err
 		}

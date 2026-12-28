@@ -8,7 +8,7 @@ func findOwnedCanvas(ctx context.Context, store Store, userID, canvasID string) 
 	if err != nil {
 		return Canvas{}, err
 	}
-	if canvas.UserID != userID {
+	if canvas.OwnerID != userID {
 		return Canvas{}, ErrCanvasNotFound
 	}
 	return canvas, nil

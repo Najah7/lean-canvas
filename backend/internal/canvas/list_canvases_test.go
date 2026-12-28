@@ -20,7 +20,7 @@ func TestListCanvases(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// Arrange
-			store := &fakeStore{canvases: fakeCanvasRepository{canvases: map[string]Canvas{"canvas-id": {ID: "canvas-id", UserID: "user-id"}, "other-canvas": {ID: "other-canvas", UserID: "other-id"}}}}
+			store := &fakeStore{canvases: fakeCanvasRepository{canvases: map[string]Canvas{"canvas-id": {ID: "canvas-id", OwnerID: "user-id"}, "other-canvas": {ID: "other-canvas", OwnerID: "other-id"}}}}
 			sut := NewListCanvasesUseCase(store)
 
 			// Act

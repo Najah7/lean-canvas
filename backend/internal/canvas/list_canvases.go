@@ -11,5 +11,5 @@ func NewListCanvasesUseCase(store Store) *ListCanvasesUseCase {
 }
 
 func (uc *ListCanvasesUseCase) Execute(ctx context.Context, userID string) ([]CanvasSummary, error) {
-	return uc.store.Canvases().FindByUserID(ctx, userID)
+	return uc.store.Canvases().FindByOwnerID(ctx, userID)
 }

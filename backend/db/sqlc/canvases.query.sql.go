@@ -11,7 +11,7 @@ import (
 )
 
 const getCanvas = `-- name: GetCanvas :one
-SELECT id, user_id, title, frame, created_at, updated_at, last_opened_at
+SELECT id, owner_id, title, frame, created_at, updated_at, last_opened_at
 FROM canvases
 WHERE id = $1
   AND deleted_at IS NULL
@@ -19,7 +19,7 @@ WHERE id = $1
 
 type GetCanvasRow struct {
 	ID           string
-	UserID       string
+	OwnerID      string
 	Title        string
 	Frame        string
 	CreatedAt    time.Time
@@ -32,7 +32,7 @@ func (q *Queries) GetCanvas(ctx context.Context, id string) (GetCanvasRow, error
 	var i GetCanvasRow
 	err := row.Scan(
 		&i.ID,
-		&i.UserID,
+		&i.OwnerID,
 		&i.Title,
 		&i.Frame,
 		&i.CreatedAt,
@@ -43,7 +43,7 @@ func (q *Queries) GetCanvas(ctx context.Context, id string) (GetCanvasRow, error
 }
 
 const getDeletedCanvas = `-- name: GetDeletedCanvas :one
-SELECT id, user_id, title, frame, created_at, updated_at, last_opened_at
+SELECT id, owner_id, title, frame, created_at, updated_at, last_opened_at
 FROM canvases
 WHERE id = $1
   AND deleted_at IS NOT NULL
@@ -51,7 +51,7 @@ WHERE id = $1
 
 type GetDeletedCanvasRow struct {
 	ID           string
-	UserID       string
+	OwnerID      string
 	Title        string
 	Frame        string
 	CreatedAt    time.Time
@@ -64,7 +64,7 @@ func (q *Queries) GetDeletedCanvas(ctx context.Context, id string) (GetDeletedCa
 	var i GetDeletedCanvasRow
 	err := row.Scan(
 		&i.ID,
-		&i.UserID,
+		&i.OwnerID,
 		&i.Title,
 		&i.Frame,
 		&i.CreatedAt,
@@ -74,17 +74,17 @@ func (q *Queries) GetDeletedCanvas(ctx context.Context, id string) (GetDeletedCa
 	return i, err
 }
 
-const listCanvasesByUserID = `-- name: ListCanvasesByUserID :many
-SELECT id, user_id, title, frame, created_at, updated_at, last_opened_at
+const listCanvasesByOwnerID = `-- name: ListCanvasesByOwnerID :many
+SELECT id, owner_id, title, frame, created_at, updated_at, last_opened_at
 FROM canvases
-WHERE user_id = $1
+WHERE owner_id = $1
   AND deleted_at IS NULL
 ORDER BY last_opened_at DESC, id DESC
 `
 
-type ListCanvasesByUserIDRow struct {
+type ListCanvasesByOwnerIDRow struct {
 	ID           string
-	UserID       string
+	OwnerID      string
 	Title        string
 	Frame        string
 	CreatedAt    time.Time
@@ -92,18 +92,18 @@ type ListCanvasesByUserIDRow struct {
 	LastOpenedAt time.Time
 }
 
-func (q *Queries) ListCanvasesByUserID(ctx context.Context, userID string) ([]ListCanvasesByUserIDRow, error) {
-	rows, err := q.db.Query(ctx, listCanvasesByUserID, userID)
+func (q *Queries) ListCanvasesByOwnerID(ctx context.Context, ownerID string) ([]ListCanvasesByOwnerIDRow, error) {
+	rows, err := q.db.Query(ctx, listCanvasesByOwnerID, ownerID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []ListCanvasesByUserIDRow{}
+	items := []ListCanvasesByOwnerIDRow{}
 	for rows.Next() {
-		var i ListCanvasesByUserIDRow
+		var i ListCanvasesByOwnerIDRow
 		if err := rows.Scan(
 			&i.ID,
-			&i.UserID,
+			&i.OwnerID,
 			&i.Title,
 			&i.Frame,
 			&i.CreatedAt,

@@ -10,26 +10,38 @@ import (
 )
 
 const createUser = `-- name: CreateUser :one
-INSERT INTO users (id, email, password_hash)
-VALUES ($1, $2, $3)
-RETURNING id, email, password_hash
+INSERT INTO users (id, email, password_hash, display_name)
+VALUES ($1, $2, $3, $4)
+RETURNING id, email, password_hash, display_name
 `
 
 type CreateUserParams struct {
 	ID           string
 	Email        string
 	PasswordHash string
+	DisplayName  string
 }
 
 type CreateUserRow struct {
 	ID           string
 	Email        string
 	PasswordHash string
+	DisplayName  string
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error) {
-	row := q.db.QueryRow(ctx, createUser, arg.ID, arg.Email, arg.PasswordHash)
+	row := q.db.QueryRow(ctx, createUser,
+		arg.ID,
+		arg.Email,
+		arg.PasswordHash,
+		arg.DisplayName,
+	)
 	var i CreateUserRow
-	err := row.Scan(&i.ID, &i.Email, &i.PasswordHash)
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.PasswordHash,
+		&i.DisplayName,
+	)
 	return i, err
 }

@@ -7,6 +7,12 @@ import (
 	"github.com/Najah7/lean-canvas/backend/internal/auth"
 )
 
+type SignupRequest struct {
+	Email       string `json:"email" example:"user@example.com" validate:"required"`
+	Password    string `json:"password" example:"password123" validate:"required"`
+	DisplayName string `json:"displayName" example:"Alice" validate:"required"`
+}
+
 type SignupHandler struct {
 	useCase *auth.SignupUseCase
 }
@@ -20,24 +26,25 @@ func NewSignupHandler(useCase *auth.SignupUseCase) *SignupHandler {
 // @Tags         auth
 // @Accept       json
 // @Produce      json
-// @Param        request  body  CredentialsRequest  true  "Credentials"
+// @Param        request  body  SignupRequest  true  "New user"
 // @Success      201  {object}  SessionResponse
 // @Failure      400  {object}  ErrorResponse
 // @Failure      409  {object}  ErrorResponse
 // @Failure      500  {object}  ErrorResponse
 // @Router       /signup [post]
 func (h *SignupHandler) Handle(w http.ResponseWriter, r *http.Request) {
-	req, ok := decodeCredentials(w, r)
-	if !ok {
+	var req SignupRequest
+	if !decodeBody(w, r, &req) {
 		return
 	}
 
-	session, err := h.useCase.Execute(r.Context(), req.Email, req.Password)
+	session, err := h.useCase.Execute(r.Context(), req.Email, req.Password, req.DisplayName)
 	switch {
 	case errors.Is(err, auth.ErrInvalidEmailSyntax),
 		errors.Is(err, auth.ErrEmailContainsDisplayName),
 		errors.Is(err, auth.ErrEmptyPassword),
-		errors.Is(err, auth.ErrShortPassword):
+		errors.Is(err, auth.ErrShortPassword),
+		errors.Is(err, auth.ErrEmptyDisplayName):
 		WriteError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, auth.ErrEmailAlreadyExists):
 		WriteError(w, http.StatusConflict, err.Error())

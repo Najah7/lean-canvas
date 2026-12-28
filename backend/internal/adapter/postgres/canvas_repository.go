@@ -37,13 +37,13 @@ func (r *canvasRepository) FindByID(ctx context.Context, canvasID string) (canva
 	return row2canvas(row, blocks), nil
 }
 
-func (r *canvasRepository) FindByUserID(ctx context.Context, userID string) ([]canvas.CanvasSummary, error) {
-	rows, err := r.queries.ListCanvasesByUserID(ctx, userID)
+func (r *canvasRepository) FindByOwnerID(ctx context.Context, userID string) ([]canvas.CanvasSummary, error) {
+	rows, err := r.queries.ListCanvasesByOwnerID(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
 
-	blockRows, err := r.queries.ListCanvasBlocksByUserID(ctx, userID)
+	blockRows, err := r.queries.ListCanvasBlocksByOwnerID(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -76,10 +76,10 @@ func (r *canvasRepository) FindByUserID(ctx context.Context, userID string) ([]c
 
 func (r *canvasRepository) Save(ctx context.Context, newCanvas canvas.Canvas) (canvas.Canvas, error) {
 	row, err := r.queries.CreateCanvas(ctx, db.CreateCanvasParams{
-		ID:     newCanvas.ID,
-		UserID: newCanvas.UserID,
-		Title:  newCanvas.Title,
-		Frame:  string(newCanvas.Frame),
+		ID:      newCanvas.ID,
+		OwnerID: newCanvas.OwnerID,
+		Title:   newCanvas.Title,
+		Frame:   string(newCanvas.Frame),
 	})
 	if err != nil {
 		return canvas.Canvas{}, err
@@ -180,7 +180,7 @@ func (r *canvasRepository) MarkOpened(ctx context.Context, canvasID string) (can
 func row2canvas(row db.GetCanvasRow, blocks canvas.Blocks) canvas.Canvas {
 	return canvas.Canvas{
 		ID:           row.ID,
-		UserID:       row.UserID,
+		OwnerID:      row.OwnerID,
 		Title:        row.Title,
 		Frame:        canvas.Frame(row.Frame),
 		Blocks:       blocks,

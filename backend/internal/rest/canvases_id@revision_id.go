@@ -9,12 +9,12 @@ import (
 )
 
 type RevisionResponse struct {
-	ID         string     `json:"id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
-	RevisionID string     `json:"revision_id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
-	Title      string     `json:"title" example:"My idea" validate:"required"`
-	Frame      string     `json:"frame" example:"walnut" validate:"required"`
-	Blocks     BlocksBody `json:"blocks" validate:"required"`
-	CreatedAt  time.Time  `json:"created_at" example:"2026-12-27T19:00:00+09:00" validate:"required"`
+	ID         string         `json:"id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
+	RevisionID string         `json:"revisionId" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
+	Title      string         `json:"title" example:"My idea" validate:"required"`
+	Frame      string         `json:"frame" example:"walnut" enums:"walnut,gold,oak" validate:"required"`
+	Blocks     BlocksResponse `json:"blocks" validate:"required"`
+	CreatedAt  time.Time      `json:"createdAt" example:"2026-12-27T19:00:00+09:00" validate:"required"`
 }
 
 type GetRevisionHandler struct {
@@ -38,7 +38,7 @@ func (h *GetRevisionHandler) Handle(w http.ResponseWriter, r *http.Request) {
 		RevisionID: revision.ID,
 		Title:      current.Title,
 		Frame:      string(current.Frame),
-		Blocks:     BlocksBody(revision.Blocks),
+		Blocks:     BlocksResponse(revision.Blocks),
 		CreatedAt:  revision.CreatedAt,
 	})
 }

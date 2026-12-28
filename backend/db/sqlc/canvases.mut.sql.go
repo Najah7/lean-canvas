@@ -13,7 +13,7 @@ import (
 const createCanvas = `-- name: CreateCanvas :one
 INSERT INTO canvases (
     id,
-    user_id,
+    owner_id,
     title,
     frame
 )
@@ -23,19 +23,19 @@ VALUES (
     $3,
     $4
 )
-RETURNING id, user_id, title, frame, created_at, updated_at, last_opened_at
+RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at
 `
 
 type CreateCanvasParams struct {
-	ID     string
-	UserID string
-	Title  string
-	Frame  string
+	ID      string
+	OwnerID string
+	Title   string
+	Frame   string
 }
 
 type CreateCanvasRow struct {
 	ID           string
-	UserID       string
+	OwnerID      string
 	Title        string
 	Frame        string
 	CreatedAt    time.Time
@@ -46,14 +46,14 @@ type CreateCanvasRow struct {
 func (q *Queries) CreateCanvas(ctx context.Context, arg CreateCanvasParams) (CreateCanvasRow, error) {
 	row := q.db.QueryRow(ctx, createCanvas,
 		arg.ID,
-		arg.UserID,
+		arg.OwnerID,
 		arg.Title,
 		arg.Frame,
 	)
 	var i CreateCanvasRow
 	err := row.Scan(
 		&i.ID,
-		&i.UserID,
+		&i.OwnerID,
 		&i.Title,
 		&i.Frame,
 		&i.CreatedAt,
@@ -68,12 +68,12 @@ UPDATE canvases
 SET last_opened_at = now()
 WHERE id = $1
   AND deleted_at IS NULL
-RETURNING id, user_id, title, frame, created_at, updated_at, last_opened_at
+RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at
 `
 
 type MarkCanvasOpenedRow struct {
 	ID           string
-	UserID       string
+	OwnerID      string
 	Title        string
 	Frame        string
 	CreatedAt    time.Time
@@ -86,7 +86,7 @@ func (q *Queries) MarkCanvasOpened(ctx context.Context, id string) (MarkCanvasOp
 	var i MarkCanvasOpenedRow
 	err := row.Scan(
 		&i.ID,
-		&i.UserID,
+		&i.OwnerID,
 		&i.Title,
 		&i.Frame,
 		&i.CreatedAt,
@@ -101,12 +101,12 @@ UPDATE canvases
 SET deleted_at = NULL
 WHERE id = $1
   AND deleted_at IS NOT NULL
-RETURNING id, user_id, title, frame, created_at, updated_at, last_opened_at
+RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at
 `
 
 type RestoreCanvasRow struct {
 	ID           string
-	UserID       string
+	OwnerID      string
 	Title        string
 	Frame        string
 	CreatedAt    time.Time
@@ -119,7 +119,7 @@ func (q *Queries) RestoreCanvas(ctx context.Context, id string) (RestoreCanvasRo
 	var i RestoreCanvasRow
 	err := row.Scan(
 		&i.ID,
-		&i.UserID,
+		&i.OwnerID,
 		&i.Title,
 		&i.Frame,
 		&i.CreatedAt,
@@ -134,12 +134,12 @@ UPDATE canvases
 SET deleted_at = now()
 WHERE id = $1
   AND deleted_at IS NULL
-RETURNING id, user_id, title, frame, created_at, updated_at, last_opened_at
+RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at
 `
 
 type SoftDeleteCanvasRow struct {
 	ID           string
-	UserID       string
+	OwnerID      string
 	Title        string
 	Frame        string
 	CreatedAt    time.Time
@@ -152,7 +152,7 @@ func (q *Queries) SoftDeleteCanvas(ctx context.Context, id string) (SoftDeleteCa
 	var i SoftDeleteCanvasRow
 	err := row.Scan(
 		&i.ID,
-		&i.UserID,
+		&i.OwnerID,
 		&i.Title,
 		&i.Frame,
 		&i.CreatedAt,
@@ -168,7 +168,7 @@ SET title = $1,
     frame = $2
 WHERE id = $3
   AND deleted_at IS NULL
-RETURNING id, user_id, title, frame, created_at, updated_at, last_opened_at
+RETURNING id, owner_id, title, frame, created_at, updated_at, last_opened_at
 `
 
 type UpdateCanvasParams struct {
@@ -179,7 +179,7 @@ type UpdateCanvasParams struct {
 
 type UpdateCanvasRow struct {
 	ID           string
-	UserID       string
+	OwnerID      string
 	Title        string
 	Frame        string
 	CreatedAt    time.Time
@@ -192,7 +192,7 @@ func (q *Queries) UpdateCanvas(ctx context.Context, arg UpdateCanvasParams) (Upd
 	var i UpdateCanvasRow
 	err := row.Scan(
 		&i.ID,
-		&i.UserID,
+		&i.OwnerID,
 		&i.Title,
 		&i.Frame,
 		&i.CreatedAt,

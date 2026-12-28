@@ -10,7 +10,7 @@ import (
 
 type Canvas struct {
 	ID           string
-	UserID       string
+	OwnerID      string
 	Title        string
 	Frame        string
 	CreatedAt    time.Time
@@ -65,6 +65,7 @@ type User struct {
 	ID           string
 	Email        string
 	PasswordHash string
+	DisplayName  string
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 }

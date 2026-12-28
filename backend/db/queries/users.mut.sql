@@ -1,4 +1,4 @@
 -- name: CreateUser :one
-INSERT INTO users (id, email, password_hash)
-VALUES (@id, @email, @password_hash)
-RETURNING id, email, password_hash;
+INSERT INTO users (id, email, password_hash, display_name)
+VALUES (@id, @email, @password_hash, @display_name)
+RETURNING id, email, password_hash, display_name;
