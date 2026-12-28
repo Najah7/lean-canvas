@@ -1,0 +1,69 @@
+# backend/internal
+
+See [backend/AGENTS.md](../AGENTS.md) for the layout, dependency rules and configuration.
+
+## Layers
+
+A context is one package, but its code still follows layers. Each file belongs to one layer: decide which one before writing, and do not mix them.
+
+The compiler cannot enforce layers within a package, so check them in review.
+
+### domain & readmodel
+
+Entities and value objects (`user.go`, `session.go`, `password.go`).
+
+- Constructors validate client input, so that a value cannot be inconsistent. Validation errors stay next to the type they validate.
+- No I/O (network, database, filesystem). The standard library is fine when it does not perform I/O.
+- An interface for a dependency of the domain itself, such as `PasswordHasher`, is declared next to the type that uses it, and the dependency is passed to the constructor.
+- Depends on no other layer.
+- **Read models are optional.** Return the domain type by default. Add a read model only when the shape a reader needs differs, such as a list summary or values joined from several entities. Name it for what it shows (`CanvasSummary`) and keep it to primitive types as a rule.
+
+### usecase
+
+Application logic (`signup.go`, `login.go`).
+
+- One use case per file: `XxxUseCase` with `NewXxxUseCase`, exposing only `Execute`.
+- Takes input, builds domain values, and returns domain types or read models.
+- Reaches I/O and third-party code only through interfaces, received in `NewXxxUseCase`.
+
+### repository
+
+Persistence (`repository.go` in the context, `postgres.go` in `adapter/`).
+
+- `repository.go` declares the interfaces use cases depend on: `Store`, the repositories and other dependencies such as `IDGenerator`.
+- `Store` groups the repositories of the context, one method per repository (`Users()`, `Sessions()`). Use cases receive `Store`, not individual repositories, so a new repository does not change any constructor.
+- `postgres.go` implements `Store` and the repositories. Name each implementation after its context: `AuthStore` implements `auth.Store`. The repository types are unexported and reached only through `Store`. It is a thin wrapper around sqlc that converts between sqlc models and domain types or read models. Keep business logic out.
+- Only `adapter/` imports `db` and `pgx`.
+- Return the errors in `errors.go` instead of driver errors.
+- If `postgres.go` grows too large, split it by context (`postgres_auth.go`).
+
+Every method, and every use case's `Execute`, takes `ctx context.Context` first.
+
+| Method | Policy |
+|---|---|
+| `FindByXXX(...)` | Reads. `XXX` depends on the use case; add as many as needed. |
+| `Save(XXX)` | Persists a new value. Pass a value built by its constructor. |
+| `Replace(xxxID, newXXX XXX)` | Updates by ID. The use case decides what changes; the repository only replaces the stored values and ignores any field that is not updatable. |
+| `Delete(xxxID)` | Deletes by ID. |
+
+### Transactions
+
+When writes must succeed or fail together, the use case wraps them in `store.WithinTx`.
+
+- The use case decides the boundary. Repositories never begin or commit a transaction.
+- Inside the callback, use only the `Store` it receives. The outer one is not part of the transaction.
+- Keep slow work, such as password hashing or calls to other services, outside the callback.
+- A transaction does not span contexts.
+
+## HTTP
+
+Handlers live in `rest/`, not in the context.
+
+- Add a route in `router.go`, with a feature test of the endpoint.
+- A handler decodes input, calls the use case and maps its errors to status codes. Keep business logic out.
+- Context packages do not import `net/http`.
+- `response.go` holds nothing specific to a context.
+
+## IDs
+
+IDs are ULIDs stored as `text`. The application issues them, not the database. `main` creates the generator and injects it into the use cases that need one; constructors receive the ID as an argument.
