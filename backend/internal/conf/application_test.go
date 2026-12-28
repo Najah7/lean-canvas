@@ -16,15 +16,15 @@ func TestLoad(t *testing.T) {
 			name:  "default port",
 			input: env{databaseURL: "postgres://example", port: ""},
 			output: ApplicationConf{
-				Server:   ServerConfig{Port: "3000"},
+				Server:   ServerConfig{Port: "8080"},
 				Database: DatabaseConfig{URL: "postgres://example"},
 			},
 		},
 		{
 			name:  "configured port",
-			input: env{databaseURL: "postgres://example", port: "8080"},
+			input: env{databaseURL: "postgres://example", port: "9000"},
 			output: ApplicationConf{
-				Server:   ServerConfig{Port: "8080"},
+				Server:   ServerConfig{Port: "9000"},
 				Database: DatabaseConfig{URL: "postgres://example"},
 			},
 		},

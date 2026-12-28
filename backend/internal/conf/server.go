@@ -2,7 +2,7 @@ package conf
 
 import "os"
 
-const defaultPort = "3000"
+const defaultPort = "8080"
 
 type ServerConfig struct {
 	Port string
