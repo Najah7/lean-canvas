@@ -14,6 +14,8 @@ export interface CanvasResponse {
   frame: CanvasResponseFrame;
   id: string;
   lastOpenedAt: string;
+  /** Left out while the canvas is not shared. */
+  shareToken?: string;
   title: string;
   updatedAt: string;
 }

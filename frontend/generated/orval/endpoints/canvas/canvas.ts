@@ -31,7 +31,9 @@ import type {
   CanvasResponse,
   ErrorResponse,
   GetCanvasesParams,
-  RevisionListResponse
+  GetSharedCanvasesParams,
+  RevisionListResponse,
+  SharedCanvasResponse
 } from '../../model';
 
 
@@ -1177,3 +1179,407 @@ export const usePostCanvasesCanvasIdrestore = <TError = globalThis.Error & { inf
       > => {
       return useMutation(getPostCanvasesCanvasIdrestoreMutationOptions(options), queryClient);
     }
+    export type postCanvasesCanvasIdshareResponse200 = {
+  data: CanvasResponse
+  status: 200
+}
+
+export type postCanvasesCanvasIdshareResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type postCanvasesCanvasIdshareResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type postCanvasesCanvasIdshareResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type postCanvasesCanvasIdshareResponseSuccess = (postCanvasesCanvasIdshareResponse200) & {
+  headers: Headers;
+};
+export type postCanvasesCanvasIdshareResponseError = (postCanvasesCanvasIdshareResponse401 | postCanvasesCanvasIdshareResponse404 | postCanvasesCanvasIdshareResponse500) & {
+  headers: Headers;
+};
+
+export const getPostCanvasesCanvasIdshareUrl = (canvasId: string,) => {
+
+
+
+
+  return `/api/v1/canvases/${canvasId}:share`
+}
+
+/**
+ * Issues a token with which anyone can read the canvas. A shared canvas keeps its token
+ * @summary Share a canvas
+ * @param canvasId Canvas ID
+ */
+export const postCanvasesCanvasIdshare = async (canvasId: string, options?: RequestInit): Promise<postCanvasesCanvasIdshareResponseSuccess> => {
+
+  const res = await fetch(getPostCanvasesCanvasIdshareUrl(canvasId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: postCanvasesCanvasIdshareResponseError['data'], status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: postCanvasesCanvasIdshareResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as postCanvasesCanvasIdshareResponseSuccess
+}
+
+
+
+
+
+export const getPostCanvasesCanvasIdshareMutationKey = () => ['postCanvasesCanvasIdshare'] as const;
+
+export const getPostCanvasesCanvasIdshareMutationOptions = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdshare>>, TError,PostCanvasesCanvasIdshareMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdshare>>, TError,PostCanvasesCanvasIdshareMutationVariables, TContext> => {
+
+const mutationKey = getPostCanvasesCanvasIdshareMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postCanvasesCanvasIdshare>>, PostCanvasesCanvasIdshareMutationVariables> = (props) => {
+          const {canvasId} = props ?? {};
+
+          return  postCanvasesCanvasIdshare(canvasId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostCanvasesCanvasIdshareMutationResult = NonNullable<Awaited<ReturnType<typeof postCanvasesCanvasIdshare>>>
+
+    export type PostCanvasesCanvasIdshareMutationError = globalThis.Error & { info?: ErrorResponse; status?: number }
+    export type PostCanvasesCanvasIdshareMutationVariables = {
+/** Canvas ID */
+canvasId: string}
+
+    /**
+ * Issues a token with which anyone can read the canvas. A shared canvas keeps its token
+ * @summary Share a canvas
+ */
+export const usePostCanvasesCanvasIdshare = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdshare>>, TError,PostCanvasesCanvasIdshareMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postCanvasesCanvasIdshare>>,
+        TError,
+        PostCanvasesCanvasIdshareMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostCanvasesCanvasIdshareMutationOptions(options), queryClient);
+    }
+    export type postCanvasesCanvasIdunshareResponse204 = {
+  data: void
+  status: 204
+}
+
+export type postCanvasesCanvasIdunshareResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type postCanvasesCanvasIdunshareResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type postCanvasesCanvasIdunshareResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type postCanvasesCanvasIdunshareResponseSuccess = (postCanvasesCanvasIdunshareResponse204) & {
+  headers: Headers;
+};
+export type postCanvasesCanvasIdunshareResponseError = (postCanvasesCanvasIdunshareResponse401 | postCanvasesCanvasIdunshareResponse404 | postCanvasesCanvasIdunshareResponse500) & {
+  headers: Headers;
+};
+
+export const getPostCanvasesCanvasIdunshareUrl = (canvasId: string,) => {
+
+
+
+
+  return `/api/v1/canvases/${canvasId}:unshare`
+}
+
+/**
+ * Discards the token, so that links handed out stop working
+ * @summary Stop sharing a canvas
+ * @param canvasId Canvas ID
+ */
+export const postCanvasesCanvasIdunshare = async (canvasId: string, options?: RequestInit): Promise<postCanvasesCanvasIdunshareResponseSuccess> => {
+
+  const res = await fetch(getPostCanvasesCanvasIdunshareUrl(canvasId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: postCanvasesCanvasIdunshareResponseError['data'], status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: postCanvasesCanvasIdunshareResponseSuccess['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as postCanvasesCanvasIdunshareResponseSuccess
+}
+
+
+
+
+
+export const getPostCanvasesCanvasIdunshareMutationKey = () => ['postCanvasesCanvasIdunshare'] as const;
+
+export const getPostCanvasesCanvasIdunshareMutationOptions = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdunshare>>, TError,PostCanvasesCanvasIdunshareMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdunshare>>, TError,PostCanvasesCanvasIdunshareMutationVariables, TContext> => {
+
+const mutationKey = getPostCanvasesCanvasIdunshareMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postCanvasesCanvasIdunshare>>, PostCanvasesCanvasIdunshareMutationVariables> = (props) => {
+          const {canvasId} = props ?? {};
+
+          return  postCanvasesCanvasIdunshare(canvasId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostCanvasesCanvasIdunshareMutationResult = NonNullable<Awaited<ReturnType<typeof postCanvasesCanvasIdunshare>>>
+
+    export type PostCanvasesCanvasIdunshareMutationError = globalThis.Error & { info?: ErrorResponse; status?: number }
+    export type PostCanvasesCanvasIdunshareMutationVariables = {
+/** Canvas ID */
+canvasId: string}
+
+    /**
+ * Discards the token, so that links handed out stop working
+ * @summary Stop sharing a canvas
+ */
+export const usePostCanvasesCanvasIdunshare = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdunshare>>, TError,PostCanvasesCanvasIdunshareMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postCanvasesCanvasIdunshare>>,
+        TError,
+        PostCanvasesCanvasIdunshareMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostCanvasesCanvasIdunshareMutationOptions(options), queryClient);
+    }
+    export type getSharedCanvasesResponse200 = {
+  data: SharedCanvasResponse
+  status: 200
+}
+
+export type getSharedCanvasesResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type getSharedCanvasesResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type getSharedCanvasesResponseSuccess = (getSharedCanvasesResponse200) & {
+  headers: Headers;
+};
+export type getSharedCanvasesResponseError = (getSharedCanvasesResponse404 | getSharedCanvasesResponse500) & {
+  headers: Headers;
+};
+
+export const getGetSharedCanvasesUrl = (params: GetSharedCanvasesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/shared-canvases?${stringifiedParams}` : `/api/v1/shared-canvases`
+}
+
+/**
+ * Returns the current content of the canvas shared with the token, without signing in
+ * @summary Get a shared canvas
+ */
+export const getSharedCanvases = async (params: GetSharedCanvasesParams, options?: RequestInit): Promise<getSharedCanvasesResponseSuccess> => {
+
+  const res = await fetch(getGetSharedCanvasesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: getSharedCanvasesResponseError['data'], status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: getSharedCanvasesResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getSharedCanvasesResponseSuccess
+}
+
+
+
+
+
+export const getGetSharedCanvasesQueryKey = (params?: GetSharedCanvasesParams,) => {
+    const queryKey = [
+    `/api/v1/shared-canvases`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getSharedCanvases>>, globalThis.Error & { info?: ErrorResponse; status?: number }>;
+    }
+
+
+export const getGetSharedCanvasesQueryOptions = <TData = Awaited<ReturnType<typeof getSharedCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(params: GetSharedCanvasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedCanvases>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSharedCanvasesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSharedCanvases>>> = ({ signal }) => getSharedCanvases(params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSharedCanvases>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedCanvases>>, TError> }
+}
+
+export type GetSharedCanvasesQueryResult = NonNullable<Awaited<ReturnType<typeof getSharedCanvases>>>
+export type GetSharedCanvasesQueryError = globalThis.Error & { info?: ErrorResponse; status?: number }
+
+
+/**
+ * Returns the current content of the canvas shared with the token, without signing in
+ * @summary Get a shared canvas
+ */
+export function useGetSharedCanvases<TData = Awaited<ReturnType<typeof getSharedCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
+ params: GetSharedCanvasesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedCanvases>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSharedCanvases>>,
+          TError,
+          Awaited<ReturnType<typeof getSharedCanvases>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedCanvases>>, TError> }
+/**
+ * Returns the current content of the canvas shared with the token, without signing in
+ * @summary Get a shared canvas
+ */
+export function useGetSharedCanvases<TData = Awaited<ReturnType<typeof getSharedCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
+ params: GetSharedCanvasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedCanvases>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSharedCanvases>>,
+          TError,
+          Awaited<ReturnType<typeof getSharedCanvases>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedCanvases>>, TError> }
+/**
+ * Returns the current content of the canvas shared with the token, without signing in
+ * @summary Get a shared canvas
+ */
+export function useGetSharedCanvases<TData = Awaited<ReturnType<typeof getSharedCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
+ params: GetSharedCanvasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedCanvases>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedCanvases>>, TError> }
+/**
+ * Returns the current content of the canvas shared with the token, without signing in
+ * @summary Get a shared canvas
+ */
+export function useGetSharedCanvases<TData = Awaited<ReturnType<typeof getSharedCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
+ params: GetSharedCanvasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedCanvases>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedCanvases>>, TError> } {
+
+  const queryOptions = getGetSharedCanvasesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedCanvases>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
