@@ -9,17 +9,17 @@ import (
 )
 
 type Querier interface {
-	CreateCanvas(ctx context.Context, arg CreateCanvasParams) (Canvase, error)
+	CreateCanvas(ctx context.Context, arg CreateCanvasParams) (Canvas, error)
 	CreateCanvasBlock(ctx context.Context, arg CreateCanvasBlockParams) (CreateCanvasBlockRow, error)
 	CreateCanvasRevision(ctx context.Context, arg CreateCanvasRevisionParams) (CreateCanvasRevisionRow, error)
 	CreateCanvasRevisionBlock(ctx context.Context, arg CreateCanvasRevisionBlockParams) (CreateCanvasRevisionBlockRow, error)
 	CreateSession(ctx context.Context, arg CreateSessionParams) (CreateSessionRow, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
-	DeleteCanvas(ctx context.Context, id string) (Canvase, error)
+	DeleteCanvas(ctx context.Context, id string) (Canvas, error)
 	DeleteCanvasBlock(ctx context.Context, arg DeleteCanvasBlockParams) (DeleteCanvasBlockRow, error)
 	DeleteCanvasRevision(ctx context.Context, id string) (DeleteCanvasRevisionRow, error)
 	DeleteSession(ctx context.Context, id string) (DeleteSessionRow, error)
-	GetCanvas(ctx context.Context, id string) (Canvase, error)
+	GetCanvas(ctx context.Context, id string) (Canvas, error)
 	GetCanvasBlock(ctx context.Context, arg GetCanvasBlockParams) (GetCanvasBlockRow, error)
 	GetCanvasRevision(ctx context.Context, id string) (GetCanvasRevisionRow, error)
 	// Expired sessions are returned too, so that the caller can delete them.
@@ -29,8 +29,8 @@ type Querier interface {
 	ListCanvasBlocksByCanvasID(ctx context.Context, canvasID string) ([]ListCanvasBlocksByCanvasIDRow, error)
 	ListCanvasRevisionBlocksByRevisionID(ctx context.Context, revisionID string) ([]ListCanvasRevisionBlocksByRevisionIDRow, error)
 	ListCanvasRevisionsByCanvasID(ctx context.Context, canvasID string) ([]ListCanvasRevisionsByCanvasIDRow, error)
-	ListCanvasesByUserID(ctx context.Context, userID string) ([]Canvase, error)
-	UpdateCanvas(ctx context.Context, arg UpdateCanvasParams) (Canvase, error)
+	ListCanvasesByUserID(ctx context.Context, userID string) ([]Canvas, error)
+	UpdateCanvas(ctx context.Context, arg UpdateCanvasParams) (Canvas, error)
 	UpdateCanvasBlock(ctx context.Context, arg UpdateCanvasBlockParams) (UpdateCanvasBlockRow, error)
 	UpdateSession(ctx context.Context, arg UpdateSessionParams) (UpdateSessionRow, error)
 }

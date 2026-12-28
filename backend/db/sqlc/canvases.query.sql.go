@@ -15,9 +15,9 @@ FROM canvases
 WHERE id = $1
 `
 
-func (q *Queries) GetCanvas(ctx context.Context, id string) (Canvase, error) {
+func (q *Queries) GetCanvas(ctx context.Context, id string) (Canvas, error) {
 	row := q.db.QueryRow(ctx, getCanvas, id)
-	var i Canvase
+	var i Canvas
 	err := row.Scan(
 		&i.ID,
 		&i.UserID,
@@ -36,15 +36,15 @@ WHERE user_id = $1
 ORDER BY updated_at DESC, id DESC
 `
 
-func (q *Queries) ListCanvasesByUserID(ctx context.Context, userID string) ([]Canvase, error) {
+func (q *Queries) ListCanvasesByUserID(ctx context.Context, userID string) ([]Canvas, error) {
 	rows, err := q.db.Query(ctx, listCanvasesByUserID, userID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []Canvase{}
+	items := []Canvas{}
 	for rows.Next() {
-		var i Canvase
+		var i Canvas
 		if err := rows.Scan(
 			&i.ID,
 			&i.UserID,

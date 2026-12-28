@@ -32,14 +32,14 @@ type CreateCanvasParams struct {
 	Frame  string
 }
 
-func (q *Queries) CreateCanvas(ctx context.Context, arg CreateCanvasParams) (Canvase, error) {
+func (q *Queries) CreateCanvas(ctx context.Context, arg CreateCanvasParams) (Canvas, error) {
 	row := q.db.QueryRow(ctx, createCanvas,
 		arg.ID,
 		arg.UserID,
 		arg.Title,
 		arg.Frame,
 	)
-	var i Canvase
+	var i Canvas
 	err := row.Scan(
 		&i.ID,
 		&i.UserID,
@@ -57,9 +57,9 @@ WHERE id = $1
 RETURNING id, user_id, title, frame, created_at, updated_at
 `
 
-func (q *Queries) DeleteCanvas(ctx context.Context, id string) (Canvase, error) {
+func (q *Queries) DeleteCanvas(ctx context.Context, id string) (Canvas, error) {
 	row := q.db.QueryRow(ctx, deleteCanvas, id)
-	var i Canvase
+	var i Canvas
 	err := row.Scan(
 		&i.ID,
 		&i.UserID,
@@ -85,9 +85,9 @@ type UpdateCanvasParams struct {
 	ID    string
 }
 
-func (q *Queries) UpdateCanvas(ctx context.Context, arg UpdateCanvasParams) (Canvase, error) {
+func (q *Queries) UpdateCanvas(ctx context.Context, arg UpdateCanvasParams) (Canvas, error) {
 	row := q.db.QueryRow(ctx, updateCanvas, arg.Title, arg.Frame, arg.ID)
-	var i Canvase
+	var i Canvas
 	err := row.Scan(
 		&i.ID,
 		&i.UserID,
