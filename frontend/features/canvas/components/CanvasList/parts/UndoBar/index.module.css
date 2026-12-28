@@ -1,0 +1,28 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 488px;
+  margin: 30px auto 0;
+  padding: 6px 8px 6px 18px;
+  color: #1d2740;
+  box-shadow: 0 14px 28px -8px rgba(8, 13, 28, 0.65);
+}
+
+.message {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.undo {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: #a82a17;
+  font-weight: 700;
+  cursor: pointer;
+}

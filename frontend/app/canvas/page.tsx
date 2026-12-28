@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { ja as t } from "@/features/canvas/components/LeanCanvas/i18n/ja";
-import { LeanCanvas } from "@/features/canvas/components";
+import { ja as t } from "@/features/canvas/components/CanvasEditor/i18n/ja";
+import { CanvasEditor } from "@/features/canvas/components";
 
 export const metadata: Metadata = {
   title: t.metaTitle,
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function CanvasPage() {
-  return <LeanCanvas />;
+  return <CanvasEditor />;
 }

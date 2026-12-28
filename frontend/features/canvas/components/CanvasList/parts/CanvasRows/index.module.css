@@ -1,0 +1,65 @@
+.heading {
+  margin: 28px 0 -8px;
+  color: #d5dbe8;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.list {
+  margin: 24px 0 0;
+  padding: 0;
+  border-top: 2px solid #56658a;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0 clamp(6px, 1.6vw, 20px);
+  padding: 10px 0;
+  border-bottom: 1px solid #56658a;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 18px);
+  min-width: 0;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.thumbnail {
+  flex: none;
+  width: clamp(56px, 6vw, 76px);
+}
+
+.title {
+  min-width: 0;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.author {
+  flex: 0 0 150px;
+  min-width: 0;
+  color: #d5dbe8;
+  overflow-wrap: anywhere;
+}
+
+.date {
+  flex: 0 0 72px;
+  min-width: max-content;
+  color: #d5dbe8;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .author {
+    display: none;
+  }
+}

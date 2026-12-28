@@ -1,11 +1,11 @@
 import { ja as canvasText } from "@/features/canvas/i18n/ja";
 import type { BlockKey } from "@/shared/models/block";
-import { isBlank, type LeanCanvas } from "@/features/canvas/models/canvas";
+import { isBlank, type CanvasContent } from "@/features/canvas/models/canvas";
 import { BlockGrid } from "@/shared/components";
 import styles from "./index.module.css";
 
 type Props = {
-  canvas: LeanCanvas;
+  canvas: CanvasContent;
   activeKey: BlockKey | null;
 };
 

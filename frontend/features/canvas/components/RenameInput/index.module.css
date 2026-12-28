@@ -1,0 +1,14 @@
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 8px;
+  border: 2px solid #8f9ab3;
+  border-radius: 4px;
+  background: #f5f4f0;
+  color: #1d2740;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 17px;
+}

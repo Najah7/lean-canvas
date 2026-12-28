@@ -1,13 +1,13 @@
 import type { BlockKey } from "@/shared/models/block";
 import { BLOCKS } from "@/shared/data/blocks";
-import type { LeanCanvas } from "@/features/canvas/models/canvas";
+import type { CanvasChange, CanvasContent } from "@/features/canvas/models/canvas";
 import { ja as t } from "./i18n/ja";
 import styles from "./index.module.css";
 
 type Props = {
-  canvas: LeanCanvas;
+  canvas: CanvasContent;
   ready: boolean;
-  onChange: (change: (current: LeanCanvas) => LeanCanvas) => void;
+  onChange: (change: CanvasChange) => void;
   onActiveChange: (key: BlockKey | null) => void;
 };
 

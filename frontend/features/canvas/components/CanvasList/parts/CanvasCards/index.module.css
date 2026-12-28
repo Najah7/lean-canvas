@@ -1,0 +1,53 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 34px 28px;
+  margin-top: 26px;
+}
+
+.card {
+  min-width: 0;
+}
+
+.picture {
+  display: block;
+}
+
+.picture:hover :global(.linen) {
+  background-color: #fff3cf;
+  background-blend-mode: multiply;
+}
+
+.caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.date {
+  margin: 2px 0 0;
+  color: #d5dbe8;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,31 +1,37 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import type { BlockKey } from "@/shared/models/block";
-import { emptyCanvas } from "@/features/canvas/models/canvas";
+import { emptyContent, type CanvasChange, type LeanCanvas as Canvas } from "@/features/canvas/models/canvas";
 import { Footer, Header } from "@/shared/components";
 import { CanvasForm, CanvasLayout, CanvasPreview } from "./parts";
-import { createDraftStore } from "./store";
 import { ja as t } from "./i18n/ja";
 import styles from "./index.module.css";
 
 // The date depends on the device and would not match the server, so leave it empty.
-const PLACEHOLDER = emptyCanvas("");
-const getServerSnapshot = () => null;
+const PLACEHOLDER = { ...emptyContent(), updatedAt: "" };
 
-export function LeanCanvas() {
-  const [store] = useState(() => createDraftStore());
-  const draft = useSyncExternalStore(store.subscribe, store.getSnapshot, getServerSnapshot);
-  const canvas = draft ?? PLACEHOLDER;
-  const ready = draft !== null;
+const LINKS = [
+  { href: "/", text: t.backHome },
+  { href: "/canvases", text: t.toList },
+];
+
+type Props = {
+  canvas: Canvas | null;
+  onChange: (change: CanvasChange) => void;
+};
+
+export function LeanCanvas({ canvas, onChange }: Props) {
   const [activeKey, setActiveKey] = useState<BlockKey | null>(null);
+  const shown = canvas ?? PLACEHOLDER;
+  const ready = canvas !== null;
 
   return (
     <div className={styles.page}>
-      <Header links={[{ href: "/", text: t.backHome }]} />
+      <Header links={LINKS} />
       <CanvasLayout
-        form={<CanvasForm canvas={canvas} ready={ready} onChange={store.update} onActiveChange={setActiveKey} />}
-        viewer={<CanvasPreview canvas={canvas} ready={ready} activeKey={activeKey} onChange={store.update} />}
+        form={<CanvasForm canvas={shown} ready={ready} onChange={onChange} onActiveChange={setActiveKey} />}
+        viewer={<CanvasPreview canvas={shown} ready={ready} activeKey={activeKey} onChange={onChange} />}
       />
       <Footer />
     </div>

@@ -1,7 +1,6 @@
-import type { LeanCanvas } from "@/features/canvas/models/canvas";
+import type { CanvasContent } from "@/features/canvas/models/canvas";
 
-export const exampleCanvas: LeanCanvas = {
-  version: 1,
+export const exampleCanvas: CanvasContent = {
   title: "となりの工具箱",
   blocks: {
     problem:
@@ -21,5 +20,4 @@ export const exampleCanvas: LeanCanvas = {
   earlyAdopters: "引っ越したばかりの人",
   highLevelConcept: "工具の図書館",
   frame: "walnut",
-  updatedAt: "",
 };

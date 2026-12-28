@@ -1,22 +1,24 @@
 import { BLOCKS } from "@/shared/data/blocks";
-import type { BlockKey } from "@/shared/models/block";
+import type { BlockKey, SubFieldKey } from "@/shared/models/block";
 
 export type Frame = "walnut" | "gold" | "oak";
 
-export type LeanCanvas = {
-  version: 1;
+export type CanvasContent = {
   title: string;
   blocks: Record<BlockKey, string>;
-  existingAlternatives: string;
-  earlyAdopters: string;
-  highLevelConcept: string;
   frame: Frame;
+} & Record<SubFieldKey, string>;
+
+export type LeanCanvas = CanvasContent & {
+  id: string;
+  owner: { name: string; isMe: boolean };
+  createdAt: string;
   updatedAt: string;
+  lastOpenedAt: string;
 };
 
-export function emptyCanvas(updatedAt: string): LeanCanvas {
+export function emptyContent(): CanvasContent {
   return {
-    version: 1,
     title: "",
     blocks: {
       problem: "",
@@ -33,7 +35,17 @@ export function emptyCanvas(updatedAt: string): LeanCanvas {
     earlyAdopters: "",
     highLevelConcept: "",
     frame: "walnut",
-    updatedAt,
+  };
+}
+
+export function createCanvas(content: CanvasContent, ownerName: string, now: string): LeanCanvas {
+  return {
+    ...content,
+    id: crypto.randomUUID(),
+    owner: { name: ownerName, isMe: true },
+    createdAt: now,
+    updatedAt: now,
+    lastOpenedAt: now,
   };
 }
 
@@ -41,6 +53,18 @@ export function isBlank(value: string): boolean {
   return value.trim() === "";
 }
 
-export function countEmptyBlocks(canvas: LeanCanvas): number {
-  return BLOCKS.filter(({ key }) => isBlank(canvas.blocks[key])).length;
+export function countEmptyBlocks({ blocks }: Pick<CanvasContent, "blocks">): number {
+  return BLOCKS.filter(({ key }) => isBlank(blocks[key])).length;
 }
+
+export function hasText(content: CanvasContent): boolean {
+  return [
+    content.title,
+    content.existingAlternatives,
+    content.earlyAdopters,
+    content.highLevelConcept,
+    ...Object.values(content.blocks),
+  ].some((value) => !isBlank(value));
+}
+
+export type CanvasChange = (current: CanvasContent) => CanvasContent;

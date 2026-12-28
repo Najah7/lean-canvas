@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { countEmptyBlocks, emptyCanvas } from "./canvas";
+import { countEmptyBlocks, emptyContent } from "./canvas";
 
 describe("countEmptyBlocks", () => {
   it("is 9 initially", () => {
-    expect(countEmptyBlocks(emptyCanvas(""))).toBe(9);
+    expect(countEmptyBlocks(emptyContent())).toBe(9);
   });
 
   it("treats whitespace-only input as empty", () => {
-    const canvas = emptyCanvas("");
+    const canvas = emptyContent();
     canvas.blocks.problem = " 　\n\t";
     expect(countEmptyBlocks(canvas)).toBe(9);
   });
 
   it("ignores sub fields and the business name", () => {
-    const canvas = emptyCanvas("");
+    const canvas = emptyContent();
     canvas.title = "名前";
     canvas.existingAlternatives = "代替品";
     canvas.earlyAdopters = "人";
@@ -22,7 +22,7 @@ describe("countEmptyBlocks", () => {
   });
 
   it("is 0 when every block is filled", () => {
-    const canvas = emptyCanvas("");
+    const canvas = emptyContent();
     for (const key of Object.keys(canvas.blocks) as (keyof typeof canvas.blocks)[]) {
       canvas.blocks[key] = "a";
     }
