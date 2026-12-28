@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { i18n } from "./i18n";
 import styles from "./index.module.css";
@@ -14,7 +14,7 @@ type Props = {
 };
 
 export function RenameInput({ title, placeholder, onCommit, onCancel }: Props) {
-  const { register, getValues, setFocus } = useForm({ defaultValues: { title } });
+  const { register, getValues } = useForm({ defaultValues: { title } });
   const field = register("title");
   const ended = useRef(false);
   const id = useId();
@@ -26,10 +26,6 @@ export function RenameInput({ title, placeholder, onCommit, onCancel }: Props) {
       ended.current = true;
     };
   }, []);
-
-  useEffect(() => {
-    setFocus("title", { shouldSelect: true });
-  }, [setFocus]);
 
   function end(notify: () => void) {
     if (ended.current) return;
@@ -48,6 +44,11 @@ export function RenameInput({ title, placeholder, onCommit, onCancel }: Props) {
         className={styles.input}
         type="text"
         placeholder={placeholder}
+        // Set before focusing: React Hook Form writes its value afterwards, which would drop the selection.
+        defaultValue={title}
+        // The input appears because the user asked to type a new name.
+        autoFocus
+        onFocus={(event) => event.currentTarget.select()}
         onBlur={(event) => {
           void field.onBlur(event);
           end(() => onCommit(getValues("title"), false));
