@@ -1,6 +1,6 @@
 import { useId } from "react";
 import type { AuthorFilter, ListView, SortKey } from "@/features/canvas/models/canvasList";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -18,12 +18,12 @@ const SORTS: readonly SortKey[] = ["opened", "name"];
 export function ListToolbar({ author, onAuthorChange, sort, onSortChange, view, onViewChange }: Props) {
   const authorId = useId();
   const sortId = useId();
-  const viewLabel = view === "picture" ? t.showRows : t.showPictures;
+  const viewLabel = view === "picture" ? i18n("ja", "showRows") : i18n("ja", "showPictures");
 
   return (
     <div className={styles.toolbar}>
       <label htmlFor={authorId} className="visuallyHidden">
-        {t.authorLabel}
+        {i18n("ja", "authorLabel")}
       </label>
       <select
         id={authorId}
@@ -33,12 +33,12 @@ export function ListToolbar({ author, onAuthorChange, sort, onSortChange, view, 
       >
         {AUTHORS.map((value) => (
           <option key={value} value={value}>
-            {t.authors[value]}
+            {i18n("ja", "authors")[value]}
           </option>
         ))}
       </select>
       <label htmlFor={sortId} className="visuallyHidden">
-        {t.sortLabel}
+        {i18n("ja", "sortLabel")}
       </label>
       <select
         id={sortId}
@@ -48,7 +48,7 @@ export function ListToolbar({ author, onAuthorChange, sort, onSortChange, view, 
       >
         {SORTS.map((value) => (
           <option key={value} value={value}>
-            {t.sorts[value]}
+            {i18n("ja", "sorts")[value]}
           </option>
         ))}
       </select>

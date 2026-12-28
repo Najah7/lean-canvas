@@ -2,14 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { AuthLayout } from "@/features/auth/layout/AuthLayout";
-import { ja as authText } from "@/features/auth/i18n/ja";
+import { i18n as authI18n } from "@/features/auth/i18n";
 import { signupSchema, type SignupValues } from "@/features/auth/models/credentials";
 import { saveDisplayName } from "@/shared/account/profile";
 import { PasswordField, SubmitButton, TextField } from "@/shared/components";
 import { useZodForm } from "@/shared/form/useZodForm";
 import { toast } from "@/shared/notification/toast";
 import { useSignup } from "./api/useSignup";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 const DEFAULT_VALUES: SignupValues = { displayName: "", email: "", password: "" };
@@ -17,7 +17,7 @@ const DEFAULT_VALUES: SignupValues = { displayName: "", email: "", password: "" 
 export function SignupForm() {
   const router = useRouter();
   const signup = useSignup({
-    onFailure: (failure) => toast.error(failure === "emailTaken" ? t.emailTakenError : authText.requestFailed),
+    onFailure: (failure) => toast.error(failure === "emailTaken" ? i18n("ja", "emailTakenError") : authI18n("ja", "requestFailed")),
   });
   const { register, errors, locked, onSubmit } = useZodForm(signupSchema, DEFAULT_VALUES);
 
@@ -32,18 +32,18 @@ export function SignupForm() {
   });
 
   const termsButton = (text: string) => (
-    <button type="button" className={styles.termsLink} onClick={() => toast.info(authText.notReady)}>
+    <button type="button" className={styles.termsLink} onClick={() => toast.info(authI18n("ja", "notReady"))}>
       {text}
     </button>
   );
 
   return (
     <AuthLayout
-      heading={t.heading}
+      heading={i18n("ja", "heading")}
       color="yellow"
-      lead={t.lead}
-      switchText={t.switchText}
-      switchLink={{ href: "/login", text: t.switchLink }}
+      lead={i18n("ja", "lead")}
+      switchText={i18n("ja", "switchText")}
+      switchLink={{ href: "/login", text: i18n("ja", "switchLink") }}
     >
       {/* "post" keeps the credentials out of the URL if the form is submitted before hydration. */}
       <form
@@ -56,32 +56,32 @@ export function SignupForm() {
           {...register("displayName")}
           type="text"
           autoComplete="nickname"
-          label={t.displayNameLabel}
-          error={errors.displayName && t.displayNameError}
+          label={i18n("ja", "displayNameLabel")}
+          error={errors.displayName && i18n("ja", "displayNameError")}
         />
         <TextField
           {...register("email")}
           type="email"
           autoComplete="email"
-          label={authText.emailLabel}
-          placeholder={authText.emailPlaceholder}
-          error={errors.email && authText.emailError}
+          label={authI18n("ja", "emailLabel")}
+          placeholder={authI18n("ja", "emailPlaceholder")}
+          error={errors.email && authI18n("ja", "emailError")}
         />
         <PasswordField
           {...register("password")}
           autoComplete="new-password"
-          label={authText.passwordLabel}
-          help={t.passwordRule}
-          error={errors.password && t.passwordRule}
+          label={authI18n("ja", "passwordLabel")}
+          help={i18n("ja", "passwordRule")}
+          error={errors.password && i18n("ja", "passwordRule")}
         />
         <p className={styles.terms}>
-          {t.termsBefore}
-          {termsButton(t.terms)}
-          {t.termsBetween}
-          {termsButton(t.privacy)}
-          {t.termsAfter}
+          {i18n("ja", "termsBefore")}
+          {termsButton(i18n("ja", "terms"))}
+          {i18n("ja", "termsBetween")}
+          {termsButton(i18n("ja", "privacy"))}
+          {i18n("ja", "termsAfter")}
         </p>
-        <SubmitButton text={t.submit} disabled={locked} />
+        <SubmitButton text={i18n("ja", "submit")} disabled={locked} />
       </form>
     </AuthLayout>
   );

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 export function Logo() {
@@ -10,7 +10,7 @@ export function Logo() {
         <rect x="6" y="6" width="22" height="18" fill="#f5f4f0" />
         <path d="M8 20c4-9 7-9 8-5s4 2 9-6" stroke="#dc4a33" strokeWidth="3" strokeLinecap="round" />
       </svg>
-      {t.brand}
+      {i18n("ja", "brand")}
     </Link>
   );
 }

@@ -1,4 +1,4 @@
-import { ja as canvasText } from "@/features/canvas/i18n/ja";
+import { i18n } from "@/features/canvas/i18n";
 import type { BlockKey } from "@/shared/models/block";
 import { isBlank, type CanvasContent } from "@/features/canvas/models/canvas";
 import { BlockGrid } from "@/shared/components";
@@ -13,7 +13,7 @@ export function CanvasSheet({ canvas, activeKey }: Props) {
   return (
     <div className={`${styles.frame} frame ${canvas.frame}`}>
       <div className={`${styles.paper} linen`}>
-        <h2 className={styles.title}>{isBlank(canvas.title) ? canvasText.untitled : canvas.title}</h2>
+        <h2 className={styles.title}>{isBlank(canvas.title) ? i18n("ja", "untitled") : canvas.title}</h2>
         <BlockGrid className={styles.grid}>
           {({ key, color, name, prompt, sub }) => (
             <div className={`${styles.block} ${key === activeKey ? styles.active : ""}`}>

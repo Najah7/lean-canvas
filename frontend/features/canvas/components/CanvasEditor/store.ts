@@ -10,7 +10,7 @@ import {
 import { localCanvasRepository, type CanvasRepository } from "@/features/canvas/storage/repository";
 import { loadDisplayName } from "@/shared/account/profile";
 import { toast } from "@/shared/notification/toast";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import type { CanvasSource } from "./source";
 
 export const SAVE_DELAY_MS = 500;
@@ -55,7 +55,7 @@ export function createCanvasStore({ source, onCreate, repository = localCanvasRe
       if (state.canvas === canvas) unsaved = false;
     } catch {
       // The input stays on screen, so notify instead of rethrowing.
-      toast.error(t.saveFailed);
+      toast.error(i18n("ja", "saveFailed"));
     }
   }
 

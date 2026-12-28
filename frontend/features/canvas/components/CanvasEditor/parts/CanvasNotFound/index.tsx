@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Footer, Header } from "@/shared/components";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 export function CanvasNotFound() {
@@ -8,10 +8,10 @@ export function CanvasNotFound() {
     <div className={styles.page}>
       <Header />
       <main className={styles.main}>
-        <h1 className={styles.heading}>{t.heading}</h1>
-        <p className={styles.lead}>{t.lead}</p>
+        <h1 className={styles.heading}>{i18n("ja", "heading")}</h1>
+        <p className={styles.lead}>{i18n("ja", "lead")}</p>
         <Link href="/canvases" className={styles.link}>
-          {t.toList}
+          {i18n("ja", "toList")}
         </Link>
       </main>
       <Footer />

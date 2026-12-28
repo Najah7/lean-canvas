@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { ja as t } from "@/features/canvas/components/ExampleCanvasList/i18n/ja";
+import { i18n } from "@/features/canvas/components/ExampleCanvasList/i18n";
 import { ExampleCanvasList } from "@/features/canvas/components";
 
 export const metadata: Metadata = {
-  title: t.metaTitle,
-  description: t.metaDescription,
+  title: i18n("ja", "metaTitle"),
+  description: i18n("ja", "metaDescription"),
   robots: { index: false },
 };
 

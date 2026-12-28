@@ -1,9 +1,9 @@
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 const TABS = [
-  { key: "form", label: t.write },
-  { key: "viewer", label: t.view },
+  { key: "form", label: i18n("ja", "write") },
+  { key: "viewer", label: i18n("ja", "view") },
 ] as const;
 
 type Props = {

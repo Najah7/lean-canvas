@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { ViewTabs } from "./parts";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -16,7 +16,7 @@ export function CanvasLayout({ form, viewer }: Props) {
       <ViewTabs value={tab} onChange={setTab} />
       <main className={styles.split}>
         <div className={styles.side}>{form}</div>
-        <section className={styles.stage} aria-label={t.previewLabel}>
+        <section className={styles.stage} aria-label={i18n("ja", "previewLabel")}>
           {viewer}
         </section>
       </main>

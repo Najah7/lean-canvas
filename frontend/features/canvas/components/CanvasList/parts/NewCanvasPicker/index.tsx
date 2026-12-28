@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useId } from "react";
 import { CanvasThumbnail } from "@/features/canvas/components/CanvasThumbnail";
 import { TEMPLATES } from "@/features/canvas/data/templates";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 export function NewCanvasPicker() {
@@ -12,7 +12,7 @@ export function NewCanvasPicker() {
     <section className={`${styles.section} linen`} aria-labelledby={headingId}>
       <div className={styles.inner}>
         <h2 id={headingId} className={styles.heading}>
-          {t.heading}
+          {i18n("ja", "heading")}
         </h2>
         <div className={styles.grid}>
           <Link className={styles.pick} href="/canvas">
@@ -32,7 +32,7 @@ export function NewCanvasPicker() {
                 </svg>
               </span>
             </span>
-            <span className={styles.label}>{t.blank}</span>
+            <span className={styles.label}>{i18n("ja", "blank")}</span>
           </Link>
           {TEMPLATES.map(({ id, label, content }) => (
             <Link key={id} className={styles.pick} href={`/canvas?template=${id}`}>

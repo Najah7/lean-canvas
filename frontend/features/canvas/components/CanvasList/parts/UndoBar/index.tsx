@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -24,9 +24,9 @@ export function UndoBar({ id, name, onUndo }: Props) {
     <div aria-live="polite">
       {id !== null && (
         <div className={`${styles.bar} linen`}>
-          <p className={styles.message}>{t.deleted(name)}</p>
+          <p className={styles.message}>{i18n("ja", "deleted")(name)}</p>
           <button ref={buttonRef} type="button" className={styles.undo} onClick={onUndo}>
-            {t.undo}
+            {i18n("ja", "undo")}
           </button>
         </div>
       )}

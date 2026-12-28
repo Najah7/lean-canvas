@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 const NOTICE_MS = 2000;
@@ -25,16 +25,16 @@ export function Toolbar({ progress }: { progress: string }) {
       </p>
       <div className={styles.actions}>
         <button type="button" className={styles.button} onClick={showNotice}>
-          {t.png}
+          {i18n("ja", "png")}
         </button>
         <button type="button" className={styles.button} onClick={showNotice}>
-          {t.pdf}
+          {i18n("ja", "pdf")}
         </button>
         <button type="button" className={`${styles.button} ${styles.share} cta`} onClick={showNotice}>
-          {t.share}
+          {i18n("ja", "share")}
         </button>
         <p aria-live="polite" className={styles.notice}>
-          {notice > 0 && <span key={notice}>{t.notReady}</span>}
+          {notice > 0 && <span key={notice}>{i18n("ja", "notReady")}</span>}
         </p>
       </div>
     </div>

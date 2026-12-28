@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { ja as t } from "@/features/auth/components/LoginForm/i18n/ja";
+import { i18n } from "@/features/auth/components/LoginForm/i18n";
 import { LoginForm } from "@/features/auth/components";
 
 export const metadata: Metadata = {
-  title: t.metaTitle,
-  description: t.metaDescription,
+  title: i18n("ja", "metaTitle"),
+  description: i18n("ja", "metaDescription"),
   robots: { index: false },
 };
 

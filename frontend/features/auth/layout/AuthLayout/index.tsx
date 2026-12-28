@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ja as authText } from "@/features/auth/i18n/ja";
+import { i18n as authI18n } from "@/features/auth/i18n";
 import { Header } from "@/shared/components";
 import type { BrushColor } from "@/shared/models/block";
 import { toast } from "@/shared/notification/toast";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -28,9 +28,9 @@ export function AuthLayout({ heading, color, lead, switchText, switchLink, child
             <h1 className={`${styles.heading} brush ${color}`}>{heading}</h1>
             <p className={styles.lead}>{lead}</p>
             {children}
-            <p className={styles.divider}>{t.or}</p>
-            <button type="button" className={styles.google} onClick={() => toast.info(authText.notReady)}>
-              {t.google}
+            <p className={styles.divider}>{i18n("ja", "or")}</p>
+            <button type="button" className={styles.google} onClick={() => toast.info(authI18n("ja", "notReady"))}>
+              {i18n("ja", "google")}
             </button>
           </div>
         </div>

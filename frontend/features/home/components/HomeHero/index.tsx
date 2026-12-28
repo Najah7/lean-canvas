@@ -1,5 +1,5 @@
 import { CreateLeanCanvasLink } from "@/features/home/components/CreateLeanCanvasLink";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 export function HomeHero() {
@@ -8,19 +8,19 @@ export function HomeHero() {
       <div className={`${styles.heroFrame} frame walnut`}>
         <div className={styles.hero}>
           <h1>
-            {t.heroTitle1}
+            {i18n("ja", "heroTitle1")}
             <br />
-            {t.heroTitle2}
+            {i18n("ja", "heroTitle2")}
           </h1>
           <p>
-            {t.heroLead1}
+            {i18n("ja", "heroLead1")}
             <br />
-            {t.heroLead2}
+            {i18n("ja", "heroLead2")}
           </p>
           <div className={styles.heroActions}>
-            <CreateLeanCanvasLink>{t.start}</CreateLeanCanvasLink>
+            <CreateLeanCanvasLink>{i18n("ja", "start")}</CreateLeanCanvasLink>
             <a href="#guide" className={styles.sub}>
-              {t.seeGuide}
+              {i18n("ja", "seeGuide")}
             </a>
           </div>
         </div>

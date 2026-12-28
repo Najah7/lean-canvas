@@ -1,6 +1,6 @@
 import { FRAMES } from "@/features/canvas/data/frames";
 import type { Frame } from "@/features/canvas/models/canvas";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -10,8 +10,8 @@ type Props = {
 
 export function FramePicker({ value, onChange }: Props) {
   return (
-    <div role="group" aria-label={t.chooseFrame} className={styles.picker}>
-      <span>{t.chooseFrame}</span>
+    <div role="group" aria-label={i18n("ja", "chooseFrame")} className={styles.picker}>
+      <span>{i18n("ja", "chooseFrame")}</span>
       {FRAMES.map(({ key, label }) => (
         <button
           key={key}

@@ -2,7 +2,7 @@ import { countEmptyBlocks, type CanvasChange, type CanvasContent } from "@/featu
 import type { BlockKey } from "@/shared/models/block";
 import { CanvasSheet } from "@/features/canvas/components/CanvasSheet";
 import { CanvasCaption, FramePicker, Toolbar } from "./parts";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -15,7 +15,7 @@ type Props = {
 export function CanvasPreview({ canvas, ready, activeKey, onChange }: Props) {
   return (
     <>
-      <Toolbar progress={ready ? t.progress(countEmptyBlocks(canvas)) : ""} />
+      <Toolbar progress={ready ? i18n("ja", "progress")(countEmptyBlocks(canvas)) : ""} />
       <CanvasSheet canvas={canvas} activeKey={activeKey} />
       <div className={styles.footerRow}>
         <CanvasCaption title={canvas.title} updatedAt={canvas.updatedAt} />

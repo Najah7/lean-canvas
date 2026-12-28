@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import type { BlockKey } from "@/shared/models/block";
 import { BLOCKS } from "@/shared/data/blocks";
 import type { CanvasChange, CanvasContent } from "@/features/canvas/models/canvas";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -17,12 +17,12 @@ export function CanvasForm({ canvas, ready, onChange, onActiveChange }: Props) {
   const { register } = useForm<CanvasContent>({ values: canvas });
 
   return (
-    <section className={`${styles.form} linen`} aria-label={t.formLabel}>
-      <h1 className={styles.heading}>{t.heading}</h1>
-      <p className={styles.lead}>{t.lead}</p>
+    <section className={`${styles.form} linen`} aria-label={i18n("ja", "formLabel")}>
+      <h1 className={styles.heading}>{i18n("ja", "heading")}</h1>
+      <p className={styles.lead}>{i18n("ja", "lead")}</p>
 
       <label htmlFor="f-title" className={styles.titleLabel}>
-        {t.titleLabel}
+        {i18n("ja", "titleLabel")}
       </label>
       <input
         id="f-title"

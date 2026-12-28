@@ -1,6 +1,6 @@
 import { CreateLeanCanvasLink } from "@/features/home/components/CreateLeanCanvasLink";
 import { BlockGrid } from "@/shared/components";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 export function HomeGuide() {
@@ -8,11 +8,11 @@ export function HomeGuide() {
     <section id="guide" className={styles.guide}>
       <div className={styles.guideHead}>
         <h2>
-          {t.guideTitle1}
+          {i18n("ja", "guideTitle1")}
           <br />
-          {t.guideTitle2}
+          {i18n("ja", "guideTitle2")}
         </h2>
-        <p>{t.guideLead}</p>
+        <p>{i18n("ja", "guideLead")}</p>
       </div>
       <div className={`${styles.guideFrame} frame oak`}>
         <div className={`${styles.sheet} linen`}>
@@ -29,7 +29,7 @@ export function HomeGuide() {
         </div>
       </div>
       <div className={styles.bottomAction}>
-        <CreateLeanCanvasLink>{t.openBlank}</CreateLeanCanvasLink>
+        <CreateLeanCanvasLink>{i18n("ja", "openBlank")}</CreateLeanCanvasLink>
       </div>
     </section>
   );

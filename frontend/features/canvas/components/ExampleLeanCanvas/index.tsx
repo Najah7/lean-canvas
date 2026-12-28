@@ -1,12 +1,12 @@
 import { CanvasSheet } from "@/features/canvas/components/CanvasSheet";
 import { Footer, Header } from "@/shared/components";
 import { exampleCanvas } from "./data";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 const LINKS = [
-  { href: "/", text: t.backHome },
-  { href: "/canvases", text: t.toList },
+  { href: "/", text: i18n("ja", "backHome") },
+  { href: "/canvases", text: i18n("ja", "toList") },
 ];
 
 export function ExampleLeanCanvas() {
@@ -14,7 +14,7 @@ export function ExampleLeanCanvas() {
     <div className={styles.page}>
       <Header links={LINKS} />
       <main className={styles.main}>
-        <h1 className={styles.heading}>{t.heading}</h1>
+        <h1 className={styles.heading}>{i18n("ja", "heading")}</h1>
         <CanvasSheet canvas={exampleCanvas} activeKey={null} />
       </main>
       <Footer />

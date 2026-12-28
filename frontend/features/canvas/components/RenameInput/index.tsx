@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -39,7 +39,7 @@ export function RenameInput({ title, placeholder, onEnd }: Props) {
   return (
     <>
       <label htmlFor={id} className="visuallyHidden">
-        {t.label}
+        {i18n("ja", "label")}
       </label>
       <input
         {...field}

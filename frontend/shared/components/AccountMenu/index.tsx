@@ -5,7 +5,7 @@ import { Menu } from "@/shared/components/Menu";
 import { clearDisplayName } from "@/shared/account/profile";
 import { toast } from "@/shared/notification/toast";
 import { useLogout } from "./api/useLogout";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -16,7 +16,7 @@ type Props = {
 export function AccountMenu({ displayName, onOpen }: Props) {
   const router = useRouter();
   // Spread splits by code point, so a surrogate pair is not cut in half.
-  const [initial = t.noName] = [...displayName.trim()];
+  const [initial = i18n("ja", "noName")] = [...displayName.trim()];
 
   const logOut = useLogout({
     onSuccess: async () => {
@@ -24,17 +24,17 @@ export function AccountMenu({ displayName, onOpen }: Props) {
         await clearDisplayName();
       } catch {
         // The session is already gone, so the failure is reported without keeping the user on this screen.
-        toast.error(t.clearNameFailed);
+        toast.error(i18n("ja", "clearNameFailed"));
       }
       router.push("/");
     },
-    onFailure: () => toast.error(t.logOutFailed),
+    onFailure: () => toast.error(i18n("ja", "logOutFailed")),
   });
 
   return (
     <Menu
-      label={t.account}
-      items={[{ label: t.logOut, onSelect: logOut }]}
+      label={i18n("ja", "account")}
+      items={[{ label: i18n("ja", "logOut"), onSelect: logOut }]}
       triggerClassName={styles.trigger}
       onOpen={onOpen}
     >

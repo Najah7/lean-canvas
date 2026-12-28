@@ -1,6 +1,6 @@
 import { Menu, type MenuItem } from "@/shared/components/Menu";
 import type { ListItem } from "@/features/canvas/models/canvasList";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 export type ItemActions = {
@@ -18,18 +18,18 @@ type Props = {
 };
 
 export function CanvasItemMenu({ item: { canvas, name, href }, actions }: Props) {
-  const items: MenuItem[] = [{ label: t.open, href }];
+  const items: MenuItem[] = [{ label: i18n("ja", "open"), href }];
   if (canvas.owner.isMe) {
     items.push(
-      { label: t.rename, onSelect: () => actions.onRename(canvas.id) },
-      { label: t.share, onSelect: actions.onShare },
-      { label: t.delete, onSelect: () => actions.onDelete(canvas.id), danger: true },
+      { label: i18n("ja", "rename"), onSelect: () => actions.onRename(canvas.id) },
+      { label: i18n("ja", "share"), onSelect: actions.onShare },
+      { label: i18n("ja", "delete"), onSelect: () => actions.onDelete(canvas.id), danger: true },
     );
   }
 
   return (
     <Menu
-      label={t.label(name)}
+      label={i18n("ja", "label")(name)}
       items={items}
       triggerClassName={styles.trigger}
       triggerKey={canvas.id}

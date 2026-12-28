@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ItemActions } from "@/features/canvas/components/CanvasItemMenu";
-import { ja as canvasText } from "@/features/canvas/i18n/ja";
+import { i18n as canvasI18n } from "@/features/canvas/i18n";
 import type { LeanCanvas } from "@/features/canvas/models/canvas";
 import {
   dateKind,
@@ -16,7 +16,7 @@ import {
 import { localCanvasRepository, type CanvasRepository } from "@/features/canvas/storage/repository";
 import { Footer } from "@/shared/components";
 import { toast } from "@/shared/notification/toast";
-import { ja as t } from "./i18n/ja";
+import { i18n } from "./i18n";
 import styles from "./index.module.css";
 import { CanvasCards, CanvasRows, EmptyState, ListHeader, ListToolbar, NewCanvasPicker, UndoBar } from "./parts";
 import { createListStore, LOADING } from "./store";
@@ -37,7 +37,7 @@ export function CanvasList({
   getOpenHref = openSaved,
 }: Props) {
   const [store] = useState(() =>
-    createListStore({ repository, viewStorage, onError: () => toast.error(t.saveFailed) }),
+    createListStore({ repository, viewStorage, onError: () => toast.error(i18n("ja", "saveFailed")) }),
   );
   const { canvases, now, displayName, view, deleted } = useSyncExternalStore(
     store.subscribe,
@@ -79,23 +79,23 @@ export function CanvasList({
       if (title !== null && title.trim() !== current?.title.trim()) await store.rename(id, title);
       if (byKeyboard) setFocusRequest({ id });
     },
-    onShare: () => toast.info(t.preparing),
+    onShare: () => toast.info(i18n("ja", "preparing")),
     onDelete: store.remove,
   };
 
-  const visible = canvases && queryCanvases(canvases, { search, author, sort, untitled: canvasText.untitled });
+  const visible = canvases && queryCanvases(canvases, { search, author, sort, untitled: canvasI18n("ja", "untitled") });
 
   function toItem(canvas: LeanCanvas, today: Date): ListItem {
     const openedAt = new Date(canvas.lastOpenedAt);
     const kind = dateKind(canvas.lastOpenedAt, today);
     const { isMe, name: owner } = canvas.owner;
-    let date: string = view === "row" ? t.rowDate(openedAt, kind) : t.cardDate(openedAt, kind);
-    if (view === "picture" && !isMe) date = t.sharedCardDate(owner, date);
+    let date: string = view === "row" ? i18n("ja", "rowDate")(openedAt, kind) : i18n("ja", "cardDate")(openedAt, kind);
+    if (view === "picture" && !isMe) date = i18n("ja", "sharedCardDate")(owner, date);
     return {
       canvas,
-      name: displayTitle(canvas, canvasText.untitled),
+      name: displayTitle(canvas, canvasI18n("ja", "untitled")),
       href: getOpenHref(canvas.id),
-      author: isMe ? t.me : owner,
+      author: isMe ? i18n("ja", "me") : owner,
       date,
     };
   }
@@ -104,14 +104,14 @@ export function CanvasList({
     if (!canvases || !visible || !now) return null;
     if (visible.length === 0) return <EmptyState hasCanvases={canvases.length > 0} />;
 
-    const listProps = { renamingId, untitled: canvasText.untitled, actions };
+    const listProps = { renamingId, untitled: canvasI18n("ja", "untitled"), actions };
     if (view === "picture") {
       return <CanvasCards items={visible.map((canvas) => toItem(canvas, now))} {...listProps} />;
     }
     const sections =
       sort === "opened"
         ? groupByDate(visible, now).map(({ group, canvases }) => ({
-            heading: t.groups[group],
+            heading: i18n("ja", "groups")[group],
             items: canvases.map((canvas) => toItem(canvas, now)),
           }))
         : [{ heading: null, items: visible.map((canvas) => toItem(canvas, now)) }];
@@ -138,7 +138,7 @@ export function CanvasList({
         <NewCanvasPicker />
         <section className={styles.recent}>
           <div className={styles.bar}>
-            <h1 className={styles.heading}>{t.heading}</h1>
+            <h1 className={styles.heading}>{i18n("ja", "heading")}</h1>
             <ListToolbar
               author={author}
               onAuthorChange={operate(setAuthor)}
@@ -152,7 +152,7 @@ export function CanvasList({
             {renderList()}
             <UndoBar
               id={deleted?.id ?? null}
-              name={deleted ? displayTitle(deleted, canvasText.untitled) : ""}
+              name={deleted ? displayTitle(deleted, canvasI18n("ja", "untitled")) : ""}
               onUndo={async () => {
                 const id = deleted?.id;
                 if (id && (await store.undo())) setFocusRequest({ id });
