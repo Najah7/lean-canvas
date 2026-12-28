@@ -6,6 +6,7 @@ import { i18n as authI18n } from "@/features/auth/i18n";
 import { loginSchema, type LoginValues } from "@/features/auth/models/credentials";
 import { PasswordField, SubmitButton, TextField } from "@/shared/components";
 import { useZodForm } from "@/shared/form/useZodForm";
+import { takeReturnPath } from "@/shared/navigation/returnPath";
 import { toast } from "@/shared/notification/toast";
 import { useLogin } from "./api/useLogin";
 import { i18n } from "./i18n";
@@ -16,7 +17,7 @@ const DEFAULT_VALUES: LoginValues = { email: "", password: "" };
 export function LoginForm() {
   const router = useRouter();
   const login = useLogin({
-    onSuccess: () => router.push("/canvases"),
+    onSuccess: () => router.push(takeReturnPath() ?? "/canvases"),
     onFailure: (failure) =>
       toast.error(failure === "wrongCredentials" ? i18n("ja", "credentialsError") : authI18n("ja", "requestFailed")),
   });

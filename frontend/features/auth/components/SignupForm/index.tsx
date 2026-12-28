@@ -6,6 +6,7 @@ import { i18n as authI18n } from "@/features/auth/i18n";
 import { signupSchema, type SignupValues } from "@/features/auth/models/credentials";
 import { PasswordField, SubmitButton, TextField } from "@/shared/components";
 import { useZodForm } from "@/shared/form/useZodForm";
+import { takeReturnPath } from "@/shared/navigation/returnPath";
 import { toast } from "@/shared/notification/toast";
 import { useSignup } from "./api/useSignup";
 import { i18n } from "./i18n";
@@ -16,7 +17,7 @@ const DEFAULT_VALUES: SignupValues = { displayName: "", email: "", password: "" 
 export function SignupForm() {
   const router = useRouter();
   const signup = useSignup({
-    onSuccess: () => router.push("/canvases"),
+    onSuccess: () => router.push(takeReturnPath() ?? "/canvases"),
     onFailure: (failure) => toast.error(failure === "emailTaken" ? i18n("ja", "emailTakenError") : authI18n("ja", "requestFailed")),
   });
   const { register, errors, locked, onSubmit } = useZodForm(signupSchema, DEFAULT_VALUES);

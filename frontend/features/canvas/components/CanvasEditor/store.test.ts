@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCanvas, emptyContent, type CanvasPatch, type LeanCanvas } from "@/features/canvas/models/canvas";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
 import { getSnapshot as getToasts } from "@/shared/notification/toast/store";
+import { takeReturnPath } from "@/shared/navigation/returnPath";
+import { readDraft } from "./draftStorage";
 import type { CanvasSource } from "./source";
 import {
   createCanvasStore,
@@ -39,7 +41,19 @@ function setup(source: CanvasSource, stored: LeanCanvas | null = null) {
 
 const settle = () => vi.advanceTimersByTimeAsync(0);
 
-beforeEach(() => vi.useFakeTimers());
+function memoryStorage() {
+  const items = new Map<string, string>();
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => void items.set(key, value),
+    removeItem: (key: string) => void items.delete(key),
+  };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubGlobal("sessionStorage", memoryStorage());
+});
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -113,14 +127,6 @@ describe("a new canvas", () => {
   it("is missing for an unknown template", async () => {
     const { store } = await opened({ kind: "template", id: "unknown" });
     expect(store.getSnapshot().status).toBe("missing");
-  });
-
-  it("asks to sign in before anything is written", async () => {
-    const { store, operations, onUnauthorized } = setup({ kind: "blank" });
-    operations.checkSignedIn.mockResolvedValueOnce("unauthorized");
-    store.subscribe(() => {});
-    await settle();
-    expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -371,5 +377,67 @@ describe("saving by key", () => {
     const { unsubscribe, press } = await opened();
     unsubscribe();
     expect(press("s", true)).toBe(false);
+  });
+});
+
+describe("writing without an account", () => {
+  async function guest(source: CanvasSource = { kind: "blank" }) {
+    const context = setup(source);
+    context.operations.checkSignedIn.mockResolvedValue("unauthorized");
+    const unsubscribe = context.store.subscribe(() => {});
+    await settle();
+    return { ...context, unsubscribe };
+  }
+
+  it("stays on the editor and does not try to store", async () => {
+    const { store, operations, onUnauthorized } = await guest();
+    store.setTitle("a");
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
+    expect(onUnauthorized).not.toHaveBeenCalled();
+    expect(operations.create).not.toHaveBeenCalled();
+    expect(store.getSnapshot()).toMatchObject({ saveStatus: "unsaved" });
+    expect(store.getSnapshot().signInNeeded).toBeFalsy();
+  });
+
+  it("asks to sign in on save and on share", async () => {
+    const { store, operations } = await guest();
+    store.setTitle("a");
+    await store.save();
+    expect(store.getSnapshot().signInNeeded).toBe(true);
+    store.dismissSignIn();
+    await store.share();
+    expect(store.getSnapshot().signInNeeded).toBe(true);
+    expect(operations.share).not.toHaveBeenCalled();
+  });
+
+  it("stores the input once signed in, even in a new editor", async () => {
+    const before = await guest();
+    before.store.setTitle("kept");
+    before.store.prepareSignIn();
+    before.unsubscribe();
+    expect(takeReturnPath()).toBe("/canvases/new");
+
+    const { store, operations, onCreate } = setup({ kind: "blank" });
+    store.subscribe(() => {});
+    await settle();
+    expect(operations.create.mock.lastCall?.[0]).toMatchObject({ title: "kept" });
+    expect(onCreate).toHaveBeenCalledExactlyOnceWith("issued");
+    expect(readDraft({ kind: "blank" })).toBeUndefined();
+  });
+
+  it("stores the input when the same editor is shown again", async () => {
+    const { store, operations, unsubscribe } = await guest();
+    store.setTitle("kept");
+    unsubscribe();
+    operations.checkSignedIn.mockResolvedValue(null);
+    store.subscribe(() => {});
+    await settle();
+    expect(operations.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not put a draft into another template", async () => {
+    const { store } = await guest();
+    store.setTitle("kept");
+    expect(readDraft({ kind: "template", id: "cafe" })).toBeUndefined();
   });
 });

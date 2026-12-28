@@ -1,5 +1,6 @@
 import { TEMPLATES } from "@/features/canvas/data/templates";
 import {
+  contentOf,
   createCanvas,
   emptyContent,
   hasText,
@@ -11,7 +12,9 @@ import {
 } from "@/features/canvas/models/canvas";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
 import type { SaveStatus } from "@/features/canvas/models/save";
+import { setReturnPath } from "@/shared/navigation/returnPath";
 import { toast } from "@/shared/notification/toast";
+import { readDraft, removeDraft, writeDraft } from "./draftStorage";
 import { i18n } from "./i18n";
 import type { CanvasSource } from "./source";
 
@@ -20,7 +23,11 @@ export const CREATE_DELAY_MS = 1000;
 // Long, because the server keeps a revision of every save that changes the text.
 export const SAVE_DELAY_MS = 30_000;
 
-export type EditorState = { saveStatus: SaveStatus } & (
+export type EditorState = {
+  saveStatus: SaveStatus;
+  /** Set when something asked for needs an account. */
+  signInNeeded?: boolean;
+} & (
   | { status: "loading" | "missing"; canvas: null }
   | { status: "ready"; canvas: LeanCanvas }
 );
@@ -73,6 +80,8 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
   const unsent = new Map<CanvasField, number>();
   let inFlight: Promise<void> | null = null;
   let openings = 0;
+  // Someone who is not signed in can write a new canvas, but it cannot be stored yet.
+  let guest = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const listeners = new Set<() => void>();
 
@@ -98,10 +107,21 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     if (state.status === "ready") set({ ...state, saveStatus });
   }
 
+  function keepDraft() {
+    if (state.status === "ready" && hasText(state.canvas)) writeDraft({ source, content: contentOf(state.canvas) });
+  }
+
+  function becomeGuest() {
+    guest = true;
+    keepDraft();
+    setSaveStatus(version === savedVersion ? "idle" : "unsaved");
+  }
+
   async function persist(leaving: boolean): Promise<void> {
     const { canvas } = state;
     const sending = version;
     if (!canvas || sending === savedVersion) return;
+    if (savedId === null && guest) return;
     // Choosing a frame alone must not leave an empty canvas in the list.
     if (savedId === null && !hasText(canvas)) return;
     setSaveStatus("saving");
@@ -112,12 +132,18 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
       else {
         const { id, createdAt } = result.canvas;
         savedId = id;
+        removeDraft();
         if (state.canvas) set({ ...state, canvas: { ...state.canvas, id, createdAt } });
         // After leaving, the address bar belongs to another screen.
         if (listeners.size > 0) onCreate(id);
       }
     } else {
       failure = await operations.save(savedId, pickFields(canvas, unsent.keys()), { leaving });
+    }
+
+    if (failure === "unauthorized" && savedId === null) {
+      becomeGuest();
+      return;
     }
 
     if (failure) {
@@ -142,13 +168,21 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
   }
 
   /** Saves one at a time, so that a new canvas is not created twice. */
-  function save(): Promise<void> {
+  function flush(): Promise<void> {
     clearTimeout(timer);
-    return inFlight ? inFlight.then(save) : start(false);
+    return inFlight ? inFlight.then(flush) : start(false);
+  }
+
+  /** The save the user asks for, which is answered with a prompt to sign in when there is no account. */
+  async function save(): Promise<void> {
+    await flush();
+    if (guest && state.status === "ready") set({ ...state, signInNeeded: true });
   }
 
   function leave() {
     clearTimeout(timer);
+    // There is nowhere to store it, and the draft already holds the input.
+    if (guest && savedId === null) return;
     // Both "hidden" and "pagehide" fire when a tab is closed.
     if (version === savedVersion || version === leftVersion) return;
     leftVersion = version;
@@ -174,30 +208,48 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     void save();
   }
 
-  async function open() {
+  async function openSaved(id: string) {
     // Reloading would discard input that has not been saved yet.
-    if (version !== savedVersion || inFlight) return;
+    if (version !== savedVersion) return;
     const opening = ++openings;
-    const outdated = () => opening !== openings || version !== savedVersion;
+    const result = await operations.open(id);
+    if (opening !== openings || version !== savedVersion) return;
+    if ("canvas" in result) set({ status: "ready", canvas: result.canvas, saveStatus: "saved" });
+    else if (result.failure === "missing") set(MISSING);
+    else fail(result.failure);
+  }
 
-    if (savedId !== null) {
-      const result = await operations.open(savedId);
-      if (outdated()) return;
-      if ("canvas" in result) set({ status: "ready", canvas: result.canvas, saveStatus: "saved" });
-      else if (result.failure === "missing") set(MISSING);
-      else fail(result.failure);
+  async function openNew() {
+    const opening = ++openings;
+    // Input already in this store is newer than any draft.
+    if (version === savedVersion) {
+      const draft = readDraft(source);
+      const content = draft ?? initialContent(source);
+      if (!content) {
+        set(MISSING);
+        return;
+      }
+      if (draft) version++;
+      const canvas = createCanvas(content, new Date().toISOString());
+      set({ status: "ready", canvas, saveStatus: draft ? "unsaved" : "idle" });
+      guardUnload();
+    }
+    // Asked every time, because the user may be coming back from signing in.
+    const failure = await operations.checkSignedIn();
+    if (opening !== openings) return;
+    if (failure === "unauthorized") {
+      becomeGuest();
       return;
     }
-
-    const content = initialContent(source);
-    set(
-      content
-        ? { status: "ready", canvas: createCanvas(content, new Date().toISOString()), saveStatus: "idle" }
-        : MISSING,
-    );
-    // Asked before anything is written, so that nobody types into a canvas that cannot be saved.
-    const failure = await operations.checkSignedIn();
     if (failure) fail(failure);
+    guest = false;
+    // What was written without an account is stored as soon as there is one.
+    await flush();
+  }
+
+  function open() {
+    if (inFlight) return;
+    return savedId === null ? openNew() : openSaved(savedId);
   }
 
   function update(field: CanvasField, change: Partial<CanvasContent>) {
@@ -207,8 +259,9 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     const willSave = savedId !== null || hasText(canvas);
     set({ status: "ready", canvas, saveStatus: willSave ? "unsaved" : "idle" });
     guardUnload();
+    if (guest) keepDraft();
     clearTimeout(timer);
-    if (willSave) timer = setTimeout(save, savedId === null ? CREATE_DELAY_MS : SAVE_DELAY_MS);
+    if (willSave && !(guest && savedId === null)) timer = setTimeout(flush, savedId === null ? CREATE_DELAY_MS : SAVE_DELAY_MS);
   }
 
   function setTitle(title: string) {
@@ -235,6 +288,7 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
   async function share() {
     // Saved first, so that whoever follows the link sees what is on screen.
     await save();
+    if (guest && savedId === null) return;
     if (savedId === null) {
       // With text, the creation has failed and has already been reported.
       if (state.canvas && !hasText(state.canvas)) toast.info(i18n("ja", "writeBeforeSharing"));
@@ -250,6 +304,16 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     const failure = await operations.unshare(savedId);
     if (failure) failToShare(failure);
     else setShareToken(undefined);
+  }
+
+  function dismissSignIn() {
+    if (state.signInNeeded) set({ ...state, signInNeeded: false });
+  }
+
+  function prepareSignIn() {
+    keepDraft();
+    setReturnPath(source.kind === "template" ? `/canvases/new?template=${encodeURIComponent(source.id)}` : "/canvases/new");
+    dismissSignIn();
   }
 
   function subscribe(listener: () => void) {
@@ -270,5 +334,5 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     };
   }
 
-  return { getSnapshot: () => state, getSavedId: () => savedId, subscribe, setTitle, setBlock, setFrame, save, share, unshare };
+  return { getSnapshot: () => state, getSavedId: () => savedId, subscribe, setTitle, setBlock, setFrame, save, share, unshare, dismissSignIn, prepareSignIn };
 }

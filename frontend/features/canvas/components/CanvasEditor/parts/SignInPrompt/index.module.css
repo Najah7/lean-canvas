@@ -1,0 +1,66 @@
+.popover {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 32px));
+  padding: 22px 24px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #fbfaf7;
+  color: #1d2740;
+  box-shadow: 0 12px 40px rgba(8, 13, 28, 0.6);
+}
+
+.popover::backdrop {
+  background: rgba(8, 13, 28, 0.4);
+}
+
+.heading {
+  margin: 0;
+  font-size: 18px;
+}
+
+.lead {
+  margin: 6px 0 16px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.primary,
+.secondary {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 2px solid #1d2740;
+  border-radius: 4px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* The global link colors are meant for the dark page. */
+.popover .primary {
+  background: #1d2740;
+  color: #ffffff;
+}
+
+.popover .secondary {
+  color: #1d2740;
+}
+
+.close {
+  display: block;
+  min-height: 44px;
+  margin: 6px 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
