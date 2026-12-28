@@ -6,7 +6,7 @@ import (
 )
 
 type HealthResponse struct {
-	Status string `json:"status" example:"ok"`
+	Status string `json:"status" example:"ok" validate:"required"`
 }
 
 // @Summary      Health check

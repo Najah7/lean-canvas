@@ -1,6 +1,6 @@
 basePath: /api/v1
 definitions:
-  rest.CredentialsRequest:
+  CredentialsRequest:
     properties:
       email:
         example: user@example.com
@@ -8,20 +8,27 @@ definitions:
       password:
         example: password123
         type: string
+    required:
+    - email
+    - password
     type: object
-  rest.ErrorResponse:
+  ErrorResponse:
     properties:
       error:
         example: invalid email or password
         type: string
+    required:
+    - error
     type: object
-  rest.HealthResponse:
+  HealthResponse:
     properties:
       status:
         example: ok
         type: string
+    required:
+    - status
     type: object
-  rest.SessionResponse:
+  SessionResponse:
     properties:
       expires_at:
         example: "2026-12-27T19:00:00+09:00"
@@ -29,6 +36,9 @@ definitions:
       user_id:
         example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
         type: string
+    required:
+    - expires_at
+    - user_id
     type: object
 info:
   contact: {}
@@ -47,26 +57,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/rest.CredentialsRequest'
+          $ref: '#/definitions/CredentialsRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/rest.SessionResponse'
+            $ref: '#/definitions/SessionResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/rest.ErrorResponse'
+            $ref: '#/definitions/ErrorResponse'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/rest.ErrorResponse'
+            $ref: '#/definitions/ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/rest.ErrorResponse'
+            $ref: '#/definitions/ErrorResponse'
       summary: Log in
       tags:
       - auth
@@ -81,7 +91,7 @@ paths:
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/rest.ErrorResponse'
+            $ref: '#/definitions/ErrorResponse'
       summary: Log out
       tags:
       - auth
@@ -94,7 +104,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/rest.HealthResponse'
+            $ref: '#/definitions/HealthResponse'
       summary: Health check
       tags:
       - monitor
@@ -109,26 +119,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/rest.CredentialsRequest'
+          $ref: '#/definitions/CredentialsRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/rest.SessionResponse'
+            $ref: '#/definitions/SessionResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/rest.ErrorResponse'
+            $ref: '#/definitions/ErrorResponse'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/rest.ErrorResponse'
+            $ref: '#/definitions/ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/rest.ErrorResponse'
+            $ref: '#/definitions/ErrorResponse'
       summary: Sign up
       tags:
       - auth

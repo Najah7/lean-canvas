@@ -11,8 +11,8 @@ const sessionCookieName = "session_id"
 
 // The session ID is left out so that scripts cannot read it; it travels only in the HttpOnly cookie.
 type SessionResponse struct {
-	UserID    string    `json:"user_id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV"`
-	ExpiresAt time.Time `json:"expires_at" example:"2026-12-27T19:00:00+09:00"`
+	UserID    string    `json:"user_id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
+	ExpiresAt time.Time `json:"expires_at" example:"2026-12-27T19:00:00+09:00" validate:"required"`
 }
 
 // No Expires is set because the server extends sessions, and a fixed cookie lifetime would cut them off early.

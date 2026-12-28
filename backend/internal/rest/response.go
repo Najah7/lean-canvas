@@ -7,7 +7,7 @@ import (
 )
 
 type ErrorResponse struct {
-	Error string `json:"error" example:"invalid email or password"`
+	Error string `json:"error" example:"invalid email or password" validate:"required"`
 }
 
 func writeError(w http.ResponseWriter, status int, message string) {
