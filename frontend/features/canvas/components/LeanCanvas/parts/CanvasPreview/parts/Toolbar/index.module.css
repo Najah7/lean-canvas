@@ -47,6 +47,16 @@
   font-size: 16px;
 }
 
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.saveStatus {
+  margin: 0;
+  font-size: 14px;
+}
+
 /* Overlaid below the buttons to avoid shifting the layout. */
 .notice {
   position: absolute;
