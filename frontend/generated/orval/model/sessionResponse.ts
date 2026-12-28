@@ -7,6 +7,6 @@
  */
 
 export interface SessionResponse {
-  expires_at: string;
-  user_id: string;
+  expiresAt: string;
+  userId: string;
 }

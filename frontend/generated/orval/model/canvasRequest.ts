@@ -5,10 +5,11 @@
  * Lean Canvas backend API
  * OpenAPI spec version: 1.0
  */
-import type { BlocksBody } from './blocksBody';
+import type { BlocksRequest } from './blocksRequest';
+import type { CanvasRequestFrame } from './canvasRequestFrame';
 
 export interface CanvasRequest {
-  blocks: BlocksBody;
-  frame: string;
+  blocks: BlocksRequest;
+  frame: CanvasRequestFrame;
   title?: string;
 }

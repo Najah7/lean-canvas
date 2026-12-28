@@ -19,5 +19,6 @@ export function useSignup({ onFailure }: Options) {
       onError: (error) => onFailure(error.status === 409 ? "emailTaken" : "requestFailed"),
     },
   });
-  return ({ email, password }: SignupValues) => mutateAsync({ data: { email, password } });
+  return ({ email, password, displayName }: SignupValues) =>
+    mutateAsync({ data: { email, password, displayName } });
 }

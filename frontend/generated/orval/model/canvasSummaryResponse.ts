@@ -5,14 +5,15 @@
  * Lean Canvas backend API
  * OpenAPI spec version: 1.0
  */
-import type { BlocksBody } from './blocksBody';
+import type { BlocksResponse } from './blocksResponse';
+import type { CanvasSummaryResponseFrame } from './canvasSummaryResponseFrame';
 
 export interface CanvasSummaryResponse {
-  blocks: BlocksBody;
-  created_at: string;
-  frame: string;
+  blocks: BlocksResponse;
+  createdAt: string;
+  frame: CanvasSummaryResponseFrame;
   id: string;
-  last_opened_at: string;
+  lastOpenedAt: string;
   title: string;
-  updated_at: string;
+  updatedAt: string;
 }

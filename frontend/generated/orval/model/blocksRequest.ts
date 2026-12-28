@@ -6,7 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 
-export interface BlocksBody {
+export interface BlocksRequest {
   channels?: string;
   costStructure?: string;
   customerSegments?: string;

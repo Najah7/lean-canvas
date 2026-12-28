@@ -6,19 +6,30 @@
  * OpenAPI spec version: 1.0
  */
 import {
-  useMutation
+  useMutation,
+  useQuery
 } from '@tanstack/react-query';
 import type {
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   MutationFunction,
   QueryClient,
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
   UseMutationOptions,
-  UseMutationResult
+  UseMutationResult,
+  UseQueryOptions,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
   CredentialsRequest,
   ErrorResponse,
-  SessionResponse
+  MeResponse,
+  SessionResponse,
+  SignupRequest
 } from '../../model';
 
 
@@ -44,6 +55,21 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
 
+
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue;
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    });
+  }
+  return result;
+};
 
 export type postLoginResponse200 = {
   data: SessionResponse
@@ -273,7 +299,160 @@ export const usePostLogout = <TError = globalThis.Error & { info?: ErrorResponse
       > => {
       return useMutation(getPostLogoutMutationOptions(options), queryClient);
     }
-    export type postSignupResponse201 = {
+    export type getMeResponse200 = {
+  data: MeResponse
+  status: 200
+}
+
+export type getMeResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type getMeResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type getMeResponseSuccess = (getMeResponse200) & {
+  headers: Headers;
+};
+export type getMeResponseError = (getMeResponse401 | getMeResponse500) & {
+  headers: Headers;
+};
+
+export const getGetMeUrl = () => {
+
+
+
+
+  return `/api/v1/me`
+}
+
+/**
+ * Returns the user of the session
+ * @summary Current user
+ */
+export const getMe = async ( options?: RequestInit): Promise<getMeResponseSuccess> => {
+
+  const res = await fetch(getGetMeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: getMeResponseError['data'], status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: getMeResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getMeResponseSuccess
+}
+
+
+
+
+
+export const getGetMeQueryKey = () => {
+    const queryKey = [
+    `/api/v1/me`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMe>>, globalThis.Error & { info?: ErrorResponse; status?: number }>;
+    }
+
+
+export const getGetMeQueryOptions = <TData = Awaited<ReturnType<typeof getMe>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMe>>> = ({ signal }) => getMe({ signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> }
+}
+
+export type GetMeQueryResult = NonNullable<Awaited<ReturnType<typeof getMe>>>
+export type GetMeQueryError = globalThis.Error & { info?: ErrorResponse; status?: number }
+
+
+/**
+ * Returns the user of the session
+ * @summary Current user
+ */
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMe>>,
+          TError,
+          Awaited<ReturnType<typeof getMe>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> }
+/**
+ * Returns the user of the session
+ * @summary Current user
+ */
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMe>>,
+          TError,
+          Awaited<ReturnType<typeof getMe>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> }
+/**
+ * Returns the user of the session
+ * @summary Current user
+ */
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> }
+/**
+ * Returns the user of the session
+ * @summary Current user
+ */
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> } {
+
+  const queryOptions = getGetMeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type postSignupResponse201 = {
   data: SessionResponse
   status: 201
 }
@@ -312,14 +491,14 @@ export const getPostSignupUrl = () => {
  * Creates a user and sets the session cookie
  * @summary Sign up
  */
-export const postSignup = async (credentialsRequest: CredentialsRequest, options?: RequestInit): Promise<postSignupResponseSuccess> => {
+export const postSignup = async (signupRequest: SignupRequest, options?: RequestInit): Promise<postSignupResponseSuccess> => {
 
   const res = await fetch(getPostSignupUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(credentialsRequest)
+    body: JSON.stringify(signupRequest)
   }
 )
 
@@ -374,9 +553,9 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type PostSignupMutationResult = NonNullable<Awaited<ReturnType<typeof postSignup>>>
-    export type PostSignupMutationBody = CredentialsRequest
+    export type PostSignupMutationBody = SignupRequest
     export type PostSignupMutationError = globalThis.Error & { info?: ErrorResponse; status?: number }
-    export type PostSignupMutationVariables = {data: CredentialsRequest}
+    export type PostSignupMutationVariables = {data: SignupRequest}
 
     /**
  * Creates a user and sets the session cookie

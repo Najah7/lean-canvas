@@ -7,6 +7,6 @@
  */
 
 export interface RevisionSummaryResponse {
-  created_at: string;
+  createdAt: string;
   id: string;
 }
