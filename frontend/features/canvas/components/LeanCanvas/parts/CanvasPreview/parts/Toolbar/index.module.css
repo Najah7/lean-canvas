@@ -76,6 +76,14 @@
   color: #1d2740;
   font-weight: 700;
   box-shadow: 0 3px 6px rgba(8, 13, 28, 0.5);
+  /* Nothing moves: the end of the animation is what removes the notice. */
+  animation: shown 2s;
+}
+
+@keyframes shown {
+  to {
+    opacity: 1;
+  }
 }
 
 @media (max-width: 1000px) {
