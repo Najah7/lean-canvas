@@ -5,9 +5,8 @@ import (
 	"time"
 
 	"github.com/Najah7/lean-canvas/backend/internal/auth"
+	"github.com/Najah7/lean-canvas/backend/internal/rest/middleware"
 )
-
-const sessionCookieName = "session_id"
 
 // The session ID is left out so that scripts cannot read it; it travels only in the HttpOnly cookie.
 type SessionResponse struct {
@@ -18,7 +17,7 @@ type SessionResponse struct {
 // No Expires is set because the server extends sessions, and a fixed cookie lifetime would cut them off early.
 func sessionCookie(value string) *http.Cookie {
 	return &http.Cookie{
-		Name:     sessionCookieName,
+		Name:     middleware.SessionCookieName,
 		Value:    value,
 		Path:     "/",
 		HttpOnly: true,

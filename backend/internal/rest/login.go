@@ -35,9 +35,9 @@ func (h *LoginHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	session, err := h.useCase.Execute(r.Context(), req.Email, req.Password)
 	switch {
 	case errors.Is(err, auth.ErrInvalidCredentials):
-		writeError(w, http.StatusUnauthorized, err.Error())
+		WriteError(w, http.StatusUnauthorized, err.Error())
 	case err != nil:
-		writeInternalError(w, err)
+		WriteInternalError(w, err)
 	default:
 		writeSession(w, http.StatusOK, session)
 	}

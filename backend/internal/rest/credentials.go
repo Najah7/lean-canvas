@@ -15,7 +15,7 @@ type CredentialsRequest struct {
 func decodeCredentials(w http.ResponseWriter, r *http.Request) (CredentialsRequest, bool) {
 	var req CredentialsRequest
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+		WriteError(w, http.StatusBadRequest, "invalid request body")
 		return CredentialsRequest{}, false
 	}
 	return req, true

@@ -38,11 +38,11 @@ func (h *SignupHandler) Handle(w http.ResponseWriter, r *http.Request) {
 		errors.Is(err, auth.ErrEmailContainsDisplayName),
 		errors.Is(err, auth.ErrEmptyPassword),
 		errors.Is(err, auth.ErrShortPassword):
-		writeError(w, http.StatusBadRequest, err.Error())
+		WriteError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, auth.ErrEmailAlreadyExists):
-		writeError(w, http.StatusConflict, err.Error())
+		WriteError(w, http.StatusConflict, err.Error())
 	case err != nil:
-		writeInternalError(w, err)
+		WriteInternalError(w, err)
 	default:
 		writeSession(w, http.StatusCreated, session)
 	}
