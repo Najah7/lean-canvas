@@ -1,149 +1,100 @@
 import { describe, expect, it, vi } from "vitest";
-import { createListStore } from "./store";
-import { createCanvas, emptyContent, type LeanCanvas } from "@/features/canvas/models/canvas";
-import { queryCanvases, type ListView } from "@/features/canvas/models/canvasList";
-import type { CanvasRepository } from "@/features/canvas/storage/repository";
+import { createCanvas, emptyContent } from "@/features/canvas/models/canvas";
+import { toListed, type ListView } from "@/features/canvas/models/canvasList";
+import type { CanvasFailure } from "@/features/canvas/models/failure";
+import { createCanvasListStore, type CanvasListOperations } from "./store";
 
-const OPENED = "2026-01-01T00:00:00.000Z";
+const canvas = toListed({ ...createCanvas(emptyContent(), "2026-01-01T00:00:00.000Z"), id: "a" }, "Untitled");
 
-function canvas(id: string): LeanCanvas {
-  return { ...createCanvas({ ...emptyContent(), title: id }, "", OPENED), id };
-}
-
-function fakeRepository(initial: LeanCanvas[]) {
-  let stored = initial;
-  return {
-    list: vi.fn(async () => [...stored]),
-    find: vi.fn(async (id: string) => stored.find((item) => item.id === id) ?? null),
-    save: vi.fn(async (next: LeanCanvas) => {
-      stored = [...stored.filter(({ id }) => id !== next.id), next];
-    }),
-    remove: vi.fn(async (id: string) => {
-      stored = stored.filter((item) => item.id !== id);
-    }),
-  } satisfies CanvasRepository;
-}
-
-async function setup(initial = [canvas("a"), canvas("b"), canvas("c")]) {
-  const repository = fakeRepository(initial);
-  const onError = vi.fn();
+function setup() {
+  const operations = {
+    rename: vi.fn(async (): Promise<CanvasFailure | null> => null),
+    remove: vi.fn(async (): Promise<CanvasFailure | null> => null),
+    restore: vi.fn(async (): Promise<CanvasFailure | null> => null),
+  } satisfies CanvasListOperations;
+  const onFailure = vi.fn();
   const viewStorage = { load: vi.fn((): ListView => "row"), save: vi.fn() };
-  const store = createListStore({ repository, onError, viewStorage, loadName: async () => "name" });
+  const store = createCanvasListStore({ operations, onFailure, viewStorage });
   const unsubscribe = store.subscribe(() => {});
-  await vi.waitFor(() => expect(store.getSnapshot().canvases).not.toBeNull());
-  return { repository, onError, viewStorage, store, unsubscribe };
+  return { operations, onFailure, viewStorage, store, unsubscribe };
 }
-
-const shown = (store: ReturnType<typeof createListStore>) =>
-  queryCanvases(store.getSnapshot().canvases ?? [], {
-    search: "",
-    author: "all",
-    sort: "opened",
-    untitled: "",
-  });
-
-const ids = (store: ReturnType<typeof createListStore>) => shown(store).map(({ id }) => id);
 
 describe("list store", () => {
-  it("loads the canvases, the display name and the saved view", async () => {
-    const { store } = await setup();
-    expect(store.getSnapshot()).toMatchObject({ displayName: "name", view: "row" });
-    expect(ids(store)).toEqual(["a", "b", "c"]);
+  it("loads the saved view", () => {
+    const { store } = setup();
+    expect(store.getSnapshot()).toMatchObject({ view: "row" });
   });
 
-  it("renames on top of the latest content without touching lastOpenedAt", async () => {
-    const { store, repository } = await setup();
-    await repository.save({ ...canvas("a"), createdAt: OPENED, earlyAdopters: "from another tab" });
-    await store.rename("a", "  new name ");
-    const renamed = shown(store).find(({ id }) => id === "a");
-    expect(renamed).toMatchObject({ title: "new name", earlyAdopters: "from another tab", lastOpenedAt: OPENED });
-    expect(renamed?.updatedAt).not.toBe(OPENED);
+  it("renames with the trimmed name and ignores a blank one", async () => {
+    const { store, operations } = setup();
+    await store.rename(canvas, "  new name ");
+    await store.rename({ ...canvas, title: "old" }, "   ");
+    expect(operations.rename).toHaveBeenCalledExactlyOnceWith("a", "new name");
   });
 
-  it("ignores a blank name", async () => {
-    const { store, repository } = await setup();
-    await store.rename("a", "   ");
-    expect(repository.save).not.toHaveBeenCalled();
+  it("does nothing for an unchanged name", async () => {
+    const { store, operations } = setup();
+    await store.remove(canvas);
+    await store.rename({ ...canvas, title: "same" }, " same ");
+    expect(operations.rename).not.toHaveBeenCalled();
+    expect(store.getSnapshot().deleted).toBe(canvas);
   });
 
-  it("does not bring back a canvas that was removed elsewhere", async () => {
-    const { store, repository } = await setup();
-    await repository.remove("a");
-    await store.rename("a", "new");
-    expect(repository.save).not.toHaveBeenCalled();
-    expect(ids(store)).toEqual(["b", "c"]);
-  });
-
-  it("restores the latest content and the order on undo", async () => {
-    const { store, repository } = await setup();
-    await repository.save({ ...canvas("b"), createdAt: shown(store)[1].createdAt, earlyAdopters: "latest" });
-    const before = shown(store).map(({ id }) => id);
-    await store.remove("b");
-    expect(ids(store)).toEqual(["a", "c"]);
-    expect(store.getSnapshot().deleted?.id).toBe("b");
-
-    expect(await store.undo()).toBe(true);
-    expect(ids(store)).toEqual(before);
-    expect(shown(store)[1].earlyAdopters).toBe("latest");
+  it("offers to undo a removal", async () => {
+    const { store, operations } = setup();
+    await store.remove(canvas);
+    expect(store.getSnapshot().deleted).toBe(canvas);
+    expect(await store.undo()).toBe("a");
+    expect(operations.restore).toHaveBeenCalledExactlyOnceWith("a");
     expect(store.getSnapshot().deleted).toBeNull();
   });
 
   it("drops the undo on the next operation and when the page is hidden", async () => {
-    const { store, unsubscribe } = await setup();
-    await store.remove("a");
+    const { store, unsubscribe } = setup();
+    await store.remove(canvas);
     store.setView("picture");
     expect(store.getSnapshot().deleted).toBeNull();
 
-    await store.remove("b");
+    await store.remove(canvas);
     unsubscribe();
     expect(store.getSnapshot().deleted).toBeNull();
   });
 
-  it("keeps the list as stored when removing fails", async () => {
-    const { store, repository, onError } = await setup();
-    repository.remove.mockRejectedValueOnce(new Error("full"));
-    await store.remove("a");
-    expect(onError).toHaveBeenCalledTimes(1);
-    expect(ids(store)).toEqual(["a", "b", "c"]);
+  it("keeps the search and order, and drops the undo when they change", async () => {
+    const { store } = setup();
+    await store.remove(canvas);
+    store.setSearch("box");
+    expect(store.getSnapshot()).toMatchObject({ search: "box", deleted: null });
+
+    await store.remove(canvas);
+    store.setSort("name");
+    expect(store.getSnapshot()).toMatchObject({ sort: "name", deleted: null });
+  });
+
+  it("does not bring the undo back after a slow removal", async () => {
+    const { store } = setup();
+    const removing = store.remove(canvas);
+    store.dismissUndo();
+    await removing;
+    expect(store.getSnapshot().deleted).toBeNull();
+  });
+
+  it("reports failures and does not offer to undo a failed removal", async () => {
+    const { store, operations, onFailure } = setup();
+    operations.remove.mockResolvedValueOnce("unauthorized");
+    await store.remove(canvas);
+    operations.rename.mockResolvedValueOnce("requestFailed");
+    await store.rename(canvas, "new");
+    expect(onFailure.mock.calls).toEqual([["unauthorized"], ["requestFailed"]]);
     expect(store.getSnapshot().deleted).toBeNull();
   });
 
   it("keeps the undo available when restoring fails", async () => {
-    const { store, repository, onError } = await setup();
-    await store.remove("a");
-    repository.save.mockRejectedValueOnce(new Error("full"));
-    expect(await store.undo()).toBe(false);
-    expect(onError).toHaveBeenCalledTimes(1);
-    expect(store.getSnapshot().deleted?.id).toBe("a");
-  });
-
-  it("keeps the stored title when saving a rename fails", async () => {
-    const { store, repository, onError } = await setup();
-    repository.save.mockRejectedValueOnce(new Error("full"));
-    await store.rename("a", "new");
-    expect(onError).toHaveBeenCalledTimes(1);
-    expect(shown(store)[0].title).toBe("a");
-  });
-
-  it("shows an empty list when loading fails", async () => {
-    const repository = fakeRepository([]);
-    repository.list.mockRejectedValue(new Error("unavailable"));
-    const onError = vi.fn();
-    const viewStorage = { load: (): ListView => "picture", save: () => {} };
-    const store = createListStore({ repository, onError, viewStorage, loadName: async () => "" });
-    store.subscribe(() => {});
-    await vi.waitFor(() => expect(store.getSnapshot().canvases).toEqual([]));
-    expect(onError).toHaveBeenCalledTimes(1);
-  });
-
-  it("ignores a load that finishes after a newer one", async () => {
-    const { store, repository } = await setup();
-    let resolveOld: (value: LeanCanvas[]) => void = () => {};
-    repository.list.mockReturnValueOnce(new Promise((resolve) => (resolveOld = resolve)));
-    const old = store.reload();
-    await store.reload();
-    resolveOld([]);
-    await old;
-    expect(ids(store)).toEqual(["a", "b", "c"]);
+    const { store, operations, onFailure } = setup();
+    await store.remove(canvas);
+    operations.restore.mockResolvedValueOnce("requestFailed");
+    expect(await store.undo()).toBeNull();
+    expect(onFailure).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot().deleted).toBe(canvas);
   });
 });

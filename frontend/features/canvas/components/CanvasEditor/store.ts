@@ -7,26 +7,46 @@ import {
   type CanvasContent,
   type LeanCanvas,
 } from "@/features/canvas/models/canvas";
-import { localCanvasRepository, type CanvasRepository } from "@/features/canvas/storage/repository";
-import { loadDisplayName } from "@/shared/account/profile";
+import type { CanvasFailure } from "@/features/canvas/models/failure";
+import type { SaveStatus } from "@/features/canvas/models/save";
 import { toast } from "@/shared/notification/toast";
 import { i18n } from "./i18n";
 import type { CanvasSource } from "./source";
 
-export const SAVE_DELAY_MS = 500;
+// The first save is soon, so that a new canvas gets its id and shows up in the list.
+export const CREATE_DELAY_MS = 1000;
+// Long, because the server keeps a revision of every save that changes the text.
+export const SAVE_DELAY_MS = 30_000;
 
-export type EditorState =
+export type EditorState = { saveStatus: SaveStatus } & (
   | { status: "loading" | "missing"; canvas: null }
-  | { status: "ready"; canvas: LeanCanvas };
+  | { status: "ready"; canvas: LeanCanvas }
+);
 
-export const LOADING: EditorState = { status: "loading", canvas: null };
-const MISSING: EditorState = { status: "missing", canvas: null };
+export const LOADING: EditorState = { status: "loading", canvas: null, saveStatus: "idle" };
+const MISSING: EditorState = { status: "missing", canvas: null, saveStatus: "idle" };
+
+export type SaveOptions = {
+  /** Set when the page may be closed before the request ends. */
+  leaving: boolean;
+};
+
+export type OpenResult = { canvas: LeanCanvas } | { failure: CanvasFailure | "missing" };
+export type CreateResult = { canvas: LeanCanvas } | { failure: CanvasFailure };
+
+export type EditorOperations = {
+  checkSignedIn(): Promise<CanvasFailure | null>;
+  open(id: string): Promise<OpenResult>;
+  create(canvas: LeanCanvas, options: SaveOptions): Promise<CreateResult>;
+  save(canvas: LeanCanvas, options: SaveOptions): Promise<CanvasFailure | null>;
+};
 
 type Options = {
   source: CanvasSource;
-  /** Called on the first written text, when a new canvas starts to exist. */
+  operations: EditorOperations;
+  /** Called when a new canvas has been stored and has its id. */
   onCreate: (id: string) => void;
-  repository?: CanvasRepository;
+  onUnauthorized: () => void;
 };
 
 export type CanvasStore = ReturnType<typeof createCanvasStore>;
@@ -36,10 +56,14 @@ function initialContent(source: CanvasSource): CanvasContent | undefined {
   return TEMPLATES.find(({ id }) => id === source.id)?.content;
 }
 
-export function createCanvasStore({ source, onCreate, repository = localCanvasRepository }: Options) {
+export function createCanvasStore({ source, operations, onCreate, onUnauthorized }: Options) {
   let state = LOADING;
   let savedId = source.kind === "saved" ? source.id : null;
-  let unsaved = false;
+  // Count the changes, so that input made during a save is not taken as saved.
+  let version = 0;
+  let savedVersion = 0;
+  let leftVersion = 0;
+  let inFlight: Promise<void> | null = null;
   let openings = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const listeners = new Set<() => void>();
@@ -49,71 +73,142 @@ export function createCanvasStore({ source, onCreate, repository = localCanvasRe
     listeners.forEach((listener) => listener());
   }
 
-  async function save(canvas: LeanCanvas) {
-    try {
-      await repository.save(canvas);
-      if (state.canvas === canvas) unsaved = false;
-    } catch {
-      // The input stays on screen, so notify instead of rethrowing.
-      toast.error(i18n("ja", "saveFailed"));
-    }
+  function warnBeforeUnload(event: BeforeUnloadEvent) {
+    event.preventDefault();
   }
 
-  function flush() {
-    if (timer === undefined) return;
+  // Not tied to the subscription: closing the tab loses the input of a hidden page too.
+  function guardUnload() {
+    if (typeof window === "undefined") return;
+    const unsaved =
+      version !== savedVersion && state.canvas !== null && (savedId !== null || hasText(state.canvas));
+    if (unsaved) window.addEventListener("beforeunload", warnBeforeUnload);
+    else window.removeEventListener("beforeunload", warnBeforeUnload);
+  }
+
+  function setSaveStatus(saveStatus: SaveStatus) {
+    if (state.status === "ready") set({ ...state, saveStatus });
+  }
+
+  async function persist(leaving: boolean): Promise<void> {
+    const { canvas } = state;
+    const sending = version;
+    if (!canvas || sending === savedVersion) return;
+    // Choosing a frame alone must not leave an empty canvas in the list.
+    if (savedId === null && !hasText(canvas)) return;
+    setSaveStatus("saving");
+    let failure: CanvasFailure | null = null;
+    if (savedId === null) {
+      const result = await operations.create(canvas, { leaving });
+      if ("failure" in result) failure = result.failure;
+      else {
+        const { id, createdAt } = result.canvas;
+        savedId = id;
+        if (state.canvas) set({ ...state, canvas: { ...state.canvas, id, createdAt } });
+        // After leaving, the address bar belongs to another screen.
+        if (listeners.size > 0) onCreate(id);
+      }
+    } else {
+      failure = await operations.save({ ...canvas, id: savedId }, { leaving });
+    }
+
+    if (failure) {
+      // The input stays on screen, so notify instead of leaving the page.
+      leftVersion = savedVersion;
+      setSaveStatus("unsaved");
+      toast.error(i18n("ja", failure === "unauthorized" ? "signInAgain" : "saveFailed"));
+      return;
+    }
+    savedVersion = Math.max(savedVersion, sending);
+    guardUnload();
+    setSaveStatus(version === savedVersion ? "saved" : "unsaved");
+  }
+
+  function start(leaving: boolean): Promise<void> {
+    const request: Promise<void> = persist(leaving).finally(() => {
+      if (inFlight === request) inFlight = null;
+    });
+    inFlight = request;
+    return request;
+  }
+
+  /** Saves one at a time, so that a new canvas is not created twice. */
+  function save(): Promise<void> {
     clearTimeout(timer);
-    timer = undefined;
-    if (state.canvas) void save(state.canvas);
+    return inFlight ? inFlight.then(save) : start(false);
   }
 
-  async function read(): Promise<LeanCanvas | null> {
-    const now = new Date().toISOString();
-    if (savedId !== null) {
-      const found = await repository.find(savedId).catch(() => null);
-      return found && { ...found, lastOpenedAt: now };
-    }
-    const content = initialContent(source);
-    return content ? createCanvas(content, await loadDisplayName(), now) : null;
+  function leave() {
+    clearTimeout(timer);
+    // Both "hidden" and "pagehide" fire when a tab is closed.
+    if (version === savedVersion || version === leftVersion) return;
+    leftVersion = version;
+    // A running update cannot be waited for, because the page may be gone by then. A running creation must be.
+    if (inFlight && savedId === null) void inFlight.then(() => start(true));
+    else void start(true);
+  }
+
+  function leaveWhenHidden() {
+    if (document.visibilityState === "hidden") leave();
+  }
+
+  function fail(failure: CanvasFailure) {
+    if (failure === "unauthorized") onUnauthorized();
+    else toast.error(i18n("ja", "loadFailed"));
   }
 
   async function open() {
-    // Reloading would discard input that could not be saved.
-    if (unsaved) return;
+    // Reloading would discard input that has not been saved yet.
+    if (version !== savedVersion || inFlight) return;
     const opening = ++openings;
-    const canvas = await read();
-    if (opening !== openings || unsaved) return;
-    set(canvas ? { status: "ready", canvas } : MISSING);
-    if (canvas && savedId !== null) void save(canvas);
+    const outdated = () => opening !== openings || version !== savedVersion;
+
+    if (savedId !== null) {
+      const result = await operations.open(savedId);
+      if (outdated()) return;
+      if ("canvas" in result) set({ status: "ready", canvas: result.canvas, saveStatus: "saved" });
+      else if (result.failure === "missing") set(MISSING);
+      else fail(result.failure);
+      return;
+    }
+
+    const content = initialContent(source);
+    set(
+      content
+        ? { status: "ready", canvas: createCanvas(content, new Date().toISOString()), saveStatus: "idle" }
+        : MISSING,
+    );
+    // Asked before anything is written, so that nobody types into a canvas that cannot be saved.
+    const failure = await operations.checkSignedIn();
+    if (failure) fail(failure);
   }
 
   function update(change: CanvasChange) {
-    if (!state.canvas) return;
+    if (state.status !== "ready") return;
     const canvas = { ...state.canvas, ...change(state.canvas), updatedAt: new Date().toISOString() };
-    set({ status: "ready", canvas });
-    if (savedId === null) {
-      // Choosing a frame alone must not leave an empty canvas in the list.
-      if (!hasText(canvas)) return;
-      savedId = canvas.id;
-      onCreate(canvas.id);
-    }
-    unsaved = true;
+    version++;
+    const willSave = savedId !== null || hasText(canvas);
+    set({ status: "ready", canvas, saveStatus: willSave ? "unsaved" : "idle" });
+    guardUnload();
     clearTimeout(timer);
-    timer = setTimeout(flush, SAVE_DELAY_MS);
+    if (willSave) timer = setTimeout(save, savedId === null ? CREATE_DELAY_MS : SAVE_DELAY_MS);
   }
 
   function subscribe(listener: () => void) {
     listeners.add(listener);
     const target = typeof window === "undefined" ? null : window;
-    target?.addEventListener("pagehide", flush);
+    target?.addEventListener("pagehide", leave);
+    target?.document?.addEventListener("visibilitychange", leaveWhenHidden);
     // Next.js keeps hidden pages alive, and the list may have changed this canvas meanwhile.
     void open();
     return () => {
-      // In-app navigation does not fire pagehide, so also save on unsubscribe.
-      flush();
       listeners.delete(listener);
-      target?.removeEventListener("pagehide", flush);
+      target?.removeEventListener("pagehide", leave);
+      target?.document?.removeEventListener("visibilitychange", leaveWhenHidden);
+      // In-app navigation does not fire pagehide, so also save on unsubscribe.
+      leave();
     };
   }
 
-  return { getSnapshot: () => state, getSavedId: () => savedId, subscribe, update };
+  return { getSnapshot: () => state, getSavedId: () => savedId, subscribe, update, save };
 }

@@ -72,11 +72,11 @@ export function CanvasForm({ canvas, ready, onChange, onActiveChange }: Props) {
                       id={`f-${sub.key}`}
                       className={`${styles.field} ${sub.multiline ? styles.list : ""}`}
                       // Browsers without field-sizing still need to grow with line breaks.
-                      rows={sub.multiline ? canvas[sub.key].split("\n").length : undefined}
-                      {...register(sub.key, {
+                      rows={sub.multiline ? canvas.blocks[sub.key].split("\n").length : undefined}
+                      {...register(`blocks.${sub.key}`, {
                         onChange: (event) => {
                           const value = event.target.value;
-                          onChange((current) => ({ ...current, [sub.key]: value }));
+                          onChange((current) => ({ ...current, blocks: { ...current.blocks, [sub.key]: value } }));
                         },
                       })}
                       readOnly={!ready}

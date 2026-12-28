@@ -1,21 +1,13 @@
+import type { CanvasResponse } from "@/generated/orval/model";
 import { BLOCKS } from "@/shared/data/blocks";
-import type { BlockKey, SubFieldKey } from "@/shared/models/block";
 
-export type Frame = "walnut" | "gold" | "oak";
+export type LeanCanvas = CanvasResponse;
+export type CanvasContent = Pick<LeanCanvas, "title" | "frame" | "blocks">;
+export type Frame = CanvasContent["frame"];
 
-export type CanvasContent = {
-  title: string;
-  blocks: Record<BlockKey, string>;
-  frame: Frame;
-} & Record<SubFieldKey, string>;
-
-export type LeanCanvas = CanvasContent & {
-  id: string;
-  owner: { name: string; isMe: boolean };
-  createdAt: string;
-  updatedAt: string;
-  lastOpenedAt: string;
-};
+export function contentOf({ title, frame, blocks }: CanvasContent): CanvasContent {
+  return { title, frame, blocks };
+}
 
 export function emptyContent(): CanvasContent {
   return {
@@ -30,23 +22,16 @@ export function emptyContent(): CanvasContent {
       costStructure: "",
       keyMetrics: "",
       unfairAdvantage: "",
+      existingAlternatives: "",
+      earlyAdopters: "",
+      highLevelConcept: "",
     },
-    existingAlternatives: "",
-    earlyAdopters: "",
-    highLevelConcept: "",
     frame: "walnut",
   };
 }
 
-export function createCanvas(content: CanvasContent, ownerName: string, now: string): LeanCanvas {
-  return {
-    ...content,
-    id: crypto.randomUUID(),
-    owner: { name: ownerName, isMe: true },
-    createdAt: now,
-    updatedAt: now,
-    lastOpenedAt: now,
-  };
+export function createCanvas(content: CanvasContent, now: string): LeanCanvas {
+  return { ...content, id: crypto.randomUUID(), createdAt: now, updatedAt: now, lastOpenedAt: now };
 }
 
 export function isBlank(value: string): boolean {
@@ -57,14 +42,8 @@ export function countEmptyBlocks({ blocks }: Pick<CanvasContent, "blocks">): num
   return BLOCKS.filter(({ key }) => isBlank(blocks[key])).length;
 }
 
-export function hasText(content: CanvasContent): boolean {
-  return [
-    content.title,
-    content.existingAlternatives,
-    content.earlyAdopters,
-    content.highLevelConcept,
-    ...Object.values(content.blocks),
-  ].some((value) => !isBlank(value));
+export function hasText({ title, blocks }: CanvasContent): boolean {
+  return [title, ...Object.values(blocks)].some((value) => !isBlank(value));
 }
 
 export type CanvasChange = (current: CanvasContent) => CanvasContent;

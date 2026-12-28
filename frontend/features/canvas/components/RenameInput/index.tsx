@@ -8,11 +8,12 @@ import styles from "./index.module.css";
 type Props = {
   title: string;
   placeholder: string;
-  /** A null title means the rename was cancelled. */
-  onEnd: (title: string | null, byKeyboard: boolean) => void;
+  onCommit: (title: string, byKeyboard: boolean) => void;
+  /** Only the keyboard can cancel. */
+  onCancel: () => void;
 };
 
-export function RenameInput({ title, placeholder, onEnd }: Props) {
+export function RenameInput({ title, placeholder, onCommit, onCancel }: Props) {
   const { register, getValues, setFocus } = useForm({ defaultValues: { title } });
   const field = register("title");
   const ended = useRef(false);
@@ -30,10 +31,10 @@ export function RenameInput({ title, placeholder, onEnd }: Props) {
     setFocus("title", { shouldSelect: true });
   }, [setFocus]);
 
-  function end(next: string | null, byKeyboard: boolean) {
+  function end(notify: () => void) {
     if (ended.current) return;
     ended.current = true;
-    onEnd(next, byKeyboard);
+    notify();
   }
 
   return (
@@ -49,14 +50,14 @@ export function RenameInput({ title, placeholder, onEnd }: Props) {
         placeholder={placeholder}
         onBlur={(event) => {
           void field.onBlur(event);
-          end(getValues("title"), false);
+          end(() => onCommit(getValues("title"), false));
         }}
         onKeyDown={(event) => {
           // Safari reports the Enter that ends an IME composition only through keyCode 229.
           if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           if (event.key !== "Enter" && event.key !== "Escape") return;
           event.preventDefault();
-          end(event.key === "Enter" ? getValues("title") : null, true);
+          end(event.key === "Enter" ? () => onCommit(getValues("title"), true) : onCancel);
         }}
       />
     </>

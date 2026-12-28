@@ -23,10 +23,10 @@ export function CanvasSheet({ canvas, activeKey }: Props) {
               ) : (
                 <p className={styles.text}>{canvas.blocks[key]}</p>
               )}
-              {sub && !isBlank(canvas[sub.key]) && (
+              {sub && !isBlank(canvas.blocks[sub.key]) && (
                 <div className={styles.sub}>
                   <p className={styles.subLabel}>{sub.label}</p>
-                  <p className={styles.subText}>{canvas[sub.key]}</p>
+                  <p className={styles.subText}>{canvas.blocks[sub.key]}</p>
                 </div>
               )}
             </div>

@@ -2,19 +2,19 @@
 
 import { Suspense, useSyncExternalStore } from "react";
 import { LeanCanvas } from "@/features/canvas/components/LeanCanvas";
+import { useCanvasStore } from "./hooks/useCanvasStore";
 import { CanvasNotFound } from "./parts";
 import { LOADING } from "./store";
-import { useCanvasStore } from "./useCanvasStore";
 
 const getServerSnapshot = () => LOADING;
 const ignoreChange = () => {};
 
 function OpenedCanvas() {
   const store = useCanvasStore();
-  const { status, canvas } = useSyncExternalStore(store.subscribe, store.getSnapshot, getServerSnapshot);
+  const { status, canvas, saveStatus } = useSyncExternalStore(store.subscribe, store.getSnapshot, getServerSnapshot);
 
   if (status === "missing") return <CanvasNotFound />;
-  return <LeanCanvas canvas={canvas} onChange={store.update} />;
+  return <LeanCanvas canvas={canvas} onChange={store.update} save={{ status: saveStatus, onSave: store.save }} />;
 }
 
 export function CanvasEditor() {

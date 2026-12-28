@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { AuthLayout } from "@/features/auth/layout/AuthLayout";
 import { i18n as authI18n } from "@/features/auth/i18n";
 import { signupSchema, type SignupValues } from "@/features/auth/models/credentials";
-import { saveDisplayName } from "@/shared/account/profile";
 import { PasswordField, SubmitButton, TextField } from "@/shared/components";
 import { useZodForm } from "@/shared/form/useZodForm";
 import { toast } from "@/shared/notification/toast";
@@ -23,11 +22,6 @@ export function SignupForm() {
 
   const submit = onSubmit(async (values) => {
     await signup(values);
-    try {
-      await saveDisplayName(values.displayName);
-    } catch {
-      // The API does not keep the name yet, and it is only decoration, so it must not block the way to the list.
-    }
     router.push("/canvases");
   });
 

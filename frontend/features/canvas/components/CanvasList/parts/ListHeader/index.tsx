@@ -6,16 +6,15 @@ import styles from "./index.module.css";
 type Props = {
   search: string;
   onSearchChange: (search: string) => void;
-  displayName: string;
   onMenuOpen: () => void;
 };
 
-export function ListHeader({ search, onSearchChange, displayName, onMenuOpen }: Props) {
+export function ListHeader({ search, onSearchChange, onMenuOpen }: Props) {
   const id = useId();
 
   return (
     <header className={styles.header}>
-      <Logo />
+      <Logo href="/canvases" />
       <div className={`${styles.search} linen`}>
         <svg
           width="22"
@@ -43,7 +42,7 @@ export function ListHeader({ search, onSearchChange, displayName, onMenuOpen }: 
           onChange={(event) => onSearchChange(event.target.value)}
         />
       </div>
-      <AccountMenu displayName={displayName} onOpen={onMenuOpen} />
+      <AccountMenu onOpen={onMenuOpen} />
     </header>
   );
 }

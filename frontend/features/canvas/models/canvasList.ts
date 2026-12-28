@@ -1,30 +1,21 @@
 import { isBlank, type LeanCanvas } from "@/features/canvas/models/canvas";
 
-export type AuthorFilter = "all" | "me" | "shared";
 export type SortKey = "opened" | "name";
 export type ListView = "picture" | "row";
 export type DateGroup = "today" | "yesterday" | "week" | "month" | "older";
 export type DateKind = "today" | "thisYear" | "older";
 
-export type ListItem = {
-  canvas: LeanCanvas;
-  name: string;
-  href: string;
-  author: string;
-  date: string;
-};
-
 type Query = {
   search: string;
-  author: AuthorFilter;
   sort: SortKey;
-  untitled: string;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function displayTitle({ title }: Pick<LeanCanvas, "title">, untitled: string): string {
-  return isBlank(title) ? untitled : title;
+export type ListedCanvas = LeanCanvas & { displayName: string };
+
+export function toListed(canvas: LeanCanvas, untitled: string): ListedCanvas {
+  return { ...canvas, displayName: isBlank(canvas.title) ? untitled : canvas.title };
 }
 
 const time = (iso: string) => Date.parse(iso) || 0;
@@ -38,21 +29,12 @@ function byOpened(a: LeanCanvas, b: LeanCanvas): number {
   );
 }
 
-export function queryCanvases(
-  canvases: readonly LeanCanvas[],
-  { search, author, sort, untitled }: Query,
-): LeanCanvas[] {
+export function queryCanvases(canvases: readonly ListedCanvas[], { search, sort }: Query): ListedCanvas[] {
   const needle = search.trim().toLowerCase();
   return canvases
-    .filter(
-      (canvas) =>
-        (author === "all" || canvas.owner.isMe === (author === "me")) &&
-        displayTitle(canvas, untitled).toLowerCase().includes(needle),
-    )
+    .filter(({ displayName }) => displayName.toLowerCase().includes(needle))
     .sort((a, b) =>
-      sort === "name"
-        ? displayTitle(a, untitled).localeCompare(displayTitle(b, untitled), "ja") || byOpened(a, b)
-        : byOpened(a, b),
+      sort === "name" ? a.displayName.localeCompare(b.displayName, "ja") || byOpened(a, b) : byOpened(a, b),
     );
 }
 
@@ -77,17 +59,24 @@ export function dateKind(iso: string, now: Date): DateKind {
   return date.getFullYear() === now.getFullYear() ? "thisYear" : "older";
 }
 
-/** Expects canvases already sorted by last opened. */
-export function groupByDate(
-  canvases: readonly LeanCanvas[],
-  now: Date,
-): { group: DateGroup; canvases: LeanCanvas[] }[] {
-  const groups: { group: DateGroup; canvases: LeanCanvas[] }[] = [];
+export type ListSection = {
+  /** Null when the canvases are not split by date. */
+  group: DateGroup | null;
+  canvases: ListedCanvas[];
+};
+
+type Sectioning = { view: ListView; sort: SortKey; now: Date };
+
+/** Expects canvases already sorted by the given key. */
+export function toSections(canvases: readonly ListedCanvas[], { view, sort, now }: Sectioning): ListSection[] {
+  // Dates only follow each other in rows sorted by the time they were opened.
+  const dated = view === "row" && sort === "opened";
+  const sections: ListSection[] = [];
   for (const canvas of canvases) {
-    const group = dateGroup(canvas.lastOpenedAt, now);
-    const last = groups.at(-1);
-    if (last?.group === group) last.canvases.push(canvas);
-    else groups.push({ group, canvases: [canvas] });
+    const group = dated ? dateGroup(canvas.lastOpenedAt, now) : null;
+    const last = sections.at(-1);
+    if (last && last.group === group) last.canvases.push(canvas);
+    else sections.push({ group, canvases: [canvas] });
   }
-  return groups;
+  return sections;
 }

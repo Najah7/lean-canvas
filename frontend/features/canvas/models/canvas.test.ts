@@ -15,9 +15,9 @@ describe("countEmptyBlocks", () => {
   it("ignores sub fields and the business name", () => {
     const canvas = emptyContent();
     canvas.title = "名前";
-    canvas.existingAlternatives = "代替品";
-    canvas.earlyAdopters = "人";
-    canvas.highLevelConcept = "概念";
+    canvas.blocks.existingAlternatives = "代替品";
+    canvas.blocks.earlyAdopters = "人";
+    canvas.blocks.highLevelConcept = "概念";
     expect(countEmptyBlocks(canvas)).toBe(9);
   });
 

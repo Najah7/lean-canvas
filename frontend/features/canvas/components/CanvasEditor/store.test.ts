@@ -1,144 +1,250 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCanvas, emptyContent, type CanvasContent, type LeanCanvas } from "@/features/canvas/models/canvas";
+import type { CanvasFailure } from "@/features/canvas/models/failure";
 import { getSnapshot as getToasts } from "@/shared/notification/toast/store";
 import type { CanvasSource } from "./source";
-import { createCanvasStore, SAVE_DELAY_MS } from "./store";
+import {
+  createCanvasStore,
+  CREATE_DELAY_MS,
+  SAVE_DELAY_MS,
+  type CreateResult,
+  type EditorOperations,
+  type OpenResult,
+} from "./store";
 
-const NOW = new Date("2026-01-05T00:00:00.000Z");
 const OPENED_BEFORE = "2026-01-01T00:00:00.000Z";
-const saved = createCanvas({ ...emptyContent(), title: "保存済み" }, "", OPENED_BEFORE);
+const saved = createCanvas({ ...emptyContent(), title: "保存済み" }, OPENED_BEFORE);
 
 function setup(source: CanvasSource, stored: LeanCanvas | null = null) {
-  const repository = {
-    list: vi.fn(async () => []),
-    find: vi.fn(async () => stored),
-    save: vi.fn(async (canvas: LeanCanvas) => void (stored = canvas)),
-    remove: vi.fn(async () => {}),
-  };
+  const operations = {
+    checkSignedIn: vi.fn(async (): Promise<CanvasFailure | null> => null),
+    open: vi.fn(async (): Promise<OpenResult> => (stored ? { canvas: stored } : { failure: "missing" })),
+    create: vi.fn(async (canvas: LeanCanvas): Promise<CreateResult> => {
+      stored = { ...canvas, id: "issued" };
+      return { canvas: stored };
+    }),
+    save: vi.fn(async (canvas: LeanCanvas): Promise<CanvasFailure | null> => {
+      stored = canvas;
+      return null;
+    }),
+  } satisfies EditorOperations;
   const onCreate = vi.fn();
-  return { repository, onCreate, store: createCanvasStore({ source, onCreate, repository }) };
+  const onUnauthorized = vi.fn();
+  const store = createCanvasStore({ source, operations, onCreate, onUnauthorized });
+  return { operations, onCreate, onUnauthorized, store };
 }
 
 const settle = () => vi.advanceTimersByTimeAsync(0);
 const rename = (title: string) => (current: CanvasContent) => ({ ...current, title });
 
-beforeEach(() => vi.useFakeTimers({ now: NOW }));
-afterEach(() => vi.useRealTimers());
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe("a new canvas", () => {
-  it("is not saved when nothing is written, even if the frame changes", async () => {
-    const { store, repository, onCreate } = setup({ kind: "blank" });
-    const unsubscribe = store.subscribe(() => {});
+  async function opened(source: CanvasSource = { kind: "blank" }) {
+    const context = setup(source);
+    const unsubscribe = context.store.subscribe(() => {});
     await settle();
+    return { ...context, unsubscribe };
+  }
+
+  it("is not saved when nothing is written, even if the frame changes", async () => {
+    const { store, operations, unsubscribe } = await opened();
     store.update((current) => ({ ...current, frame: "gold" }));
     unsubscribe();
     await vi.runAllTimersAsync();
-    expect(store.getSnapshot().canvas?.frame).toBe("gold");
-    expect(repository.save).not.toHaveBeenCalled();
+    expect(store.getSnapshot()).toMatchObject({ saveStatus: "idle", canvas: { frame: "gold" } });
+    expect(operations.create).not.toHaveBeenCalled();
+  });
+
+  it("is created once, soon after the first text, and takes the issued id", async () => {
+    const { store, operations, onCreate } = await opened();
+    store.update(rename("a"));
+    await vi.advanceTimersByTimeAsync(CREATE_DELAY_MS);
+    expect(onCreate).toHaveBeenCalledExactlyOnceWith("issued");
+    expect(store.getSnapshot()).toMatchObject({ saveStatus: "saved", canvas: { id: "issued" } });
+
+    store.update(rename("ab"));
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
+    expect(operations.create).toHaveBeenCalledTimes(1);
+    expect(operations.save.mock.lastCall?.[0]).toMatchObject({ id: "issued", title: "ab" });
+  });
+
+  it("is not created twice when saved again during the creation", async () => {
+    const { store, operations } = await opened();
+    let finish: () => void = () => {};
+    operations.create.mockImplementationOnce(
+      (canvas) => new Promise((resolve) => (finish = () => resolve({ canvas: { ...canvas, id: "issued" } }))),
+    );
+    store.update(rename("a"));
+    void store.save();
+    store.update(rename("ab"));
+    void store.save();
+    finish();
+    await settle();
+    expect(operations.create).toHaveBeenCalledTimes(1);
+    expect(operations.save.mock.lastCall?.[0]).toMatchObject({ id: "issued", title: "ab" });
+  });
+
+  it("does not move the address after leaving", async () => {
+    const { store, operations, onCreate, unsubscribe } = await opened();
+    store.update(rename("a"));
+    unsubscribe();
+    await settle();
+    expect(operations.create).toHaveBeenCalledTimes(1);
     expect(onCreate).not.toHaveBeenCalled();
   });
 
-  it("gets its id once, on the first text", async () => {
-    const { store, onCreate } = setup({ kind: "blank" });
-    store.subscribe(() => {});
-    await settle();
-    store.update(rename("a"));
-    store.update(rename("ab"));
-    expect(onCreate).toHaveBeenCalledTimes(1);
-    expect(onCreate).toHaveBeenCalledWith(store.getSnapshot().canvas?.id);
-  });
-
   it("starts from a template, saved on the first edit", async () => {
-    const { store, repository } = setup({ kind: "template", id: "shop" });
-    store.subscribe(() => {});
-    await settle();
+    const { store, operations } = await opened({ kind: "template", id: "shop" });
     expect(store.getSnapshot().canvas?.frame).toBe("gold");
-    expect(repository.save).not.toHaveBeenCalled();
+    await vi.runAllTimersAsync();
+    expect(operations.create).not.toHaveBeenCalled();
     store.update((current) => ({ ...current, frame: "oak" }));
     await vi.runAllTimersAsync();
-    expect(repository.save).toHaveBeenCalledTimes(1);
+    expect(operations.create).toHaveBeenCalledTimes(1);
   });
 
   it("is missing for an unknown template", async () => {
-    const { store } = setup({ kind: "template", id: "unknown" });
+    const { store } = await opened({ kind: "template", id: "unknown" });
+    expect(store.getSnapshot().status).toBe("missing");
+  });
+
+  it("asks to sign in before anything is written", async () => {
+    const { store, operations, onUnauthorized } = setup({ kind: "blank" });
+    operations.checkSignedIn.mockResolvedValueOnce("unauthorized");
     store.subscribe(() => {});
     await settle();
-    expect(store.getSnapshot().status).toBe("missing");
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
 });
 
 describe("a saved canvas", () => {
   const source: CanvasSource = { kind: "saved", id: saved.id };
 
-  it("records only the opening time when opened", async () => {
-    const { store, repository } = setup(source, saved);
-    store.subscribe(() => {});
+  async function opened() {
+    const context = setup(source, saved);
+    const unsubscribe = context.store.subscribe(() => {});
     await settle();
-    expect(repository.save).toHaveBeenCalledExactlyOnceWith({ ...saved, lastOpenedAt: NOW.toISOString() });
+    return { ...context, unsubscribe };
+  }
+
+  it("is opened without being saved", async () => {
+    const { store, operations, unsubscribe } = await opened();
+    unsubscribe();
+    await vi.runAllTimersAsync();
+    expect(operations.open).toHaveBeenCalledTimes(1);
+    expect(operations.save).not.toHaveBeenCalled();
+    expect(store.getSnapshot().saveStatus).toBe("saved");
   });
 
   it("is missing when it does not exist", async () => {
-    const { store, repository } = setup(source);
+    const { store } = setup(source);
     store.subscribe(() => {});
     await settle();
     expect(store.getSnapshot().status).toBe("missing");
-    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it("asks to sign in when opening is refused", async () => {
+    const { store, operations, onUnauthorized } = setup(source, saved);
+    operations.open.mockResolvedValueOnce({ failure: "unauthorized" });
+    store.subscribe(() => {});
+    await settle();
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
 
   it("ignores changes until it is loaded", () => {
-    const { store, repository } = setup(source, saved);
+    const { store, operations } = setup(source, saved);
     store.update(rename("a"));
     vi.runAllTimers();
-    expect(repository.save).not.toHaveBeenCalled();
+    expect(operations.save).not.toHaveBeenCalled();
   });
 
-  it("saves once, 500ms after input stops", async () => {
-    const { store, repository } = setup(source, saved);
-    store.subscribe(() => {});
-    await settle();
-    repository.save.mockClear();
+  it("saves once, after input stops for a while", async () => {
+    const { store, operations } = await opened();
     store.update(rename("a"));
     vi.advanceTimersByTime(SAVE_DELAY_MS - 1);
     store.update(rename("ab"));
     vi.advanceTimersByTime(SAVE_DELAY_MS - 1);
-    expect(repository.save).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1);
-    expect(repository.save).toHaveBeenCalledTimes(1);
-    expect(repository.save.mock.lastCall?.[0]).toMatchObject({ title: "ab", updatedAt: store.getSnapshot().canvas?.updatedAt });
+    expect(operations.save).not.toHaveBeenCalled();
+    expect(store.getSnapshot().saveStatus).toBe("unsaved");
+    await vi.advanceTimersByTimeAsync(1);
+    expect(operations.save).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot().saveStatus).toBe("saved");
+  });
+
+  it("saves at once on request, and only when something changed", async () => {
+    const { store, operations } = await opened();
+    await store.save();
+    expect(operations.save).not.toHaveBeenCalled();
+    store.update(rename("a"));
+    await store.save();
+    await vi.runAllTimersAsync();
+    expect(operations.save).toHaveBeenCalledTimes(1);
   });
 
   it("saves pending changes on leave", async () => {
-    const { store, repository } = setup(source, saved);
-    const unsubscribe = store.subscribe(() => {});
-    await settle();
-    repository.save.mockClear();
+    const { store, operations, unsubscribe } = await opened();
     store.update(rename("a"));
     unsubscribe();
-    await vi.runAllTimersAsync();
-    expect(repository.save).toHaveBeenCalledTimes(1);
+    expect(operations.save).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ title: "a" }), { leaving: true });
   });
 
   it("shows changes made elsewhere when it is shown again", async () => {
-    const { store, repository } = setup(source, saved);
-    store.subscribe(() => {})();
-    await settle();
-    await repository.save({ ...saved, title: "別名" });
+    const { store, operations, unsubscribe } = await opened();
+    unsubscribe();
+    await operations.save({ ...saved, title: "別名" });
     store.subscribe(() => {});
     await settle();
     expect(store.getSnapshot().canvas?.title).toBe("別名");
   });
 
   it("keeps input that could not be saved", async () => {
-    const { store, repository } = setup(source, saved);
-    const unsubscribe = store.subscribe(() => {});
-    await settle();
-    repository.save.mockRejectedValue(new Error("QuotaExceededError"));
+    const { store, operations, unsubscribe } = await opened();
+    operations.save.mockResolvedValue("requestFailed");
     store.update(rename("未保存"));
     unsubscribe();
     await settle();
     expect(getToasts()).toMatchObject([{ kind: "error" }]);
     store.subscribe(() => {});
     await settle();
-    expect(store.getSnapshot().canvas?.title).toBe("未保存");
+    expect(store.getSnapshot()).toMatchObject({ saveStatus: "unsaved", canvas: { title: "未保存" } });
+  });
+});
+
+describe("closing the tab", () => {
+  async function opened() {
+    const page = new EventTarget();
+    vi.stubGlobal("window", page);
+    const context = setup({ kind: "saved", id: saved.id }, saved);
+    const unsubscribe = context.store.subscribe(() => {});
+    await settle();
+    const warns = () => {
+      const event = new Event("beforeunload", { cancelable: true });
+      page.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    return { ...context, unsubscribe, warns };
+  }
+
+  it("warns only while input is unsaved", async () => {
+    const { store, warns } = await opened();
+    expect(warns()).toBe(false);
+    store.update(rename("a"));
+    expect(warns()).toBe(true);
+    await store.save();
+    expect(warns()).toBe(false);
+  });
+
+  it("still warns after leaving the page when the save failed", async () => {
+    const { store, operations, unsubscribe, warns } = await opened();
+    operations.save.mockResolvedValue("requestFailed");
+    store.update(rename("a"));
+    unsubscribe();
+    await settle();
+    expect(warns()).toBe(true);
   });
 });

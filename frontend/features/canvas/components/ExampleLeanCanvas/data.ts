@@ -15,9 +15,9 @@ export const exampleCanvas: CanvasContent = {
       "・アプリの開発と運用\n・工具の補償にかかる費用\n・受け渡し店への謝礼",
     keyMetrics: "・月に借りられた回数\n・2回目も借りた人の割合",
     unfairAdvantage: "",
+    existingAlternatives: "ホームセンターのレンタル",
+    earlyAdopters: "引っ越したばかりの人",
+    highLevelConcept: "工具の図書館",
   },
-  existingAlternatives: "ホームセンターのレンタル",
-  earlyAdopters: "引っ越したばかりの人",
-  highLevelConcept: "工具の図書館",
   frame: "walnut",
 };

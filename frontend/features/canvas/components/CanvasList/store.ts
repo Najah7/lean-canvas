@@ -1,61 +1,42 @@
-import type { LeanCanvas } from "@/features/canvas/models/canvas";
-import type { ListView } from "@/features/canvas/models/canvasList";
-import type { CanvasRepository } from "@/features/canvas/storage/repository";
-import { loadDisplayName } from "@/shared/account/profile";
+import type { ListedCanvas, ListView, SortKey } from "@/features/canvas/models/canvasList";
+import type { CanvasFailure } from "@/features/canvas/models/failure";
 import { localViewStorage, type ViewStorage } from "./viewStorage";
 
-export type ListState = {
-  /** Null while loading. */
-  canvases: readonly LeanCanvas[] | null;
-  /** Null while loading: the device time must not be read on the server. */
-  now: Date | null;
-  displayName: string;
-  view: ListView;
-  deleted: LeanCanvas | null;
+/** Each resolves after the list shows the result. */
+export type CanvasListOperations = {
+  rename(id: string, title: string): Promise<CanvasFailure | null>;
+  remove(id: string): Promise<CanvasFailure | null>;
+  restore(id: string): Promise<CanvasFailure | null>;
 };
 
-export const LOADING: ListState = {
-  canvases: null,
-  now: null,
-  displayName: "",
-  view: "picture",
-  deleted: null,
+export type CanvasListState = {
+  view: ListView;
+  search: string;
+  sort: SortKey;
+  deleted: ListedCanvas | null;
 };
+
+export const LOADING: CanvasListState = { view: "picture", search: "", sort: "opened", deleted: null };
 
 type Options = {
-  repository: CanvasRepository;
-  onError: () => void;
+  operations: CanvasListOperations;
+  onFailure: (failure: CanvasFailure) => void;
   viewStorage?: ViewStorage;
-  loadName?: () => Promise<string>;
 };
 
-export function createListStore({
-  repository,
-  onError,
+export function createCanvasListStore({
+  operations,
+  onFailure,
   viewStorage = localViewStorage,
-  loadName = loadDisplayName,
 }: Options) {
   let state = LOADING;
-  let latestLoad = 0;
   // Advances when the undo bar is dismissed, so that a slow delete cannot bring it back.
   let undoEpoch = 0;
   const listeners = new Set<() => void>();
 
-  function set(change: Partial<ListState>) {
+  function set(change: Partial<CanvasListState>) {
     state = { ...state, ...change };
     listeners.forEach((listener) => listener());
-  }
-
-  async function reload() {
-    const load = ++latestLoad;
-    try {
-      const [canvases, displayName] = await Promise.all([repository.list(), loadName()]);
-      if (load === latestLoad) set({ canvases, displayName, now: new Date() });
-    } catch {
-      if (load !== latestLoad) return;
-      onError();
-      set({ canvases: [], now: new Date() });
-    }
   }
 
   function dismissUndo() {
@@ -65,8 +46,7 @@ export function createListStore({
 
   function subscribe(listener: () => void) {
     listeners.add(listener);
-    if (state.canvases === null) state = { ...state, view: viewStorage.load() };
-    void reload();
+    state = { ...state, view: viewStorage.load() };
     return () => {
       listeners.delete(listener);
       // The page was left or hidden.
@@ -80,53 +60,45 @@ export function createListStore({
     set({ view });
   }
 
-  async function rename(id: string, title: string) {
+  function setSearch(search: string) {
     dismissUndo();
+    set({ search });
+  }
+
+  function setSort(sort: SortKey) {
+    dismissUndo();
+    set({ sort });
+  }
+
+  async function rename(canvas: ListedCanvas, title: string) {
     const next = title.trim();
+    if (next === canvas.title.trim()) return;
+    dismissUndo();
     if (next === "") return;
-    try {
-      // Read again so that content written in another tab is not overwritten.
-      const canvas = await repository.find(id);
-      if (canvas) await repository.save({ ...canvas, title: next, updatedAt: new Date().toISOString() });
-    } catch {
-      onError();
-    }
-    await reload();
+    const failure = await operations.rename(canvas.id, next);
+    if (failure) onFailure(failure);
   }
 
-  async function remove(id: string) {
+  async function remove(canvas: ListedCanvas) {
     dismissUndo();
     const epoch = undoEpoch;
-    let deleted: LeanCanvas | null = null;
-    try {
-      const canvas = await repository.find(id);
-      if (canvas) {
-        await repository.remove(id);
-        deleted = canvas;
-      }
-    } catch {
-      onError();
-    }
-    await reload();
-    if (deleted && epoch === undoEpoch) set({ deleted });
+    const failure = await operations.remove(canvas.id);
+    if (failure) onFailure(failure);
+    else if (epoch === undoEpoch) set({ deleted: canvas });
   }
 
-  async function undo(): Promise<boolean> {
+  /** Resolves to the id of the restored canvas, or null when nothing was restored. */
+  async function undo(): Promise<string | null> {
     const { deleted } = state;
-    if (!deleted) return false;
+    if (!deleted) return null;
     dismissUndo();
     const epoch = undoEpoch;
-    try {
-      await repository.save(deleted);
-    } catch {
-      onError();
-      await reload();
-      if (epoch === undoEpoch) set({ deleted });
-      return false;
-    }
-    await reload();
-    return true;
+    const failure = await operations.restore(deleted.id);
+    if (!failure) return deleted.id;
+    onFailure(failure);
+    if (epoch === undoEpoch) set({ deleted });
+    return null;
   }
 
-  return { subscribe, getSnapshot: () => state, reload, setView, rename, remove, undo, dismissUndo };
+  return { subscribe, getSnapshot: () => state, setView, setSearch, setSort, rename, remove, undo, dismissUndo };
 }

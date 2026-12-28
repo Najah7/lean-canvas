@@ -4,14 +4,19 @@ import { useEffect, useRef } from "react";
 import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
+type Store = {
+  undo: () => Promise<string | null>;
+};
+
 type Props = {
   /** Null when there is nothing to undo. */
   id: string | null;
   name: string;
-  onUndo: () => void;
+  store: Store;
+  returnFocusTo: (id: string | null) => void;
 };
 
-export function UndoBar({ id, name, onUndo }: Props) {
+export function UndoBar({ id, name, store, returnFocusTo }: Props) {
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   // The button that was pressed to delete is gone, so the focus needs a new place.
@@ -25,7 +30,7 @@ export function UndoBar({ id, name, onUndo }: Props) {
       {id !== null && (
         <div className={`${styles.bar} linen`}>
           <p className={styles.message}>{i18n("ja", "deleted")(name)}</p>
-          <button ref={buttonRef} type="button" className={styles.undo} onClick={onUndo}>
+          <button ref={buttonRef} type="button" className={styles.undo} onClick={async () => returnFocusTo(await store.undo())}>
             {i18n("ja", "undo")}
           </button>
         </div>
