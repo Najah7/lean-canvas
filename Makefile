@@ -22,7 +22,7 @@ db/reset:
 
 migrate/create:
 	@test -n "$(name)" || { echo "usage: make migrate/create name=create_users"; exit 1; }
-	$(COMPOSE) run --rm --no-deps --user "$$(id -u):$$(id -g)" migrate create -ext sql -dir /db/migrations -seq "$(name)"
+	$(COMPOSE) run --rm --no-deps --user "$$(id -u):$$(id -g)" migrate create -ext sql -dir /migrations -seq "$(name)"
 
 migrate/up:
 	$(MIGRATE) up
