@@ -1,0 +1,28 @@
+package canvas
+
+import "context"
+
+type Store interface {
+	Canvases() CanvasRepository
+	Revisions() RevisionRepository
+	// Only the Store passed to fn takes part in the transaction.
+	WithinTx(ctx context.Context, fn func(Store) error) error
+}
+
+type CanvasRepository interface {
+	FindByID(ctx context.Context, canvasID string) (Canvas, error)
+	FindByUserID(ctx context.Context, userID string) ([]CanvasSummary, error)
+	Save(ctx context.Context, canvas Canvas) (Canvas, error)
+	Replace(ctx context.Context, canvasID string, newCanvas Canvas) (Canvas, error)
+	Delete(ctx context.Context, canvasID string) error
+}
+
+type RevisionRepository interface {
+	FindByID(ctx context.Context, revisionID string) (Revision, error)
+	FindByCanvasID(ctx context.Context, canvasID string) ([]RevisionSummary, error)
+	Save(ctx context.Context, revision Revision) error
+}
+
+type IDGenerator interface {
+	NewID() string
+}
