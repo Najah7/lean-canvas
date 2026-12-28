@@ -3,7 +3,6 @@ import {
   createCanvas,
   emptyContent,
   hasText,
-  type CanvasChange,
   type CanvasContent,
   type LeanCanvas,
 } from "@/features/canvas/models/canvas";
@@ -183,15 +182,28 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     if (failure) fail(failure);
   }
 
-  function update(change: CanvasChange) {
+  function update(change: Partial<CanvasContent>) {
     if (state.status !== "ready") return;
-    const canvas = { ...state.canvas, ...change(state.canvas), updatedAt: new Date().toISOString() };
+    const canvas = { ...state.canvas, ...change, updatedAt: new Date().toISOString() };
     version++;
     const willSave = savedId !== null || hasText(canvas);
     set({ status: "ready", canvas, saveStatus: willSave ? "unsaved" : "idle" });
     guardUnload();
     clearTimeout(timer);
     if (willSave) timer = setTimeout(save, savedId === null ? CREATE_DELAY_MS : SAVE_DELAY_MS);
+  }
+
+  function setTitle(title: string) {
+    update({ title });
+  }
+
+  function setBlock(key: keyof CanvasContent["blocks"], value: string) {
+    if (state.status !== "ready") return;
+    update({ blocks: { ...state.canvas.blocks, [key]: value } });
+  }
+
+  function setFrame(frame: CanvasContent["frame"]) {
+    update({ frame });
   }
 
   function subscribe(listener: () => void) {
@@ -210,5 +222,5 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     };
   }
 
-  return { getSnapshot: () => state, getSavedId: () => savedId, subscribe, update, save };
+  return { getSnapshot: () => state, getSavedId: () => savedId, subscribe, setTitle, setBlock, setFrame, save };
 }

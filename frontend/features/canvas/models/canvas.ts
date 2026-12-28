@@ -45,5 +45,3 @@ export function countEmptyBlocks({ blocks }: Pick<CanvasContent, "blocks">): num
 export function hasText({ title, blocks }: CanvasContent): boolean {
   return [title, ...Object.values(blocks)].some((value) => !isBlank(value));
 }
-
-export type CanvasChange = (current: CanvasContent) => CanvasContent;

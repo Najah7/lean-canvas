@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { BlockKey } from "@/shared/models/block";
-import { emptyContent, type CanvasChange, type LeanCanvas as Canvas } from "@/features/canvas/models/canvas";
+import type { BlockKey, SubFieldKey } from "@/shared/models/block";
+import { emptyContent, type Frame, type LeanCanvas as Canvas } from "@/features/canvas/models/canvas";
 import { Footer, Header } from "@/shared/components";
 import { CanvasForm, CanvasLayout, CanvasPreview } from "./parts";
 import type { SaveControl } from "@/features/canvas/models/save";
@@ -16,14 +16,21 @@ const LINKS = [
   { href: "/canvases", text: i18n("ja", "toList") },
 ];
 
+type Store = {
+  setTitle: (title: string) => void;
+  setBlock: (key: BlockKey | SubFieldKey, value: string) => void;
+  setFrame: (frame: Frame) => void;
+};
+
 type Props = {
   canvas: Canvas | null;
-  onChange: (change: CanvasChange) => void;
+  /** Left out while there is no canvas to change. */
+  store?: Store;
   /** Left out where nothing is saved. */
   save?: SaveControl;
 };
 
-export function LeanCanvas({ canvas, onChange, save }: Props) {
+export function LeanCanvas({ canvas, store, save }: Props) {
   const [activeKey, setActiveKey] = useState<BlockKey | null>(null);
   const shown = canvas ?? PLACEHOLDER;
   const ready = canvas !== null;
@@ -46,8 +53,8 @@ export function LeanCanvas({ canvas, onChange, save }: Props) {
     <div className={styles.page}>
       <Header homeHref="/canvases" links={LINKS} />
       <CanvasLayout
-        form={<CanvasForm canvas={shown} ready={ready} onChange={onChange} onActiveChange={setActiveKey} />}
-        viewer={<CanvasPreview canvas={shown} ready={ready} activeKey={activeKey} onChange={onChange} save={save} />}
+        form={<CanvasForm canvas={shown} ready={ready} store={store} onActiveChange={setActiveKey} />}
+        viewer={<CanvasPreview canvas={shown} ready={ready} activeKey={activeKey} store={store} save={save} />}
       />
       <Footer />
     </div>

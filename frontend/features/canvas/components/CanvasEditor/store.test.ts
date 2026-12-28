@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createCanvas, emptyContent, type CanvasContent, type LeanCanvas } from "@/features/canvas/models/canvas";
+import { createCanvas, emptyContent, type LeanCanvas } from "@/features/canvas/models/canvas";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
 import { getSnapshot as getToasts } from "@/shared/notification/toast/store";
 import type { CanvasSource } from "./source";
@@ -35,7 +35,6 @@ function setup(source: CanvasSource, stored: LeanCanvas | null = null) {
 }
 
 const settle = () => vi.advanceTimersByTimeAsync(0);
-const rename = (title: string) => (current: CanvasContent) => ({ ...current, title });
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -53,7 +52,7 @@ describe("a new canvas", () => {
 
   it("is not saved when nothing is written, even if the frame changes", async () => {
     const { store, operations, unsubscribe } = await opened();
-    store.update((current) => ({ ...current, frame: "gold" }));
+    store.setFrame("gold");
     unsubscribe();
     await vi.runAllTimersAsync();
     expect(store.getSnapshot()).toMatchObject({ saveStatus: "idle", canvas: { frame: "gold" } });
@@ -62,12 +61,12 @@ describe("a new canvas", () => {
 
   it("is created once, soon after the first text, and takes the issued id", async () => {
     const { store, operations, onCreate } = await opened();
-    store.update(rename("a"));
+    store.setTitle("a");
     await vi.advanceTimersByTimeAsync(CREATE_DELAY_MS);
     expect(onCreate).toHaveBeenCalledExactlyOnceWith("issued");
     expect(store.getSnapshot()).toMatchObject({ saveStatus: "saved", canvas: { id: "issued" } });
 
-    store.update(rename("ab"));
+    store.setTitle("ab");
     await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
     expect(operations.create).toHaveBeenCalledTimes(1);
     expect(operations.save.mock.lastCall?.[0]).toMatchObject({ id: "issued", title: "ab" });
@@ -79,9 +78,9 @@ describe("a new canvas", () => {
     operations.create.mockImplementationOnce(
       (canvas) => new Promise((resolve) => (finish = () => resolve({ canvas: { ...canvas, id: "issued" } }))),
     );
-    store.update(rename("a"));
+    store.setTitle("a");
     void store.save();
-    store.update(rename("ab"));
+    store.setTitle("ab");
     void store.save();
     finish();
     await settle();
@@ -91,7 +90,7 @@ describe("a new canvas", () => {
 
   it("does not move the address after leaving", async () => {
     const { store, operations, onCreate, unsubscribe } = await opened();
-    store.update(rename("a"));
+    store.setTitle("a");
     unsubscribe();
     await settle();
     expect(operations.create).toHaveBeenCalledTimes(1);
@@ -103,7 +102,7 @@ describe("a new canvas", () => {
     expect(store.getSnapshot().canvas?.frame).toBe("gold");
     await vi.runAllTimersAsync();
     expect(operations.create).not.toHaveBeenCalled();
-    store.update((current) => ({ ...current, frame: "oak" }));
+    store.setFrame("oak");
     await vi.runAllTimersAsync();
     expect(operations.create).toHaveBeenCalledTimes(1);
   });
@@ -156,18 +155,26 @@ describe("a saved canvas", () => {
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
 
+  it("changes one block and keeps the others", async () => {
+    const { store, unsubscribe } = await opened();
+    store.setBlock("problem", "p");
+    store.setBlock("earlyAdopters", "e");
+    expect(store.getSnapshot().canvas?.blocks).toMatchObject({ problem: "p", earlyAdopters: "e", solution: "" });
+    unsubscribe();
+  });
+
   it("ignores changes until it is loaded", () => {
     const { store, operations } = setup(source, saved);
-    store.update(rename("a"));
+    store.setTitle("a");
     vi.runAllTimers();
     expect(operations.save).not.toHaveBeenCalled();
   });
 
   it("saves once, after input stops for a while", async () => {
     const { store, operations } = await opened();
-    store.update(rename("a"));
+    store.setTitle("a");
     vi.advanceTimersByTime(SAVE_DELAY_MS - 1);
-    store.update(rename("ab"));
+    store.setTitle("ab");
     vi.advanceTimersByTime(SAVE_DELAY_MS - 1);
     expect(operations.save).not.toHaveBeenCalled();
     expect(store.getSnapshot().saveStatus).toBe("unsaved");
@@ -180,7 +187,7 @@ describe("a saved canvas", () => {
     const { store, operations } = await opened();
     await store.save();
     expect(operations.save).not.toHaveBeenCalled();
-    store.update(rename("a"));
+    store.setTitle("a");
     await store.save();
     await vi.runAllTimersAsync();
     expect(operations.save).toHaveBeenCalledTimes(1);
@@ -188,7 +195,7 @@ describe("a saved canvas", () => {
 
   it("saves pending changes on leave", async () => {
     const { store, operations, unsubscribe } = await opened();
-    store.update(rename("a"));
+    store.setTitle("a");
     unsubscribe();
     expect(operations.save).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ title: "a" }), { leaving: true });
   });
@@ -205,7 +212,7 @@ describe("a saved canvas", () => {
   it("keeps input that could not be saved", async () => {
     const { store, operations, unsubscribe } = await opened();
     operations.save.mockResolvedValue("requestFailed");
-    store.update(rename("未保存"));
+    store.setTitle("未保存");
     unsubscribe();
     await settle();
     expect(getToasts()).toMatchObject([{ kind: "error" }]);
@@ -233,7 +240,7 @@ describe("closing the tab", () => {
   it("warns only while input is unsaved", async () => {
     const { store, warns } = await opened();
     expect(warns()).toBe(false);
-    store.update(rename("a"));
+    store.setTitle("a");
     expect(warns()).toBe(true);
     await store.save();
     expect(warns()).toBe(false);
@@ -242,7 +249,7 @@ describe("closing the tab", () => {
   it("still warns after leaving the page when the save failed", async () => {
     const { store, operations, unsubscribe, warns } = await opened();
     operations.save.mockResolvedValue("requestFailed");
-    store.update(rename("a"));
+    store.setTitle("a");
     unsubscribe();
     await settle();
     expect(warns()).toBe(true);

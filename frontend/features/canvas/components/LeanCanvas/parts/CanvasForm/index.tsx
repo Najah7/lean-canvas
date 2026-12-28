@@ -1,18 +1,23 @@
 import { useForm } from "react-hook-form";
-import type { BlockKey } from "@/shared/models/block";
+import type { BlockKey, SubFieldKey } from "@/shared/models/block";
 import { BLOCKS } from "@/shared/data/blocks";
-import type { CanvasChange, CanvasContent } from "@/features/canvas/models/canvas";
+import type { CanvasContent } from "@/features/canvas/models/canvas";
 import { i18n } from "./i18n";
 import styles from "./index.module.css";
+
+type Store = {
+  setTitle: (title: string) => void;
+  setBlock: (key: BlockKey | SubFieldKey, value: string) => void;
+};
 
 type Props = {
   canvas: CanvasContent;
   ready: boolean;
-  onChange: (change: CanvasChange) => void;
+  store?: Store;
   onActiveChange: (key: BlockKey | null) => void;
 };
 
-export function CanvasForm({ canvas, ready, onChange, onActiveChange }: Props) {
+export function CanvasForm({ canvas, ready, store, onActiveChange }: Props) {
   // The store owns the content and saves it; the form follows it, so that a canvas opened later replaces the fields.
   const { register } = useForm<CanvasContent>({ values: canvas });
 
@@ -28,10 +33,7 @@ export function CanvasForm({ canvas, ready, onChange, onActiveChange }: Props) {
         id="f-title"
         className={styles.field}
         {...register("title", {
-          onChange: (event) => {
-            const title = event.target.value;
-            onChange((current) => ({ ...current, title }));
-          },
+          onChange: (event) => store?.setTitle(event.target.value),
         })}
         readOnly={!ready}
       />
@@ -52,13 +54,7 @@ export function CanvasForm({ canvas, ready, onChange, onActiveChange }: Props) {
               rows={rows}
               placeholder={prompt}
               {...register(`blocks.${key}`, {
-                onChange: (event) => {
-                  const value = event.target.value;
-                  onChange((current) => ({
-                    ...current,
-                    blocks: { ...current.blocks, [key]: value },
-                  }));
-                },
+                onChange: (event) => store?.setBlock(key, event.target.value),
               })}
               readOnly={!ready}
             />
@@ -74,10 +70,7 @@ export function CanvasForm({ canvas, ready, onChange, onActiveChange }: Props) {
                       // Browsers without field-sizing still need to grow with line breaks.
                       rows={sub.multiline ? canvas.blocks[sub.key].split("\n").length : undefined}
                       {...register(`blocks.${sub.key}`, {
-                        onChange: (event) => {
-                          const value = event.target.value;
-                          onChange((current) => ({ ...current, blocks: { ...current.blocks, [sub.key]: value } }));
-                        },
+                        onChange: (event) => store?.setBlock(sub.key, event.target.value),
                       })}
                       readOnly={!ready}
                     />
