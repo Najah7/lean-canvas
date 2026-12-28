@@ -1,0 +1,28 @@
+package testutil
+
+import (
+	"net/http"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// Seeded directly, so that each endpoint is tested without depending on the others.
+func SeedCanvasTestData(t *testing.T) *http.Cookie {
+	t.Helper()
+	seed(t, "canvas.sql")
+	return &http.Cookie{Name: "session_id", Value: "existing-session"}
+}
+
+func seed(t *testing.T, name string) {
+	t.Helper()
+	root, err := rootDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	query, err := os.ReadFile(filepath.Join(root, "test", "seeds", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	Exec(t, string(query))
+}
