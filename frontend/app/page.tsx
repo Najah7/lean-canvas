@@ -13,6 +13,7 @@ export default function HomePage() {
   const links = [
     { href: "#guide", text: t.navGuide },
     { href: "/canvas/example", text: t.navExample },
+    { href: "/login", text: t.navLogin },
   ];
 
   return (

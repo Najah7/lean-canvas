@@ -1,0 +1,18 @@
+export const ja = {
+  metaTitle: "新規登録 | Lキャンバス",
+  metaDescription: "Lキャンバスに登録して、最初のリーンキャンバスを描きはじめます。",
+  heading: "新規登録",
+  lead: "最初の一枚を、ここから。",
+  displayNameLabel: "表示名",
+  displayNameError: "表示名を入力してください。",
+  passwordRule: "8文字以上で入力してください。",
+  emailTakenError: "このメールアドレスは登録されています。",
+  termsBefore: "登録すると、",
+  terms: "利用規約",
+  termsBetween: "と",
+  privacy: "プライバシーポリシー",
+  termsAfter: "に同意したことになります。",
+  submit: "登録して描きはじめる",
+  switchText: "登録がお済みですか？",
+  switchLink: "ログイン",
+} as const;

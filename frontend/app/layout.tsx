@@ -1,4 +1,5 @@
 import { Klee_One, Zen_Kaku_Gothic_New } from "next/font/google";
+import { QueryProvider } from "@/shared/components";
 import { Toaster } from "@/shared/notification/toast";
 import "./globals.css";
 
@@ -20,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ja" className={`${klee.variable} ${zenKaku.variable}`}>
       <body>
-        {children}
+        <QueryProvider>{children}</QueryProvider>
         <Toaster />
       </body>
     </html>

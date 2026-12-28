@@ -1,0 +1,28 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.terms {
+  margin: 0;
+  font-size: 14px;
+  color: #465069;
+}
+
+/* The negative margin enlarges the hit area to 44px or more without changing the line height. */
+.termsLink {
+  margin-block: -11px;
+  padding: 11px 0;
+  border: 0;
+  background: transparent;
+  color: #1d2740;
+  line-height: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.termsLink:hover {
+  color: #b5301c;
+}
