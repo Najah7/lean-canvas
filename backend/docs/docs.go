@@ -15,6 +15,299 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/canvases": {
+            "get": {
+                "description": "Returns the canvases of the user, newest update first",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "canvas"
+                ],
+                "summary": "List canvases",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/CanvasListResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Creates a canvas and its first revision",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "canvas"
+                ],
+                "summary": "Create a canvas",
+                "parameters": [
+                    {
+                        "description": "Canvas",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/CanvasRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/CanvasResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/canvases/{canvas_id}": {
+            "get": {
+                "description": "Returns the current content of a canvas. GET /canvases/{canvas_id}@{revision_id} returns its blocks at a revision, with revision_id and the creation time of the revision",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "canvas"
+                ],
+                "summary": "Get a canvas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Canvas ID",
+                        "name": "canvas_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/CanvasResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "Replaces a canvas, and creates a revision when its blocks change",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "canvas"
+                ],
+                "summary": "Update a canvas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Canvas ID",
+                        "name": "canvas_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Canvas",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/CanvasRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/CanvasResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Deletes a canvas and its revisions",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "canvas"
+                ],
+                "summary": "Delete a canvas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Canvas ID",
+                        "name": "canvas_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/canvases/{canvas_id}/revisions": {
+            "get": {
+                "description": "Returns the revisions of a canvas, newest first",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "canvas"
+                ],
+                "summary": "List revisions",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Canvas ID",
+                        "name": "canvas_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/RevisionListResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/login": {
             "post": {
                 "description": "Verifies the credentials and sets the session cookie",
@@ -164,6 +457,149 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "BlocksBody": {
+            "type": "object",
+            "properties": {
+                "channels": {
+                    "type": "string"
+                },
+                "costStructure": {
+                    "type": "string"
+                },
+                "customerSegments": {
+                    "type": "string"
+                },
+                "earlyAdopters": {
+                    "type": "string"
+                },
+                "existingAlternatives": {
+                    "type": "string"
+                },
+                "highLevelConcept": {
+                    "type": "string"
+                },
+                "keyMetrics": {
+                    "type": "string"
+                },
+                "problem": {
+                    "type": "string"
+                },
+                "revenueStreams": {
+                    "type": "string"
+                },
+                "solution": {
+                    "type": "string"
+                },
+                "unfairAdvantage": {
+                    "type": "string"
+                },
+                "uniqueValueProposition": {
+                    "type": "string"
+                }
+            }
+        },
+        "CanvasListResponse": {
+            "type": "object",
+            "required": [
+                "canvases"
+            ],
+            "properties": {
+                "canvases": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/CanvasSummaryResponse"
+                    }
+                }
+            }
+        },
+        "CanvasRequest": {
+            "type": "object",
+            "required": [
+                "blocks",
+                "frame"
+            ],
+            "properties": {
+                "blocks": {
+                    "$ref": "#/definitions/BlocksBody"
+                },
+                "frame": {
+                    "type": "string",
+                    "example": "walnut"
+                },
+                "title": {
+                    "type": "string",
+                    "example": "My idea"
+                }
+            }
+        },
+        "CanvasResponse": {
+            "type": "object",
+            "required": [
+                "blocks",
+                "created_at",
+                "frame",
+                "id",
+                "title",
+                "updated_at"
+            ],
+            "properties": {
+                "blocks": {
+                    "$ref": "#/definitions/BlocksBody"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-12-27T19:00:00+09:00"
+                },
+                "frame": {
+                    "type": "string",
+                    "example": "walnut"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+                },
+                "title": {
+                    "type": "string",
+                    "example": "My idea"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-12-27T19:00:00+09:00"
+                }
+            }
+        },
+        "CanvasSummaryResponse": {
+            "type": "object",
+            "required": [
+                "created_at",
+                "frame",
+                "id",
+                "title",
+                "updated_at"
+            ],
+            "properties": {
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-12-27T19:00:00+09:00"
+                },
+                "frame": {
+                    "type": "string",
+                    "example": "walnut"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+                },
+                "title": {
+                    "type": "string",
+                    "example": "My idea"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-12-27T19:00:00+09:00"
+                }
+            }
+        },
         "CredentialsRequest": {
             "type": "object",
             "required": [
@@ -202,6 +638,37 @@ const docTemplate = `{
                 "status": {
                     "type": "string",
                     "example": "ok"
+                }
+            }
+        },
+        "RevisionListResponse": {
+            "type": "object",
+            "required": [
+                "revisions"
+            ],
+            "properties": {
+                "revisions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/RevisionSummaryResponse"
+                    }
+                }
+            }
+        },
+        "RevisionSummaryResponse": {
+            "type": "object",
+            "required": [
+                "created_at",
+                "id"
+            ],
+            "properties": {
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-12-27T19:00:00+09:00"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
                 }
             }
         },

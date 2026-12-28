@@ -1,5 +1,106 @@
 basePath: /api/v1
 definitions:
+  BlocksBody:
+    properties:
+      channels:
+        type: string
+      costStructure:
+        type: string
+      customerSegments:
+        type: string
+      earlyAdopters:
+        type: string
+      existingAlternatives:
+        type: string
+      highLevelConcept:
+        type: string
+      keyMetrics:
+        type: string
+      problem:
+        type: string
+      revenueStreams:
+        type: string
+      solution:
+        type: string
+      unfairAdvantage:
+        type: string
+      uniqueValueProposition:
+        type: string
+    type: object
+  CanvasListResponse:
+    properties:
+      canvases:
+        items:
+          $ref: '#/definitions/CanvasSummaryResponse'
+        type: array
+    required:
+    - canvases
+    type: object
+  CanvasRequest:
+    properties:
+      blocks:
+        $ref: '#/definitions/BlocksBody'
+      frame:
+        example: walnut
+        type: string
+      title:
+        example: My idea
+        type: string
+    required:
+    - blocks
+    - frame
+    type: object
+  CanvasResponse:
+    properties:
+      blocks:
+        $ref: '#/definitions/BlocksBody'
+      created_at:
+        example: "2026-12-27T19:00:00+09:00"
+        type: string
+      frame:
+        example: walnut
+        type: string
+      id:
+        example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+        type: string
+      title:
+        example: My idea
+        type: string
+      updated_at:
+        example: "2026-12-27T19:00:00+09:00"
+        type: string
+    required:
+    - blocks
+    - created_at
+    - frame
+    - id
+    - title
+    - updated_at
+    type: object
+  CanvasSummaryResponse:
+    properties:
+      created_at:
+        example: "2026-12-27T19:00:00+09:00"
+        type: string
+      frame:
+        example: walnut
+        type: string
+      id:
+        example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+        type: string
+      title:
+        example: My idea
+        type: string
+      updated_at:
+        example: "2026-12-27T19:00:00+09:00"
+        type: string
+    required:
+    - created_at
+    - frame
+    - id
+    - title
+    - updated_at
+    type: object
   CredentialsRequest:
     properties:
       email:
@@ -28,6 +129,27 @@ definitions:
     required:
     - status
     type: object
+  RevisionListResponse:
+    properties:
+      revisions:
+        items:
+          $ref: '#/definitions/RevisionSummaryResponse'
+        type: array
+    required:
+    - revisions
+    type: object
+  RevisionSummaryResponse:
+    properties:
+      created_at:
+        example: "2026-12-27T19:00:00+09:00"
+        type: string
+      id:
+        example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+        type: string
+    required:
+    - created_at
+    - id
+    type: object
   SessionResponse:
     properties:
       expires_at:
@@ -46,6 +168,202 @@ info:
   title: Lean Canvas API
   version: "1.0"
 paths:
+  /canvases:
+    get:
+      consumes:
+      - application/json
+      description: Returns the canvases of the user, newest update first
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/CanvasListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: List canvases
+      tags:
+      - canvas
+    post:
+      consumes:
+      - application/json
+      description: Creates a canvas and its first revision
+      parameters:
+      - description: Canvas
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/CanvasRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/CanvasResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Create a canvas
+      tags:
+      - canvas
+  /canvases/{canvas_id}:
+    delete:
+      consumes:
+      - application/json
+      description: Deletes a canvas and its revisions
+      parameters:
+      - description: Canvas ID
+        in: path
+        name: canvas_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Delete a canvas
+      tags:
+      - canvas
+    get:
+      consumes:
+      - application/json
+      description: Returns the current content of a canvas. GET /canvases/{canvas_id}@{revision_id}
+        returns its blocks at a revision, with revision_id and the creation time of
+        the revision
+      parameters:
+      - description: Canvas ID
+        in: path
+        name: canvas_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/CanvasResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Get a canvas
+      tags:
+      - canvas
+    put:
+      consumes:
+      - application/json
+      description: Replaces a canvas, and creates a revision when its blocks change
+      parameters:
+      - description: Canvas ID
+        in: path
+        name: canvas_id
+        required: true
+        type: string
+      - description: Canvas
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/CanvasRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/CanvasResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Update a canvas
+      tags:
+      - canvas
+  /canvases/{canvas_id}/revisions:
+    get:
+      consumes:
+      - application/json
+      description: Returns the revisions of a canvas, newest first
+      parameters:
+      - description: Canvas ID
+        in: path
+        name: canvas_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/RevisionListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: List revisions
+      tags:
+      - canvas
   /login:
     post:
       consumes:
