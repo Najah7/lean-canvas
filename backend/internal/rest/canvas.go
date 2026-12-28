@@ -58,7 +58,10 @@ func writeCanvas(w http.ResponseWriter, status int, c canvas.Canvas) {
 
 func writeCanvasError(w http.ResponseWriter, err error) {
 	switch {
-	case errors.Is(err, canvas.ErrInvalidFrame):
+	case errors.Is(err, canvas.ErrInvalidFrame),
+		errors.Is(err, canvas.ErrInvalidSort),
+		errors.Is(err, canvas.ErrInvalidPageSize),
+		errors.Is(err, canvas.ErrInvalidPageToken):
 		WriteError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, canvas.ErrCanvasNotFound),
 		errors.Is(err, canvas.ErrRevisionNotFound):

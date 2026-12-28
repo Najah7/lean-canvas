@@ -17,7 +17,7 @@ const docTemplate = `{
     "paths": {
         "/canvases": {
             "get": {
-                "description": "Returns the canvases of the user, most recently opened first",
+                "description": "Returns the canvases of the user a page at a time. Pass nextPageToken back as pageToken, with the same sort and q, to read the next page",
                 "consumes": [
                     "application/json"
                 ],
@@ -28,11 +28,51 @@ const docTemplate = `{
                     "canvas"
                 ],
                 "summary": "List canvases",
+                "parameters": [
+                    {
+                        "enum": [
+                            "opened",
+                            "name"
+                        ],
+                        "type": "string",
+                        "default": "opened",
+                        "description": "Order: last opened first, or by name with blank titles last",
+                        "name": "sort",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Part of the title, ignoring case",
+                        "name": "q",
+                        "in": "query"
+                    },
+                    {
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer",
+                        "default": 24,
+                        "description": "Canvases in a page",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "nextPageToken of the previous page",
+                        "name": "pageToken",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/CanvasListResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
                         }
                     },
                     "401": {
@@ -728,6 +768,10 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/CanvasSummaryResponse"
                     }
+                },
+                "nextPageToken": {
+                    "description": "Left out on the last page.",
+                    "type": "string"
                 }
             }
         },

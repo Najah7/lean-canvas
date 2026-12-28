@@ -14,6 +14,12 @@ func SeedCanvasTestData(t *testing.T) *http.Cookie {
 	return &http.Cookie{Name: "session_id", Value: "existing-session"}
 }
 
+// Adds canvases to page through. Call it after SeedCanvasTestData.
+func SeedCanvasPageTestData(t *testing.T) {
+	t.Helper()
+	seed(t, "canvas_pages.sql")
+}
+
 func seed(t *testing.T, name string) {
 	t.Helper()
 	root, err := rootDir()

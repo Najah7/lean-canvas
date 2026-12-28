@@ -74,15 +74,30 @@ func (q *Queries) GetDeletedCanvas(ctx context.Context, id string) (GetDeletedCa
 	return i, err
 }
 
-const listCanvasesByOwnerID = `-- name: ListCanvasesByOwnerID :many
+const listCanvasesByLastOpened = `-- name: ListCanvasesByLastOpened :many
 SELECT id, owner_id, title, frame, created_at, updated_at, last_opened_at
 FROM canvases
 WHERE owner_id = $1
   AND deleted_at IS NULL
+  AND title ILIKE $2
+  -- Without a cursor every canvas comes before infinity, and the condition can still use the index.
+  AND (last_opened_at, id) < (
+    COALESCE($3::timestamptz, 'infinity'),
+    COALESCE($4::text, '')
+  )
 ORDER BY last_opened_at DESC, id DESC
+LIMIT $5
 `
 
-type ListCanvasesByOwnerIDRow struct {
+type ListCanvasesByLastOpenedParams struct {
+	OwnerID            string
+	TitlePattern       string
+	CursorLastOpenedAt *time.Time
+	CursorID           *string
+	PageSize           int32
+}
+
+type ListCanvasesByLastOpenedRow struct {
 	ID           string
 	OwnerID      string
 	Title        string
@@ -92,15 +107,89 @@ type ListCanvasesByOwnerIDRow struct {
 	LastOpenedAt time.Time
 }
 
-func (q *Queries) ListCanvasesByOwnerID(ctx context.Context, ownerID string) ([]ListCanvasesByOwnerIDRow, error) {
-	rows, err := q.db.Query(ctx, listCanvasesByOwnerID, ownerID)
+func (q *Queries) ListCanvasesByLastOpened(ctx context.Context, arg ListCanvasesByLastOpenedParams) ([]ListCanvasesByLastOpenedRow, error) {
+	rows, err := q.db.Query(ctx, listCanvasesByLastOpened,
+		arg.OwnerID,
+		arg.TitlePattern,
+		arg.CursorLastOpenedAt,
+		arg.CursorID,
+		arg.PageSize,
+	)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []ListCanvasesByOwnerIDRow{}
+	items := []ListCanvasesByLastOpenedRow{}
 	for rows.Next() {
-		var i ListCanvasesByOwnerIDRow
+		var i ListCanvasesByLastOpenedRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.OwnerID,
+			&i.Title,
+			&i.Frame,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.LastOpenedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listCanvasesByTitle = `-- name: ListCanvasesByTitle :many
+SELECT id, owner_id, title, frame, created_at, updated_at, last_opened_at
+FROM canvases
+WHERE owner_id = $1
+  AND deleted_at IS NULL
+  AND title ILIKE $2
+  -- Without a cursor every canvas comes after a non-blank empty title.
+  AND (btrim(title, E' \t\n\r\u3000') = '', title COLLATE "ja-x-icu", id) > (
+    COALESCE(btrim($3::text, E' \t\n\r\u3000') = '', false),
+    COALESCE($3::text, ''),
+    COALESCE($4::text, '')
+  )
+ORDER BY btrim(title, E' \t\n\r\u3000') = '', title COLLATE "ja-x-icu", id
+LIMIT $5
+`
+
+type ListCanvasesByTitleParams struct {
+	OwnerID      string
+	TitlePattern string
+	CursorTitle  *string
+	CursorID     *string
+	PageSize     int32
+}
+
+type ListCanvasesByTitleRow struct {
+	ID           string
+	OwnerID      string
+	Title        string
+	Frame        string
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+	LastOpenedAt time.Time
+}
+
+func (q *Queries) ListCanvasesByTitle(ctx context.Context, arg ListCanvasesByTitleParams) ([]ListCanvasesByTitleRow, error) {
+	rows, err := q.db.Query(ctx, listCanvasesByTitle,
+		arg.OwnerID,
+		arg.TitlePattern,
+		arg.CursorTitle,
+		arg.CursorID,
+		arg.PageSize,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListCanvasesByTitleRow{}
+	for rows.Next() {
+		var i ListCanvasesByTitleRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.OwnerID,

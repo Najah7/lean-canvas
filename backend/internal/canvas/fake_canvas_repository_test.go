@@ -2,6 +2,8 @@ package canvas
 
 import (
 	"context"
+	"slices"
+	"strings"
 	"time"
 )
 
@@ -20,14 +22,16 @@ func (r *fakeCanvasRepository) FindByID(_ context.Context, canvasID string) (Can
 	return canvas, nil
 }
 
-func (r *fakeCanvasRepository) FindByOwnerID(_ context.Context, userID string) ([]CanvasSummary, error) {
+func (r *fakeCanvasRepository) FindByOwnerID(_ context.Context, userID string, query ListQuery) ([]CanvasSummary, error) {
 	summaries := []CanvasSummary{}
 	for _, c := range r.canvases {
 		if c.OwnerID == userID {
 			summaries = append(summaries, CanvasSummary{ID: c.ID, Title: c.Title, Frame: string(c.Frame)})
 		}
 	}
-	return summaries, nil
+	// Enough to tell the pages apart. The real orders are tested against the database.
+	slices.SortFunc(summaries, func(a, b CanvasSummary) int { return strings.Compare(b.ID, a.ID) })
+	return summaries[:min(len(summaries), query.Limit)], nil
 }
 
 func (r *fakeCanvasRepository) Save(_ context.Context, canvas Canvas) (Canvas, error) {

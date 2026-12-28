@@ -11,7 +11,8 @@ type Store interface {
 
 type CanvasRepository interface {
 	FindByID(ctx context.Context, canvasID string) (Canvas, error)
-	FindByOwnerID(ctx context.Context, userID string) ([]CanvasSummary, error)
+	// Returns at most query.Limit canvases in the order of the query.
+	FindByOwnerID(ctx context.Context, userID string, query ListQuery) ([]CanvasSummary, error)
 	Save(ctx context.Context, canvas Canvas) (Canvas, error)
 	// Keeps others from updating the canvas until the transaction ends.
 	Lock(ctx context.Context, canvasID string) error

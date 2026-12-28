@@ -2,6 +2,8 @@ package rest
 
 import (
 	"net/http"
+	"net/url"
+	"strconv"
 	"time"
 
 	"github.com/Najah7/lean-canvas/backend/internal/canvas"
@@ -53,6 +55,8 @@ type CanvasSummaryResponse struct {
 
 type CanvasListResponse struct {
 	Canvases []CanvasSummaryResponse `json:"canvases" validate:"required"`
+	// Left out on the last page.
+	NextPageToken string `json:"nextPageToken,omitempty"`
 }
 
 type ListCanvasesHandler struct {
@@ -64,24 +68,50 @@ func NewListCanvasesHandler(useCase *canvas.ListCanvasesUseCase) *ListCanvasesHa
 }
 
 // @Summary      List canvases
-// @Description  Returns the canvases of the user, most recently opened first
+// @Description  Returns the canvases of the user a page at a time. Pass nextPageToken back as pageToken, with the same sort and q, to read the next page
 // @Tags         canvas
 // @Accept       json
 // @Produce      json
+// @Param        sort       query  string  false  "Order: last opened first, or by name with blank titles last"  Enums(opened, name)  default(opened)
+// @Param        q          query  string  false  "Part of the title, ignoring case"
+// @Param        limit      query  int     false  "Canvases in a page"  default(24)  minimum(1)  maximum(100)
+// @Param        pageToken  query  string  false  "nextPageToken of the previous page"
 // @Success      200  {object}  CanvasListResponse
+// @Failure      400  {object}  ErrorResponse
 // @Failure      401  {object}  ErrorResponse
 // @Failure      500  {object}  ErrorResponse
 // @Router       /canvases [get]
 func (h *ListCanvasesHandler) Handle(w http.ResponseWriter, r *http.Request) {
-	summaries, err := h.useCase.Execute(r.Context(), middleware.UserID(r))
+	query, err := listQuery(r.URL.Query())
 	if err != nil {
 		writeCanvasError(w, err)
 		return
 	}
 
-	res := CanvasListResponse{Canvases: make([]CanvasSummaryResponse, 0, len(summaries))}
-	for _, s := range summaries {
+	page, err := h.useCase.Execute(r.Context(), middleware.UserID(r), query)
+	if err != nil {
+		writeCanvasError(w, err)
+		return
+	}
+
+	res := CanvasListResponse{Canvases: make([]CanvasSummaryResponse, 0, len(page.Canvases)), NextPageToken: encodePageToken(page.Next)}
+	for _, s := range page.Canvases {
 		res.Canvases = append(res.Canvases, CanvasSummaryResponse{ID: s.ID, Title: s.Title, Frame: s.Frame, CreatedAt: s.CreatedAt, UpdatedAt: s.UpdatedAt, Blocks: BlocksResponse(s.Blocks), LastOpenedAt: s.LastOpenedAt})
 	}
 	writeJSON(w, http.StatusOK, res)
+}
+
+func listQuery(values url.Values) (canvas.ListQuery, error) {
+	cursor, err := decodePageToken(values.Get("pageToken"))
+	if err != nil {
+		return canvas.ListQuery{}, err
+	}
+	limit := canvas.DefaultPageSize
+	if value := values.Get("limit"); value != "" {
+		limit, err = strconv.Atoi(value)
+		if err != nil {
+			return canvas.ListQuery{}, canvas.ErrInvalidPageSize
+		}
+	}
+	return canvas.NewListQuery(values.Get("sort"), values.Get("q"), cursor, limit)
 }

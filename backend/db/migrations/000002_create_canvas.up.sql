@@ -52,6 +52,13 @@ CREATE TABLE canvas_revision_blocks (
 CREATE INDEX canvases_owner_id_idx ON canvases (owner_id);
 CREATE INDEX canvas_revisions_canvas_id_idx ON canvas_revisions (canvas_id);
 
+-- One for each order of the list, so that a page is read from where the previous one ended.
+CREATE INDEX canvases_owner_id_last_opened_at_idx ON canvases (owner_id, last_opened_at DESC, id DESC)
+    WHERE deleted_at IS NULL;
+-- Blank titles come last. The expression must match the one of the query.
+CREATE INDEX canvases_owner_id_title_idx ON canvases (owner_id, (btrim(title, E' \t\n\r\u3000') = ''), title COLLATE "ja-x-icu", id)
+    WHERE deleted_at IS NULL;
+
 CREATE TRIGGER canvas_block_types_set_timestamps
     BEFORE UPDATE ON canvas_block_types
     FOR EACH ROW EXECUTE FUNCTION set_timestamps();

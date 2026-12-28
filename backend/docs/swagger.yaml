@@ -100,6 +100,9 @@ definitions:
         items:
           $ref: '#/definitions/CanvasSummaryResponse'
         type: array
+      nextPageToken:
+        description: Left out on the last page.
+        type: string
     required:
     - canvases
     type: object
@@ -309,7 +312,32 @@ paths:
     get:
       consumes:
       - application/json
-      description: Returns the canvases of the user, most recently opened first
+      description: Returns the canvases of the user a page at a time. Pass nextPageToken
+        back as pageToken, with the same sort and q, to read the next page
+      parameters:
+      - default: opened
+        description: 'Order: last opened first, or by name with blank titles last'
+        enum:
+        - opened
+        - name
+        in: query
+        name: sort
+        type: string
+      - description: Part of the title, ignoring case
+        in: query
+        name: q
+        type: string
+      - default: 24
+        description: Canvases in a page
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - description: nextPageToken of the previous page
+        in: query
+        name: pageToken
+        type: string
       produces:
       - application/json
       responses:
@@ -317,6 +345,10 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/CanvasListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
         "401":
           description: Unauthorized
           schema:

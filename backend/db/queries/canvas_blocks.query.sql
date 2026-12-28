@@ -9,9 +9,7 @@ SELECT canvas_id, block_type_key, content
 FROM canvas_blocks
 WHERE canvas_id = @canvas_id;
 
--- name: ListCanvasBlocksByOwnerID :many
-SELECT canvas_blocks.canvas_id, canvas_blocks.block_type_key, canvas_blocks.content
+-- name: ListCanvasBlocksByCanvasIDs :many
+SELECT canvas_id, block_type_key, content
 FROM canvas_blocks
-JOIN canvases ON canvases.id = canvas_blocks.canvas_id
-WHERE canvases.owner_id = @owner_id
-  AND canvases.deleted_at IS NULL;
+WHERE canvas_id = ANY(@canvas_ids::text[]);

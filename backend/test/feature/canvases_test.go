@@ -1,7 +1,10 @@
 package feature_test
 
 import (
+	"encoding/json"
 	"net/http"
+	"net/url"
+	"slices"
 	"testing"
 
 	"github.com/Najah7/lean-canvas/backend/test/testutil"
@@ -61,6 +64,83 @@ func TestListCanvases(t *testing.T) {
 
 			// Act
 			res, body := testutil.Send(t, sut, tt.input.Method, tt.input.Path, tt.input.Body, cookie)
+
+			// Assert
+			testutil.AssertResponse(t, res, body, tt.output)
+		})
+	}
+}
+
+func TestListCanvasesByPage(t *testing.T) {
+	// The canvas of the basic seed was opened when the test started, so it is the newest.
+	tests := []struct {
+		name   string
+		input  string
+		output []string
+	}{
+		{name: "by opening time", input: "limit=2", output: []string{"canvas-id", "page-a", "page-c", "page-b", "page-d"}},
+		{name: "by name, blank last", input: "sort=name&limit=1", output: []string{"page-b", "page-a", "page-d", "canvas-id", "page-c"}},
+		{name: "search", input: "q=BOX&limit=1", output: []string{"page-a", "page-d"}},
+		{name: "search and name", input: "q=box&sort=name&limit=1", output: []string{"page-a", "page-d"}},
+		{name: "wildcards are plain characters", input: "q=" + url.QueryEscape("0%"), output: []string{"page-b"}},
+		{name: "underscore is a plain character", input: "q=_", output: []string{}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Arrange
+			sut := testutil.NewServer(t)
+			cookie := testutil.SeedCanvasTestData(t)
+			testutil.SeedCanvasPageTestData(t)
+
+			// Act
+			ids := []string{}
+			token := ""
+			// Bounded, so that a token that does not advance fails instead of looping.
+			for range 10 {
+				res, body := testutil.Send(t, sut, http.MethodGet, "/api/v1/canvases?"+tt.input+"&pageToken="+token, "", cookie)
+				var page struct {
+					Canvases      []struct{ ID string }
+					NextPageToken string
+				}
+				if err := json.Unmarshal([]byte(body), &page); err != nil || res.StatusCode != http.StatusOK {
+					t.Fatalf("got %d %s", res.StatusCode, body)
+				}
+				for _, canvas := range page.Canvases {
+					ids = append(ids, canvas.ID)
+				}
+				if token = page.NextPageToken; token == "" {
+					break
+				}
+			}
+
+			// Assert
+			if !slices.Equal(ids, tt.output) {
+				t.Errorf("got %v, want %v", ids, tt.output)
+			}
+		})
+	}
+}
+
+func TestListCanvasesWithInvalidQuery(t *testing.T) {
+	tests := []struct {
+		name   string
+		input  string
+		output testutil.Response
+	}{
+		{name: "unknown sort", input: "sort=size", output: testutil.Response{Status: http.StatusBadRequest, Body: `{"error": "sort must be opened or name"}`}},
+		{name: "limit that is not a number", input: "limit=all", output: testutil.Response{Status: http.StatusBadRequest, Body: `{"error": "limit must be between 1 and 100"}`}},
+		{name: "broken token", input: "pageToken=broken", output: testutil.Response{Status: http.StatusBadRequest, Body: `{"error": "invalid page token"}`}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Arrange
+			sut := testutil.NewServer(t)
+			cookie := testutil.SeedCanvasTestData(t)
+
+			// Act
+			res, body := testutil.Send(t, sut, http.MethodGet, "/api/v1/canvases?"+tt.input, "", cookie)
 
 			// Assert
 			testutil.AssertResponse(t, res, body, tt.output)

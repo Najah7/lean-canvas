@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"errors"
+	"strings"
 
 	db "github.com/Najah7/lean-canvas/backend/db/sqlc"
 	"github.com/Najah7/lean-canvas/backend/internal/canvas"
@@ -37,13 +38,17 @@ func (r *canvasRepository) FindByID(ctx context.Context, canvasID string) (canva
 	return row2canvas(row, blocks), nil
 }
 
-func (r *canvasRepository) FindByOwnerID(ctx context.Context, userID string) ([]canvas.CanvasSummary, error) {
-	rows, err := r.queries.ListCanvasesByOwnerID(ctx, userID)
+func (r *canvasRepository) FindByOwnerID(ctx context.Context, userID string, query canvas.ListQuery) ([]canvas.CanvasSummary, error) {
+	rows, err := r.listRows(ctx, userID, query)
 	if err != nil {
 		return nil, err
 	}
 
-	blockRows, err := r.queries.ListCanvasBlocksByOwnerID(ctx, userID)
+	ids := make([]string, 0, len(rows))
+	for _, row := range rows {
+		ids = append(ids, row.ID)
+	}
+	blockRows, err := r.queries.ListCanvasBlocksByCanvasIDs(ctx, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -72,6 +77,38 @@ func (r *canvasRepository) FindByOwnerID(ctx context.Context, userID string) ([]
 		})
 	}
 	return summaries, nil
+}
+
+// Without this, % and _ typed by the user would match anything.
+var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+
+func (r *canvasRepository) listRows(ctx context.Context, userID string, query canvas.ListQuery) ([]db.GetCanvasRow, error) {
+	pattern := "%" + likeEscaper.Replace(query.Search) + "%"
+	cursor := query.Cursor
+
+	if query.Sort == canvas.SortName {
+		params := db.ListCanvasesByTitleParams{OwnerID: userID, TitlePattern: pattern, PageSize: int32(query.Limit)}
+		if cursor != nil {
+			params.CursorTitle, params.CursorID = &cursor.Title, &cursor.ID
+		}
+		found, err := r.queries.ListCanvasesByTitle(ctx, params)
+		rows := make([]db.GetCanvasRow, 0, len(found))
+		for _, row := range found {
+			rows = append(rows, db.GetCanvasRow(row))
+		}
+		return rows, err
+	}
+
+	params := db.ListCanvasesByLastOpenedParams{OwnerID: userID, TitlePattern: pattern, PageSize: int32(query.Limit)}
+	if cursor != nil {
+		params.CursorLastOpenedAt, params.CursorID = &cursor.LastOpenedAt, &cursor.ID
+	}
+	found, err := r.queries.ListCanvasesByLastOpened(ctx, params)
+	rows := make([]db.GetCanvasRow, 0, len(found))
+	for _, row := range found {
+		rows = append(rows, db.GetCanvasRow(row))
+	}
+	return rows, err
 }
 
 func (r *canvasRepository) Save(ctx context.Context, newCanvas canvas.Canvas) (canvas.Canvas, error) {
