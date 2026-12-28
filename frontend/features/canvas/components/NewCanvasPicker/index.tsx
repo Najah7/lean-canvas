@@ -15,7 +15,7 @@ export function NewCanvasPicker() {
           {i18n("ja", "heading")}
         </h2>
         <div className={styles.grid}>
-          <Link className={styles.pick} href="/canvas">
+          <Link className={styles.pick} href="/canvases/new">
             <span className={styles.picture}>
               <CanvasThumbnail frame="walnut" size="template" />
               <span className={styles.plus} aria-hidden="true">
@@ -35,7 +35,7 @@ export function NewCanvasPicker() {
             <span className={styles.label}>{i18n("ja", "blank")}</span>
           </Link>
           {TEMPLATES.map(({ id, label, content }) => (
-            <Link key={id} className={styles.pick} href={`/canvas?template=${id}`}>
+            <Link key={id} className={styles.pick} href={`/canvases/new?template=${id}`}>
               <span className={styles.picture}>
                 <CanvasThumbnail frame={content.frame} blocks={content.blocks} size="template" />
               </span>

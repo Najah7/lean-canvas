@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   const links = [
     { href: "#guide", text: i18n("ja", "navGuide") },
-    { href: "/canvas/example", text: i18n("ja", "navExample") },
+    { href: "/canvases/example/1", text: i18n("ja", "navExample") },
     { href: "/login", text: i18n("ja", "navLogin") },
   ];
 

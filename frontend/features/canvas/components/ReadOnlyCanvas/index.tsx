@@ -8,7 +8,7 @@ import { useSharedCanvas } from "./api/useSharedCanvas";
 import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
-const LINKS = [{ href: "/canvas", text: i18n("ja", "create") }];
+const LINKS = [{ href: "/canvases/new", text: i18n("ja", "create") }];
 
 type Props = {
   canvasId: string;

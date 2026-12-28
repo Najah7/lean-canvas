@@ -12,7 +12,7 @@ import { Header } from "@/shared/components";
 import { EXAMPLE_ENTRIES } from "./data";
 import { toCanvas } from "./models";
 
-const EXAMPLE_HREF = "/canvas/example";
+const EXAMPLE_HREF = "/canvases/example/1";
 const neverChanges = () => () => {};
 const getServerSnapshot = () => null;
 

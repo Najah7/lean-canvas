@@ -7,7 +7,7 @@ type Props = {
 
 export function CreateLeanCanvasLink({ children }: Props) {
   return (
-    <Link href="/canvas" className={`${styles.cta} cta`}>
+    <Link href="/canvases/new" className={`${styles.cta} cta`}>
       {children}
     </Link>
   );
