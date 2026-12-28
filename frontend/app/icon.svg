@@ -1,0 +1,8 @@
+<!-- The mark of shared/components/Logo, padded to a square. Regenerate favicon.ico when it changes. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -2 34 34" fill="none">
+  <!-- The page behind the logo shows through between the frame and the paper. -->
+  <rect x="4" y="4" width="26" height="22" fill="#2a3a5c" />
+  <rect x="2" y="2" width="30" height="26" stroke="#d9b15c" stroke-width="4" />
+  <rect x="6" y="6" width="22" height="18" fill="#f5f4f0" />
+  <path d="M8 20c4-9 7-9 8-5s4 2 9-6" stroke="#dc4a33" stroke-width="3" stroke-linecap="round" />
+</svg>
