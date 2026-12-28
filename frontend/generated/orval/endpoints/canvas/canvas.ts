@@ -26,6 +26,7 @@ import type {
 
 import type {
   CanvasListResponse,
+  CanvasPatchRequest,
   CanvasRequest,
   CanvasResponse,
   ErrorResponse,
@@ -506,135 +507,7 @@ export function useGetCanvasesCanvasId<TData = Awaited<ReturnType<typeof getCanv
 
 
 
-export type putCanvasesCanvasIdResponse200 = {
-  data: CanvasResponse
-  status: 200
-}
-
-export type putCanvasesCanvasIdResponse400 = {
-  data: ErrorResponse
-  status: 400
-}
-
-export type putCanvasesCanvasIdResponse401 = {
-  data: ErrorResponse
-  status: 401
-}
-
-export type putCanvasesCanvasIdResponse404 = {
-  data: ErrorResponse
-  status: 404
-}
-
-export type putCanvasesCanvasIdResponse500 = {
-  data: ErrorResponse
-  status: 500
-}
-
-export type putCanvasesCanvasIdResponseSuccess = (putCanvasesCanvasIdResponse200) & {
-  headers: Headers;
-};
-export type putCanvasesCanvasIdResponseError = (putCanvasesCanvasIdResponse400 | putCanvasesCanvasIdResponse401 | putCanvasesCanvasIdResponse404 | putCanvasesCanvasIdResponse500) & {
-  headers: Headers;
-};
-
-export const getPutCanvasesCanvasIdUrl = (canvasId: string,) => {
-
-
-
-
-  return `/api/v1/canvases/${canvasId}`
-}
-
-/**
- * Replaces a canvas, and creates a revision when its blocks change
- * @summary Update a canvas
- * @param canvasId Canvas ID
- */
-export const putCanvasesCanvasId = async (canvasId: string,
-    canvasRequest: CanvasRequest, options?: RequestInit): Promise<putCanvasesCanvasIdResponseSuccess> => {
-
-  const res = await fetch(getPutCanvasesCanvasIdUrl(canvasId),
-  {
-    ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(canvasRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: putCanvasesCanvasIdResponseError['data'], status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const data: putCanvasesCanvasIdResponseSuccess['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as putCanvasesCanvasIdResponseSuccess
-}
-
-
-
-
-
-export const getPutCanvasesCanvasIdMutationKey = () => ['putCanvasesCanvasId'] as const;
-
-export const getPutCanvasesCanvasIdMutationOptions = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putCanvasesCanvasId>>, TError,PutCanvasesCanvasIdMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof putCanvasesCanvasId>>, TError,PutCanvasesCanvasIdMutationVariables, TContext> => {
-
-const mutationKey = getPutCanvasesCanvasIdMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putCanvasesCanvasId>>, PutCanvasesCanvasIdMutationVariables> = (props) => {
-          const {canvasId,data} = props ?? {};
-
-          return  putCanvasesCanvasId(canvasId,data,fetchOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PutCanvasesCanvasIdMutationResult = NonNullable<Awaited<ReturnType<typeof putCanvasesCanvasId>>>
-    export type PutCanvasesCanvasIdMutationBody = CanvasRequest
-    export type PutCanvasesCanvasIdMutationError = globalThis.Error & { info?: ErrorResponse; status?: number }
-    export type PutCanvasesCanvasIdMutationVariables = {
-/** Canvas ID */
-canvasId: string;data: CanvasRequest}
-
-    /**
- * Replaces a canvas, and creates a revision when its blocks change
- * @summary Update a canvas
- */
-export const usePutCanvasesCanvasId = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putCanvasesCanvasId>>, TError,PutCanvasesCanvasIdMutationVariables, TContext>, fetch?: RequestInit}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof putCanvasesCanvasId>>,
-        TError,
-        PutCanvasesCanvasIdMutationVariables,
-        TContext
-      > => {
-      return useMutation(getPutCanvasesCanvasIdMutationOptions(options), queryClient);
-    }
-    export type deleteCanvasesCanvasIdResponse204 = {
+export type deleteCanvasesCanvasIdResponse204 = {
   data: void
   status: 204
 }
@@ -755,6 +628,134 @@ export const useDeleteCanvasesCanvasId = <TError = globalThis.Error & { info?: E
         TContext
       > => {
       return useMutation(getDeleteCanvasesCanvasIdMutationOptions(options), queryClient);
+    }
+    export type patchCanvasesCanvasIdResponse200 = {
+  data: CanvasResponse
+  status: 200
+}
+
+export type patchCanvasesCanvasIdResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type patchCanvasesCanvasIdResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type patchCanvasesCanvasIdResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type patchCanvasesCanvasIdResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type patchCanvasesCanvasIdResponseSuccess = (patchCanvasesCanvasIdResponse200) & {
+  headers: Headers;
+};
+export type patchCanvasesCanvasIdResponseError = (patchCanvasesCanvasIdResponse400 | patchCanvasesCanvasIdResponse401 | patchCanvasesCanvasIdResponse404 | patchCanvasesCanvasIdResponse500) & {
+  headers: Headers;
+};
+
+export const getPatchCanvasesCanvasIdUrl = (canvasId: string,) => {
+
+
+
+
+  return `/api/v1/canvases/${canvasId}`
+}
+
+/**
+ * Changes the given fields of a canvas, and creates a revision when its blocks change
+ * @summary Update a canvas
+ * @param canvasId Canvas ID
+ */
+export const patchCanvasesCanvasId = async (canvasId: string,
+    canvasPatchRequest: CanvasPatchRequest, options?: RequestInit): Promise<patchCanvasesCanvasIdResponseSuccess> => {
+
+  const res = await fetch(getPatchCanvasesCanvasIdUrl(canvasId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(canvasPatchRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: patchCanvasesCanvasIdResponseError['data'], status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: patchCanvasesCanvasIdResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as patchCanvasesCanvasIdResponseSuccess
+}
+
+
+
+
+
+export const getPatchCanvasesCanvasIdMutationKey = () => ['patchCanvasesCanvasId'] as const;
+
+export const getPatchCanvasesCanvasIdMutationOptions = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchCanvasesCanvasId>>, TError,PatchCanvasesCanvasIdMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof patchCanvasesCanvasId>>, TError,PatchCanvasesCanvasIdMutationVariables, TContext> => {
+
+const mutationKey = getPatchCanvasesCanvasIdMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof patchCanvasesCanvasId>>, PatchCanvasesCanvasIdMutationVariables> = (props) => {
+          const {canvasId,data} = props ?? {};
+
+          return  patchCanvasesCanvasId(canvasId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PatchCanvasesCanvasIdMutationResult = NonNullable<Awaited<ReturnType<typeof patchCanvasesCanvasId>>>
+    export type PatchCanvasesCanvasIdMutationBody = CanvasPatchRequest
+    export type PatchCanvasesCanvasIdMutationError = globalThis.Error & { info?: ErrorResponse; status?: number }
+    export type PatchCanvasesCanvasIdMutationVariables = {
+/** Canvas ID */
+canvasId: string;data: CanvasPatchRequest}
+
+    /**
+ * Changes the given fields of a canvas, and creates a revision when its blocks change
+ * @summary Update a canvas
+ */
+export const usePatchCanvasesCanvasId = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchCanvasesCanvasId>>, TError,PatchCanvasesCanvasIdMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof patchCanvasesCanvasId>>,
+        TError,
+        PatchCanvasesCanvasIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPatchCanvasesCanvasIdMutationOptions(options), queryClient);
     }
     export type getCanvasesCanvasIdRevisionsResponse200 = {
   data: RevisionListResponse

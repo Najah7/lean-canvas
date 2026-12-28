@@ -6,9 +6,12 @@
  * OpenAPI spec version: 1.0
  */
 
+export * from './blocksPatchRequest';
 export * from './blocksRequest';
 export * from './blocksResponse';
 export * from './canvasListResponse';
+export * from './canvasPatchRequest';
+export * from './canvasPatchRequestFrame';
 export * from './canvasRequest';
 export * from './canvasRequestFrame';
 export * from './canvasResponse';

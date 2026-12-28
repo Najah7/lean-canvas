@@ -3,7 +3,10 @@ import {
   createCanvas,
   emptyContent,
   hasText,
+  pickFields,
   type CanvasContent,
+  type CanvasField,
+  type CanvasPatch,
   type LeanCanvas,
 } from "@/features/canvas/models/canvas";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
@@ -37,7 +40,7 @@ export type EditorOperations = {
   checkSignedIn(): Promise<CanvasFailure | null>;
   open(id: string): Promise<OpenResult>;
   create(canvas: LeanCanvas, options: SaveOptions): Promise<CreateResult>;
-  save(canvas: LeanCanvas, options: SaveOptions): Promise<CanvasFailure | null>;
+  save(id: string, changes: CanvasPatch, options: SaveOptions): Promise<CanvasFailure | null>;
 };
 
 type Options = {
@@ -62,6 +65,8 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
   let version = 0;
   let savedVersion = 0;
   let leftVersion = 0;
+  // Only these are sent, so that what was changed elsewhere survives. Each keeps the version of its last change.
+  const unsent = new Map<CanvasField, number>();
   let inFlight: Promise<void> | null = null;
   let openings = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -108,7 +113,7 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
         if (listeners.size > 0) onCreate(id);
       }
     } else {
-      failure = await operations.save({ ...canvas, id: savedId }, { leaving });
+      failure = await operations.save(savedId, pickFields(canvas, unsent.keys()), { leaving });
     }
 
     if (failure) {
@@ -119,6 +124,7 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
       return;
     }
     savedVersion = Math.max(savedVersion, sending);
+    for (const [field, changed] of unsent) if (changed <= sending) unsent.delete(field);
     guardUnload();
     setSaveStatus(version === savedVersion ? "saved" : "unsaved");
   }
@@ -182,10 +188,10 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     if (failure) fail(failure);
   }
 
-  function update(change: Partial<CanvasContent>) {
+  function update(field: CanvasField, change: Partial<CanvasContent>) {
     if (state.status !== "ready") return;
     const canvas = { ...state.canvas, ...change, updatedAt: new Date().toISOString() };
-    version++;
+    unsent.set(field, ++version);
     const willSave = savedId !== null || hasText(canvas);
     set({ status: "ready", canvas, saveStatus: willSave ? "unsaved" : "idle" });
     guardUnload();
@@ -194,16 +200,16 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
   }
 
   function setTitle(title: string) {
-    update({ title });
+    update("title", { title });
   }
 
   function setBlock(key: keyof CanvasContent["blocks"], value: string) {
     if (state.status !== "ready") return;
-    update({ blocks: { ...state.canvas.blocks, [key]: value } });
+    update(key, { blocks: { ...state.canvas.blocks, [key]: value } });
   }
 
   function setFrame(frame: CanvasContent["frame"]) {
-    update({ frame });
+    update("frame", { frame });
   }
 
   function subscribe(listener: () => void) {

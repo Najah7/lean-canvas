@@ -1,12 +1,24 @@
-import type { CanvasResponse } from "@/generated/orval/model";
+import type { CanvasPatchRequest, CanvasResponse } from "@/generated/orval/model";
 import { BLOCKS } from "@/shared/data/blocks";
 
 export type LeanCanvas = CanvasResponse;
 export type CanvasContent = Pick<LeanCanvas, "title" | "frame" | "blocks">;
 export type Frame = CanvasContent["frame"];
+export type CanvasField = "title" | "frame" | keyof CanvasContent["blocks"];
+export type CanvasPatch = CanvasPatchRequest;
 
 export function contentOf({ title, frame, blocks }: CanvasContent): CanvasContent {
   return { title, frame, blocks };
+}
+
+export function pickFields({ title, frame, blocks }: CanvasContent, fields: Iterable<CanvasField>): CanvasPatch {
+  const patch: CanvasPatch = {};
+  for (const field of fields) {
+    if (field === "title") patch.title = title;
+    else if (field === "frame") patch.frame = frame;
+    else patch.blocks = { ...patch.blocks, [field]: blocks[field] };
+  }
+  return patch;
 }
 
 export function emptyContent(): CanvasContent {

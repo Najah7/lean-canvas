@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createCanvas, emptyContent, type LeanCanvas } from "@/features/canvas/models/canvas";
+import { createCanvas, emptyContent, type CanvasPatch, type LeanCanvas } from "@/features/canvas/models/canvas";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
 import { getSnapshot as getToasts } from "@/shared/notification/toast/store";
 import type { CanvasSource } from "./source";
@@ -23,8 +23,8 @@ function setup(source: CanvasSource, stored: LeanCanvas | null = null) {
       stored = { ...canvas, id: "issued" };
       return { canvas: stored };
     }),
-    save: vi.fn(async (canvas: LeanCanvas): Promise<CanvasFailure | null> => {
-      stored = canvas;
+    save: vi.fn(async (id: string, { blocks, ...changes }: CanvasPatch): Promise<CanvasFailure | null> => {
+      if (stored) stored = { ...stored, ...changes, id, blocks: { ...stored.blocks, ...blocks } };
       return null;
     }),
   } satisfies EditorOperations;
@@ -69,7 +69,7 @@ describe("a new canvas", () => {
     store.setTitle("ab");
     await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
     expect(operations.create).toHaveBeenCalledTimes(1);
-    expect(operations.save.mock.lastCall?.[0]).toMatchObject({ id: "issued", title: "ab" });
+    expect(operations.save.mock.lastCall?.slice(0, 2)).toEqual(["issued", { title: "ab" }]);
   });
 
   it("is not created twice when saved again during the creation", async () => {
@@ -85,7 +85,7 @@ describe("a new canvas", () => {
     finish();
     await settle();
     expect(operations.create).toHaveBeenCalledTimes(1);
-    expect(operations.save.mock.lastCall?.[0]).toMatchObject({ id: "issued", title: "ab" });
+    expect(operations.save.mock.lastCall?.slice(0, 2)).toEqual(["issued", { title: "ab" }]);
   });
 
   it("does not move the address after leaving", async () => {
@@ -197,13 +197,13 @@ describe("a saved canvas", () => {
     const { store, operations, unsubscribe } = await opened();
     store.setTitle("a");
     unsubscribe();
-    expect(operations.save).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ title: "a" }), { leaving: true });
+    expect(operations.save).toHaveBeenCalledExactlyOnceWith(saved.id, { title: "a" }, { leaving: true });
   });
 
   it("shows changes made elsewhere when it is shown again", async () => {
     const { store, operations, unsubscribe } = await opened();
     unsubscribe();
-    await operations.save({ ...saved, title: "別名" });
+    await operations.save(saved.id, { title: "別名" });
     store.subscribe(() => {});
     await settle();
     expect(store.getSnapshot().canvas?.title).toBe("別名");
@@ -219,6 +219,54 @@ describe("a saved canvas", () => {
     store.subscribe(() => {});
     await settle();
     expect(store.getSnapshot()).toMatchObject({ saveStatus: "unsaved", canvas: { title: "未保存" } });
+  });
+});
+
+describe("what a save sends", () => {
+  async function opened() {
+    const context = setup({ kind: "saved", id: saved.id }, saved);
+    const unsubscribe = context.store.subscribe(() => {});
+    await settle();
+    return { ...context, unsubscribe };
+  }
+  const sent = (context: Awaited<ReturnType<typeof opened>>) => context.operations.save.mock.lastCall?.[1];
+
+  it("is only what changed since the last save", async () => {
+    const context = await opened();
+    context.store.setBlock("problem", "p");
+    context.store.setBlock("solution", "s");
+    await context.store.save();
+    expect(sent(context)).toEqual({ blocks: { problem: "p", solution: "s" } });
+
+    context.store.setFrame("gold");
+    await context.store.save();
+    expect(sent(context)).toEqual({ frame: "gold" });
+    context.unsubscribe();
+  });
+
+  it("includes what an earlier save failed to send", async () => {
+    const context = await opened();
+    context.operations.save.mockResolvedValueOnce("requestFailed");
+    context.store.setTitle("a");
+    await context.store.save();
+    context.store.setBlock("problem", "p");
+    await context.store.save();
+    expect(sent(context)).toEqual({ title: "a", blocks: { problem: "p" } });
+    context.unsubscribe();
+  });
+
+  it("includes a value taken back while it was being sent", async () => {
+    const context = await opened();
+    let finish: (failure: null) => void = () => {};
+    context.operations.save.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+    context.store.setTitle("ab");
+    const first = context.store.save();
+    context.store.setTitle(saved.title);
+    finish(null);
+    await first;
+    await context.store.save();
+    expect(sent(context)).toEqual({ title: saved.title });
+    context.unsubscribe();
   });
 });
 
