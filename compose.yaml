@@ -29,5 +29,12 @@ services:
       - -path=/migrations
       - -database=postgres://${POSTGRES_USER:-lean_canvas}:${POSTGRES_PASSWORD:-lean_canvas}@db:5432/${POSTGRES_DB:-lean_canvas}?sslmode=disable
 
+  sqlc:
+    image: sqlc/sqlc:1.32.0
+    profiles: [tools]
+    working_dir: /src
+    volumes:
+      - ./backend:/src
+
 volumes:
   db-data:

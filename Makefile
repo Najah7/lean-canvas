@@ -1,7 +1,8 @@
 COMPOSE := docker compose
 MIGRATE := $(COMPOSE) run --rm migrate
+SQLC := $(COMPOSE) run --rm --user "$$(id -u):$$(id -g)" sqlc
 
-.PHONY: db/up db/down db/logs db/psql db/reset migrate/create migrate/up migrate/down migrate/version migrate/force
+.PHONY: db/up db/down db/logs db/psql db/reset migrate/create migrate/up migrate/down migrate/version migrate/force sqlc/generate sqlc/compile
 
 db/up:
 	$(COMPOSE) up -d --wait db
@@ -35,3 +36,9 @@ migrate/version:
 migrate/force:
 	@test -n "$(version)" || { echo "usage: make migrate/force version=1"; exit 1; }
 	$(MIGRATE) force "$(version)"
+
+sqlc/generate:
+	$(SQLC) generate
+
+sqlc/compile:
+	$(SQLC) compile
