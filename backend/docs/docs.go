@@ -474,6 +474,38 @@ const docTemplate = `{
                 }
             }
         },
+        "/me": {
+            "get": {
+                "description": "Returns the user of the session",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Current user",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/MeResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/monitor/health": {
             "get": {
                 "description": "Returns the health status of the server",
@@ -509,12 +541,12 @@ const docTemplate = `{
                 "summary": "Sign up",
                 "parameters": [
                     {
-                        "description": "Credentials",
+                        "description": "New user",
                         "name": "request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/CredentialsRequest"
+                            "$ref": "#/definitions/SignupRequest"
                         }
                     }
                 ],
@@ -548,8 +580,63 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "BlocksBody": {
+        "BlocksRequest": {
             "type": "object",
+            "properties": {
+                "channels": {
+                    "type": "string"
+                },
+                "costStructure": {
+                    "type": "string"
+                },
+                "customerSegments": {
+                    "type": "string"
+                },
+                "earlyAdopters": {
+                    "type": "string"
+                },
+                "existingAlternatives": {
+                    "type": "string"
+                },
+                "highLevelConcept": {
+                    "type": "string"
+                },
+                "keyMetrics": {
+                    "type": "string"
+                },
+                "problem": {
+                    "type": "string"
+                },
+                "revenueStreams": {
+                    "type": "string"
+                },
+                "solution": {
+                    "type": "string"
+                },
+                "unfairAdvantage": {
+                    "type": "string"
+                },
+                "uniqueValueProposition": {
+                    "type": "string"
+                }
+            }
+        },
+        "BlocksResponse": {
+            "type": "object",
+            "required": [
+                "channels",
+                "costStructure",
+                "customerSegments",
+                "earlyAdopters",
+                "existingAlternatives",
+                "highLevelConcept",
+                "keyMetrics",
+                "problem",
+                "revenueStreams",
+                "solution",
+                "unfairAdvantage",
+                "uniqueValueProposition"
+            ],
             "properties": {
                 "channels": {
                     "type": "string"
@@ -611,10 +698,15 @@ const docTemplate = `{
             ],
             "properties": {
                 "blocks": {
-                    "$ref": "#/definitions/BlocksBody"
+                    "$ref": "#/definitions/BlocksRequest"
                 },
                 "frame": {
                     "type": "string",
+                    "enum": [
+                        "walnut",
+                        "gold",
+                        "oak"
+                    ],
                     "example": "walnut"
                 },
                 "title": {
@@ -627,30 +719,35 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "blocks",
-                "created_at",
+                "createdAt",
                 "frame",
                 "id",
-                "last_opened_at",
+                "lastOpenedAt",
                 "title",
-                "updated_at"
+                "updatedAt"
             ],
             "properties": {
                 "blocks": {
-                    "$ref": "#/definitions/BlocksBody"
+                    "$ref": "#/definitions/BlocksResponse"
                 },
-                "created_at": {
+                "createdAt": {
                     "type": "string",
                     "example": "2026-12-27T19:00:00+09:00"
                 },
                 "frame": {
                     "type": "string",
+                    "enum": [
+                        "walnut",
+                        "gold",
+                        "oak"
+                    ],
                     "example": "walnut"
                 },
                 "id": {
                     "type": "string",
                     "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
                 },
-                "last_opened_at": {
+                "lastOpenedAt": {
                     "type": "string",
                     "example": "2026-12-27T19:00:00+09:00"
                 },
@@ -658,7 +755,7 @@ const docTemplate = `{
                     "type": "string",
                     "example": "My idea"
                 },
-                "updated_at": {
+                "updatedAt": {
                     "type": "string",
                     "example": "2026-12-27T19:00:00+09:00"
                 }
@@ -668,30 +765,35 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "blocks",
-                "created_at",
+                "createdAt",
                 "frame",
                 "id",
-                "last_opened_at",
+                "lastOpenedAt",
                 "title",
-                "updated_at"
+                "updatedAt"
             ],
             "properties": {
                 "blocks": {
-                    "$ref": "#/definitions/BlocksBody"
+                    "$ref": "#/definitions/BlocksResponse"
                 },
-                "created_at": {
+                "createdAt": {
                     "type": "string",
                     "example": "2026-12-27T19:00:00+09:00"
                 },
                 "frame": {
                     "type": "string",
+                    "enum": [
+                        "walnut",
+                        "gold",
+                        "oak"
+                    ],
                     "example": "walnut"
                 },
                 "id": {
                     "type": "string",
                     "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
                 },
-                "last_opened_at": {
+                "lastOpenedAt": {
                     "type": "string",
                     "example": "2026-12-27T19:00:00+09:00"
                 },
@@ -699,7 +801,7 @@ const docTemplate = `{
                     "type": "string",
                     "example": "My idea"
                 },
-                "updated_at": {
+                "updatedAt": {
                     "type": "string",
                     "example": "2026-12-27T19:00:00+09:00"
                 }
@@ -746,6 +848,28 @@ const docTemplate = `{
                 }
             }
         },
+        "MeResponse": {
+            "type": "object",
+            "required": [
+                "displayName",
+                "email",
+                "userId"
+            ],
+            "properties": {
+                "displayName": {
+                    "type": "string",
+                    "example": "Alice"
+                },
+                "email": {
+                    "type": "string",
+                    "example": "user@example.com"
+                },
+                "userId": {
+                    "type": "string",
+                    "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+                }
+            }
+        },
         "RevisionListResponse": {
             "type": "object",
             "required": [
@@ -763,11 +887,11 @@ const docTemplate = `{
         "RevisionSummaryResponse": {
             "type": "object",
             "required": [
-                "created_at",
+                "createdAt",
                 "id"
             ],
             "properties": {
-                "created_at": {
+                "createdAt": {
                     "type": "string",
                     "example": "2026-12-27T19:00:00+09:00"
                 },
@@ -780,17 +904,39 @@ const docTemplate = `{
         "SessionResponse": {
             "type": "object",
             "required": [
-                "expires_at",
-                "user_id"
+                "expiresAt",
+                "userId"
             ],
             "properties": {
-                "expires_at": {
+                "expiresAt": {
                     "type": "string",
                     "example": "2026-12-27T19:00:00+09:00"
                 },
-                "user_id": {
+                "userId": {
                     "type": "string",
                     "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+                }
+            }
+        },
+        "SignupRequest": {
+            "type": "object",
+            "required": [
+                "displayName",
+                "email",
+                "password"
+            ],
+            "properties": {
+                "displayName": {
+                    "type": "string",
+                    "example": "Alice"
+                },
+                "email": {
+                    "type": "string",
+                    "example": "user@example.com"
+                },
+                "password": {
+                    "type": "string",
+                    "example": "password123"
                 }
             }
         }

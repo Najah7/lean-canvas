@@ -1,6 +1,6 @@
 basePath: /api/v1
 definitions:
-  BlocksBody:
+  BlocksRequest:
     properties:
       channels:
         type: string
@@ -27,6 +27,46 @@ definitions:
       uniqueValueProposition:
         type: string
     type: object
+  BlocksResponse:
+    properties:
+      channels:
+        type: string
+      costStructure:
+        type: string
+      customerSegments:
+        type: string
+      earlyAdopters:
+        type: string
+      existingAlternatives:
+        type: string
+      highLevelConcept:
+        type: string
+      keyMetrics:
+        type: string
+      problem:
+        type: string
+      revenueStreams:
+        type: string
+      solution:
+        type: string
+      unfairAdvantage:
+        type: string
+      uniqueValueProposition:
+        type: string
+    required:
+    - channels
+    - costStructure
+    - customerSegments
+    - earlyAdopters
+    - existingAlternatives
+    - highLevelConcept
+    - keyMetrics
+    - problem
+    - revenueStreams
+    - solution
+    - unfairAdvantage
+    - uniqueValueProposition
+    type: object
   CanvasListResponse:
     properties:
       canvases:
@@ -39,8 +79,12 @@ definitions:
   CanvasRequest:
     properties:
       blocks:
-        $ref: '#/definitions/BlocksBody'
+        $ref: '#/definitions/BlocksRequest'
       frame:
+        enum:
+        - walnut
+        - gold
+        - oak
         example: walnut
         type: string
       title:
@@ -53,64 +97,72 @@ definitions:
   CanvasResponse:
     properties:
       blocks:
-        $ref: '#/definitions/BlocksBody'
-      created_at:
+        $ref: '#/definitions/BlocksResponse'
+      createdAt:
         example: "2026-12-27T19:00:00+09:00"
         type: string
       frame:
+        enum:
+        - walnut
+        - gold
+        - oak
         example: walnut
         type: string
       id:
         example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
         type: string
-      last_opened_at:
+      lastOpenedAt:
         example: "2026-12-27T19:00:00+09:00"
         type: string
       title:
         example: My idea
         type: string
-      updated_at:
+      updatedAt:
         example: "2026-12-27T19:00:00+09:00"
         type: string
     required:
     - blocks
-    - created_at
+    - createdAt
     - frame
     - id
-    - last_opened_at
+    - lastOpenedAt
     - title
-    - updated_at
+    - updatedAt
     type: object
   CanvasSummaryResponse:
     properties:
       blocks:
-        $ref: '#/definitions/BlocksBody'
-      created_at:
+        $ref: '#/definitions/BlocksResponse'
+      createdAt:
         example: "2026-12-27T19:00:00+09:00"
         type: string
       frame:
+        enum:
+        - walnut
+        - gold
+        - oak
         example: walnut
         type: string
       id:
         example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
         type: string
-      last_opened_at:
+      lastOpenedAt:
         example: "2026-12-27T19:00:00+09:00"
         type: string
       title:
         example: My idea
         type: string
-      updated_at:
+      updatedAt:
         example: "2026-12-27T19:00:00+09:00"
         type: string
     required:
     - blocks
-    - created_at
+    - createdAt
     - frame
     - id
-    - last_opened_at
+    - lastOpenedAt
     - title
-    - updated_at
+    - updatedAt
     type: object
   CredentialsRequest:
     properties:
@@ -140,6 +192,22 @@ definitions:
     required:
     - status
     type: object
+  MeResponse:
+    properties:
+      displayName:
+        example: Alice
+        type: string
+      email:
+        example: user@example.com
+        type: string
+      userId:
+        example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+        type: string
+    required:
+    - displayName
+    - email
+    - userId
+    type: object
   RevisionListResponse:
     properties:
       revisions:
@@ -151,27 +219,43 @@ definitions:
     type: object
   RevisionSummaryResponse:
     properties:
-      created_at:
+      createdAt:
         example: "2026-12-27T19:00:00+09:00"
         type: string
       id:
         example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
         type: string
     required:
-    - created_at
+    - createdAt
     - id
     type: object
   SessionResponse:
     properties:
-      expires_at:
+      expiresAt:
         example: "2026-12-27T19:00:00+09:00"
         type: string
-      user_id:
+      userId:
         example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
         type: string
     required:
-    - expires_at
-    - user_id
+    - expiresAt
+    - userId
+    type: object
+  SignupRequest:
+    properties:
+      displayName:
+        example: Alice
+        type: string
+      email:
+        example: user@example.com
+        type: string
+      password:
+        example: password123
+        type: string
+    required:
+    - displayName
+    - email
+    - password
     type: object
 info:
   contact: {}
@@ -485,6 +569,27 @@ paths:
       summary: Log out
       tags:
       - auth
+  /me:
+    get:
+      description: Returns the user of the session
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/MeResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Current user
+      tags:
+      - auth
   /monitor/health:
     get:
       description: Returns the health status of the server
@@ -504,12 +609,12 @@ paths:
       - application/json
       description: Creates a user and sets the session cookie
       parameters:
-      - description: Credentials
+      - description: New user
         in: body
         name: request
         required: true
         schema:
-          $ref: '#/definitions/CredentialsRequest'
+          $ref: '#/definitions/SignupRequest'
       produces:
       - application/json
       responses:
