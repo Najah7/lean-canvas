@@ -20,6 +20,8 @@ export * from './canvasSummaryResponse';
 export * from './canvasSummaryResponseFrame';
 export * from './credentialsRequest';
 export * from './errorResponse';
+export * from './getCanvasesParams';
+export * from './getCanvasesSort';
 export * from './healthResponse';
 export * from './meResponse';
 export * from './revisionListResponse';

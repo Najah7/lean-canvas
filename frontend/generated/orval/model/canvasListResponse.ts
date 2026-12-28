@@ -9,4 +9,6 @@ import type { CanvasSummaryResponse } from './canvasSummaryResponse';
 
 export interface CanvasListResponse {
   canvases: CanvasSummaryResponse[];
+  /** Left out on the last page. */
+  nextPageToken?: string;
 }

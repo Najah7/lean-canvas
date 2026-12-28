@@ -30,6 +30,7 @@ import type {
   CanvasRequest,
   CanvasResponse,
   ErrorResponse,
+  GetCanvasesParams,
   RevisionListResponse
 } from '../../model';
 
@@ -77,6 +78,11 @@ export type getCanvasesResponse200 = {
   status: 200
 }
 
+export type getCanvasesResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
 export type getCanvasesResponse401 = {
   data: ErrorResponse
   status: 401
@@ -90,25 +96,32 @@ export type getCanvasesResponse500 = {
 export type getCanvasesResponseSuccess = (getCanvasesResponse200) & {
   headers: Headers;
 };
-export type getCanvasesResponseError = (getCanvasesResponse401 | getCanvasesResponse500) & {
+export type getCanvasesResponseError = (getCanvasesResponse400 | getCanvasesResponse401 | getCanvasesResponse500) & {
   headers: Headers;
 };
 
-export const getGetCanvasesUrl = () => {
+export const getGetCanvasesUrl = (params?: GetCanvasesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/canvases`
+  return stringifiedParams.length > 0 ? `/api/v1/canvases?${stringifiedParams}` : `/api/v1/canvases`
 }
 
 /**
- * Returns the canvases of the user, most recently opened first
+ * Returns the canvases of the user a page at a time. Pass nextPageToken back as pageToken, with the same sort and q, to read the next page
  * @summary List canvases
  */
-export const getCanvases = async ( options?: RequestInit): Promise<getCanvasesResponseSuccess> => {
+export const getCanvases = async (params?: GetCanvasesParams, options?: RequestInit): Promise<getCanvasesResponseSuccess> => {
 
-  const res = await fetch(getGetCanvasesUrl(),
+  const res = await fetch(getGetCanvasesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -138,24 +151,24 @@ export const getCanvases = async ( options?: RequestInit): Promise<getCanvasesRe
 
 
 
-export const getGetCanvasesQueryKey = () => {
+export const getGetCanvasesQueryKey = (params?: GetCanvasesParams,) => {
     const queryKey = [
-    `/api/v1/canvases`
+    `/api/v1/canvases`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCanvases>>, globalThis.Error & { info?: ErrorResponse; status?: number }>;
     }
 
 
-export const getGetCanvasesQueryOptions = <TData = Awaited<ReturnType<typeof getCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCanvases>>, TError, TData>>, fetch?: RequestInit}
+export const getGetCanvasesQueryOptions = <TData = Awaited<ReturnType<typeof getCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(params?: GetCanvasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCanvases>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetCanvasesQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetCanvasesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCanvases>>> = ({ signal }) => getCanvases({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCanvases>>> = ({ signal }) => getCanvases(params, { signal, ...fetchOptions });
 
 
 
@@ -169,11 +182,11 @@ export type GetCanvasesQueryError = globalThis.Error & { info?: ErrorResponse; s
 
 
 /**
- * Returns the canvases of the user, most recently opened first
+ * Returns the canvases of the user a page at a time. Pass nextPageToken back as pageToken, with the same sort and q, to read the next page
  * @summary List canvases
  */
 export function useGetCanvases<TData = Awaited<ReturnType<typeof getCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCanvases>>, TError, TData>> & Pick<
+ params: undefined |  GetCanvasesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCanvases>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getCanvases>>,
           TError,
@@ -183,11 +196,11 @@ export function useGetCanvases<TData = Awaited<ReturnType<typeof getCanvases>>, 
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCanvases>>, TError> }
 /**
- * Returns the canvases of the user, most recently opened first
+ * Returns the canvases of the user a page at a time. Pass nextPageToken back as pageToken, with the same sort and q, to read the next page
  * @summary List canvases
  */
 export function useGetCanvases<TData = Awaited<ReturnType<typeof getCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCanvases>>, TError, TData>> & Pick<
+ params?: GetCanvasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCanvases>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getCanvases>>,
           TError,
@@ -197,23 +210,23 @@ export function useGetCanvases<TData = Awaited<ReturnType<typeof getCanvases>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCanvases>>, TError> }
 /**
- * Returns the canvases of the user, most recently opened first
+ * Returns the canvases of the user a page at a time. Pass nextPageToken back as pageToken, with the same sort and q, to read the next page
  * @summary List canvases
  */
 export function useGetCanvases<TData = Awaited<ReturnType<typeof getCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCanvases>>, TError, TData>>, fetch?: RequestInit}
+ params?: GetCanvasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCanvases>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCanvases>>, TError> }
 /**
- * Returns the canvases of the user, most recently opened first
+ * Returns the canvases of the user a page at a time. Pass nextPageToken back as pageToken, with the same sort and q, to read the next page
  * @summary List canvases
  */
 export function useGetCanvases<TData = Awaited<ReturnType<typeof getCanvases>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCanvases>>, TError, TData>>, fetch?: RequestInit}
+ params?: GetCanvasesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCanvases>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCanvases>>, TError> } {
 
-  const queryOptions = getGetCanvasesQueryOptions(options)
+  const queryOptions = getGetCanvasesQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCanvases>>, TError> };
 
