@@ -1,0 +1,55 @@
+erDiagram
+    users ||--o{ canvases : owns
+    canvases ||--o{ canvas_blocks : contains
+    canvas_block_types ||--o{ canvas_blocks : classifies
+    canvas_block_types |o--o{ canvas_block_types : "has sub field"
+    canvases ||--o{ canvas_revisions : "has history"
+    canvas_revisions ||--o{ canvas_revision_blocks : contains
+    canvas_block_types ||--o{ canvas_revision_blocks : classifies
+
+    users {
+        text id PK
+    }
+
+    canvases {
+        text id PK
+        text user_id FK
+        text title
+        text frame "walnut, gold or oak"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    canvas_blocks {
+        text canvas_id PK, FK
+        text block_type_key PK, FK
+        text content
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    canvas_revisions {
+        text id PK
+        text canvas_id FK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    canvas_revision_blocks {
+        text revision_id PK, FK
+        text block_type_key PK, FK
+        text content
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    canvas_block_types {
+        text key PK "same value as BlockKey and SubFieldKey in the frontend"
+        text parent_key FK "nullable, set only for sub fields"
+        smallint number UK "nullable, sub fields are not numbered"
+        text name
+        text prompt "nullable"
+        text guide "nullable"
+        timestamptz created_at
+        timestamptz updated_at
+    }
