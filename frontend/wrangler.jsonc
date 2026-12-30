@@ -7,7 +7,7 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "lean-canvas" }],
-  // Keep these equal to infra/cloudflare/live/frontend, because a deploy overwrites what Terraform set.
+  // Keep these equal to infra/cloudflare/web, because a deploy overwrites what Terraform set.
   "observability": { "enabled": true },
   "workers_dev": true,
   "preview_urls": false

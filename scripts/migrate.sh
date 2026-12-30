@@ -13,7 +13,7 @@ case $db in
     ;;
   neon)
     # The direct URL, because migrations take a lock that the pooler cannot hold.
-    url=$(terraform -chdir=infra/gcp/live/database output -raw database_url_direct)
+    url=$(terraform -chdir=infra/neon/database output -raw database_url_direct)
     # An empty URL would make compose fall back to the local database.
     : "${url:?no database URL in the state of the database stack}"
 
