@@ -15,3 +15,19 @@ type Blocks struct {
 	EarlyAdopters          string
 	HighLevelConcept       string
 }
+
+// A nil field is left as it is.
+type BlocksPatch struct {
+	Problem                *string
+	CustomerSegments       *string
+	UniqueValueProposition *string
+	Solution               *string
+	Channels               *string
+	RevenueStreams         *string
+	CostStructure          *string
+	KeyMetrics             *string
+	UnfairAdvantage        *string
+	ExistingAlternatives   *string
+	EarlyAdopters          *string
+	HighLevelConcept       *string
+}

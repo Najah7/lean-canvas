@@ -21,7 +21,7 @@ func (uc *UpdateCanvasUseCase) Execute(ctx context.Context, userID, canvasID str
 		if err != nil {
 			return err
 		}
-		patched, err := current.Apply(patch)
+		patched, err := current.Patch(patch)
 		if err != nil {
 			return err
 		}
