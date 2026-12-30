@@ -27,7 +27,8 @@ public/              Static assets
 ## API client
 
 - `generated/orval/` holds the React Query client of the backend. After the API changes, run `make gen/doc` in `backend/`, then `pnpm gen:api`.
-- `next.config.ts` forwards `/api/v1` to the backend at `API_ORIGIN` (default `http://localhost:8080`). It is read at build time.
+- `app/api/v1/[...path]/route.ts` forwards `/api/v1` to the backend at `API_ORIGIN` (default `http://localhost:8080`). It is read at run time.
+- In production the backend accepts only requests with an ID token. The route adds it when `WORKER_CREDENTIALS`, the service account key (JSON), is set. Leave it unset in development.
 - Call the backend only through it, from the [API layer](features/AGENTS.md#api-layer) of a component. A response with an error status is thrown, with the body in `error.info`.
 
 ## Forms
