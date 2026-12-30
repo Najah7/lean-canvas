@@ -26,7 +26,7 @@ func TestUpdateCanvas(t *testing.T) {
 			name:            "changed blocks make a revision",
 			input:           updateInput{userID: "user-id", problem: &newText},
 			outputTitle:     "old",
-			outputRevisions: []Revision{{ID: "id-1", CanvasID: "canvas-id", Blocks: Blocks{Problem: "new"}}},
+			outputRevisions: []Revision{{ID: "id-1", CanvasID: "canvas-id", Blocks: Blocks{Problem: "new"}, Title: "old", Frame: FrameOak}},
 		},
 		{
 			name:        "same blocks make no revision",

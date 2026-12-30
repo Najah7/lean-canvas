@@ -13,7 +13,8 @@ import (
 const createRatelimitIPBucketIfAbsent = `-- name: CreateRatelimitIPBucketIfAbsent :exec
 INSERT INTO ratelimit_ip_buckets (
     ip_address,
-    endpoint,
+    method,
+    path,
     request_count,
     expire_at
 )
@@ -21,14 +22,16 @@ VALUES (
     $1,
     $2,
     $3,
-    $4
+    $4,
+    $5
 )
-ON CONFLICT (ip_address, endpoint) DO NOTHING
+ON CONFLICT (ip_address, method, path) DO NOTHING
 `
 
 type CreateRatelimitIPBucketIfAbsentParams struct {
 	IpAddress    string
-	Endpoint     string
+	Method       string
+	Path         string
 	RequestCount int32
 	ExpireAt     time.Time
 }
@@ -36,7 +39,8 @@ type CreateRatelimitIPBucketIfAbsentParams struct {
 func (q *Queries) CreateRatelimitIPBucketIfAbsent(ctx context.Context, arg CreateRatelimitIPBucketIfAbsentParams) error {
 	_, err := q.db.Exec(ctx, createRatelimitIPBucketIfAbsent,
 		arg.IpAddress,
-		arg.Endpoint,
+		arg.Method,
+		arg.Path,
 		arg.RequestCount,
 		arg.ExpireAt,
 	)
@@ -48,14 +52,16 @@ UPDATE ratelimit_ip_buckets
 SET request_count = $1,
     expire_at = $2
 WHERE ip_address = $3
-  AND endpoint = $4
+  AND method = $4
+  AND path = $5
 `
 
 type UpdateRatelimitIPBucketParams struct {
 	RequestCount int32
 	ExpireAt     time.Time
 	IpAddress    string
-	Endpoint     string
+	Method       string
+	Path         string
 }
 
 func (q *Queries) UpdateRatelimitIPBucket(ctx context.Context, arg UpdateRatelimitIPBucketParams) error {
@@ -63,7 +69,8 @@ func (q *Queries) UpdateRatelimitIPBucket(ctx context.Context, arg UpdateRatelim
 		arg.RequestCount,
 		arg.ExpireAt,
 		arg.IpAddress,
-		arg.Endpoint,
+		arg.Method,
+		arg.Path,
 	)
 	return err
 }

@@ -25,7 +25,7 @@ type Querier interface {
 	GetCanvasByShareToken(ctx context.Context, shareToken string) (GetCanvasByShareTokenRow, error)
 	GetCanvasRevision(ctx context.Context, id string) (GetCanvasRevisionRow, error)
 	GetDeletedCanvas(ctx context.Context, arg GetDeletedCanvasParams) (GetDeletedCanvasRow, error)
-	GetRatelimit(ctx context.Context, endpoint string) (GetRatelimitRow, error)
+	GetRatelimit(ctx context.Context, arg GetRatelimitParams) (GetRatelimitRow, error)
 	GetRatelimitBucket(ctx context.Context, arg GetRatelimitBucketParams) (GetRatelimitBucketRow, error)
 	GetRatelimitIPBucket(ctx context.Context, arg GetRatelimitIPBucketParams) (GetRatelimitIPBucketRow, error)
 	// Expired sessions are returned too, so that the caller can delete them.
@@ -35,6 +35,7 @@ type Querier interface {
 	ListCanvasBlockTypes(ctx context.Context) ([]ListCanvasBlockTypesRow, error)
 	ListCanvasBlocksByCanvasID(ctx context.Context, canvasID string) ([]ListCanvasBlocksByCanvasIDRow, error)
 	ListCanvasBlocksByCanvasIDs(ctx context.Context, canvasIds []string) ([]ListCanvasBlocksByCanvasIDsRow, error)
+	ListCanvasRevisionBlocksByCanvasID(ctx context.Context, canvasID string) ([]ListCanvasRevisionBlocksByCanvasIDRow, error)
 	ListCanvasRevisionBlocksByRevisionID(ctx context.Context, revisionID string) ([]ListCanvasRevisionBlocksByRevisionIDRow, error)
 	ListCanvasRevisionsByCanvasID(ctx context.Context, canvasID string) ([]ListCanvasRevisionsByCanvasIDRow, error)
 	ListCanvasesByLastOpened(ctx context.Context, arg ListCanvasesByLastOpenedParams) ([]ListCanvasesByLastOpenedRow, error)

@@ -353,6 +353,63 @@
                 }
             }
         },
+        "/canvases/{canvas_id}/revisions/{revision_id}:revert": {
+            "post": {
+                "description": "Writes the revision back to the canvas and adds the result as the newest revision. The content before it is kept as a revision",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "canvas"
+                ],
+                "summary": "Revert a canvas to a revision",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Canvas ID",
+                        "name": "canvas_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Revision ID",
+                        "name": "revision_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/canvases/{canvas_id}:open": {
             "post": {
                 "description": "Returns a canvas and records that it was opened",
@@ -1155,6 +1212,50 @@
                 }
             }
         },
+        "RevisionListItemResponse": {
+            "type": "object",
+            "required": [
+                "blocks",
+                "createdAt",
+                "frame",
+                "id",
+                "title"
+            ],
+            "properties": {
+                "blocks": {
+                    "$ref": "#/definitions/BlocksResponse"
+                },
+                "createdAt": {
+                    "type": "string",
+                    "example": "2026-12-27T19:00:00+09:00"
+                },
+                "frame": {
+                    "type": "string",
+                    "enum": [
+                        "walnut",
+                        "gold",
+                        "oak"
+                    ],
+                    "example": "walnut"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+                },
+                "restoredFrom": {
+                    "description": "Set on the revision a revert made.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/RevisionOriginResponse"
+                        }
+                    ]
+                },
+                "title": {
+                    "type": "string",
+                    "example": "My idea"
+                }
+            }
+        },
         "RevisionListResponse": {
             "type": "object",
             "required": [
@@ -1164,23 +1265,23 @@
                 "revisions": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/RevisionSummaryResponse"
+                        "$ref": "#/definitions/RevisionListItemResponse"
                     }
                 }
             }
         },
-        "RevisionSummaryResponse": {
+        "RevisionOriginResponse": {
             "type": "object",
             "required": [
                 "createdAt",
-                "id"
+                "revisionId"
             ],
             "properties": {
                 "createdAt": {
                     "type": "string",
                     "example": "2026-12-27T19:00:00+09:00"
                 },
-                "id": {
+                "revisionId": {
                     "type": "string",
                     "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
                 }

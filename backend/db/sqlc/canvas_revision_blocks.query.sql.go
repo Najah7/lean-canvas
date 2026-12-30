@@ -9,6 +9,39 @@ import (
 	"context"
 )
 
+const listCanvasRevisionBlocksByCanvasID = `-- name: ListCanvasRevisionBlocksByCanvasID :many
+SELECT block.revision_id, block.block_type_key, block.content
+FROM canvas_revision_blocks AS block
+JOIN canvas_revisions AS revision ON revision.id = block.revision_id
+WHERE revision.canvas_id = $1
+`
+
+type ListCanvasRevisionBlocksByCanvasIDRow struct {
+	RevisionID   string
+	BlockTypeKey string
+	Content      string
+}
+
+func (q *Queries) ListCanvasRevisionBlocksByCanvasID(ctx context.Context, canvasID string) ([]ListCanvasRevisionBlocksByCanvasIDRow, error) {
+	rows, err := q.db.Query(ctx, listCanvasRevisionBlocksByCanvasID, canvasID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListCanvasRevisionBlocksByCanvasIDRow{}
+	for rows.Next() {
+		var i ListCanvasRevisionBlocksByCanvasIDRow
+		if err := rows.Scan(&i.RevisionID, &i.BlockTypeKey, &i.Content); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listCanvasRevisionBlocksByRevisionID = `-- name: ListCanvasRevisionBlocksByRevisionID :many
 SELECT revision_id, block_type_key, content
 FROM canvas_revision_blocks

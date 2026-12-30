@@ -40,10 +40,13 @@ type CanvasBlockType struct {
 }
 
 type CanvasRevision struct {
-	ID        string
-	CanvasID  string
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	ID             string
+	CanvasID       string
+	Title          string
+	Frame          string
+	RestoredFromID *string
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
 }
 
 type CanvasRevisionBlock struct {
@@ -55,7 +58,8 @@ type CanvasRevisionBlock struct {
 }
 
 type Ratelimit struct {
-	Endpoint      string
+	Method        string
+	Path          string
 	WindowSeconds int32
 	MaxRequests   int32
 	CreatedAt     time.Time
@@ -64,7 +68,8 @@ type Ratelimit struct {
 
 type RatelimitBucket struct {
 	UserID       string
-	Endpoint     string
+	Method       string
+	Path         string
 	RequestCount int32
 	ExpireAt     time.Time
 	CreatedAt    time.Time
@@ -73,7 +78,8 @@ type RatelimitBucket struct {
 
 type RatelimitIpBucket struct {
 	IpAddress    string
-	Endpoint     string
+	Method       string
+	Path         string
 	RequestCount int32
 	ExpireAt     time.Time
 	CreatedAt    time.Time

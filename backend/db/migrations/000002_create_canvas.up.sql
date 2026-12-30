@@ -34,10 +34,14 @@ CREATE TABLE canvas_blocks (
 );
 
 CREATE TABLE canvas_revisions (
-    id         text        PRIMARY KEY,
-    canvas_id  text        NOT NULL REFERENCES canvases (id) ON DELETE CASCADE,
-    created_at timestamptz NOT NULL DEFAULT now(),
-    updated_at timestamptz NOT NULL DEFAULT now()
+    id               text        PRIMARY KEY,
+    canvas_id        text        NOT NULL REFERENCES canvases (id) ON DELETE CASCADE,
+    title            text        NOT NULL,
+    frame            text        NOT NULL CHECK (frame IN ('walnut', 'gold', 'oak')),
+    -- Set on the revision a revert made.
+    restored_from_id text        REFERENCES canvas_revisions (id) ON DELETE SET NULL,
+    created_at       timestamptz NOT NULL DEFAULT now(),
+    updated_at       timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE canvas_revision_blocks (

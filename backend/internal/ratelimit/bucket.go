@@ -4,7 +4,7 @@ import "time"
 
 type Bucket struct {
 	Subject      string
-	Endpoint     string
+	Endpoint     Endpoint
 	RequestCount int
 	ExpireAt     time.Time
 }

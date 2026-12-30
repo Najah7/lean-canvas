@@ -10,7 +10,7 @@ func NewListRevisionsUseCase(store Store) *ListRevisionsUseCase {
 	return &ListRevisionsUseCase{store: store}
 }
 
-func (uc *ListRevisionsUseCase) Execute(ctx context.Context, userID, canvasID string) ([]RevisionSummary, error) {
+func (uc *ListRevisionsUseCase) Execute(ctx context.Context, userID, canvasID string) ([]Revision, error) {
 	if _, err := uc.store.Canvases().FindByID(ctx, canvasID, userID); err != nil {
 		return nil, err
 	}

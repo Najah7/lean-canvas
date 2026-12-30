@@ -13,18 +13,30 @@ import (
 const createCanvasRevision = `-- name: CreateCanvasRevision :one
 INSERT INTO canvas_revisions (
     id,
-    canvas_id
+    canvas_id,
+    title,
+    frame,
+    restored_from_id,
+    created_at
 )
 VALUES (
     $1,
-    $2
+    $2,
+    $3,
+    $4,
+    $5,
+    -- now() is the same throughout a transaction, and restoring saves two revisions in one.
+    clock_timestamp()
 )
 RETURNING id, canvas_id, created_at
 `
 
 type CreateCanvasRevisionParams struct {
-	ID       string
-	CanvasID string
+	ID             string
+	CanvasID       string
+	Title          string
+	Frame          string
+	RestoredFromID *string
 }
 
 type CreateCanvasRevisionRow struct {
@@ -34,7 +46,13 @@ type CreateCanvasRevisionRow struct {
 }
 
 func (q *Queries) CreateCanvasRevision(ctx context.Context, arg CreateCanvasRevisionParams) (CreateCanvasRevisionRow, error) {
-	row := q.db.QueryRow(ctx, createCanvasRevision, arg.ID, arg.CanvasID)
+	row := q.db.QueryRow(ctx, createCanvasRevision,
+		arg.ID,
+		arg.CanvasID,
+		arg.Title,
+		arg.Frame,
+		arg.RestoredFromID,
+	)
 	var i CreateCanvasRevisionRow
 	err := row.Scan(&i.ID, &i.CanvasID, &i.CreatedAt)
 	return i, err

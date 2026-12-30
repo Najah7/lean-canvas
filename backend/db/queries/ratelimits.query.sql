@@ -1,4 +1,5 @@
 -- name: GetRatelimit :one
-SELECT endpoint, window_seconds, max_requests
+SELECT method, path, window_seconds, max_requests
 FROM ratelimits
-WHERE endpoint = @endpoint;
+WHERE method = @method
+  AND path = @path;

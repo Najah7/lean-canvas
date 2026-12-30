@@ -9,13 +9,13 @@ type fakeBucketRepository struct {
 	buckets []Bucket
 }
 
-func (r *fakeBucketRepository) index(subject, endpoint string) int {
+func (r *fakeBucketRepository) index(subject string, endpoint Endpoint) int {
 	return slices.IndexFunc(r.buckets, func(b Bucket) bool {
 		return b.Subject == subject && b.Endpoint == endpoint
 	})
 }
 
-func (r *fakeBucketRepository) FindBySubject(_ context.Context, subject, endpoint string) (Bucket, error) {
+func (r *fakeBucketRepository) FindBySubject(_ context.Context, subject string, endpoint Endpoint) (Bucket, error) {
 	i := r.index(subject, endpoint)
 	if i < 0 {
 		return Bucket{}, ErrBucketNotFound
@@ -30,7 +30,7 @@ func (r *fakeBucketRepository) SaveIfAbsent(_ context.Context, bucket Bucket) er
 	return nil
 }
 
-func (r *fakeBucketRepository) Lock(context.Context, string, string) error { return nil }
+func (r *fakeBucketRepository) Lock(context.Context, string, Endpoint) error { return nil }
 
 func (r *fakeBucketRepository) Replace(_ context.Context, bucket Bucket) error {
 	r.buckets[r.index(bucket.Subject, bucket.Endpoint)] = bucket

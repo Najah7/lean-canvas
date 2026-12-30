@@ -13,8 +13,8 @@ type ratelimitBucketRepository struct {
 	queries *db.Queries
 }
 
-func (r *ratelimitBucketRepository) FindBySubject(ctx context.Context, userID, endpoint string) (ratelimit.Bucket, error) {
-	row, err := r.queries.GetRatelimitBucket(ctx, db.GetRatelimitBucketParams{UserID: userID, Endpoint: endpoint})
+func (r *ratelimitBucketRepository) FindBySubject(ctx context.Context, userID string, endpoint ratelimit.Endpoint) (ratelimit.Bucket, error) {
+	row, err := r.queries.GetRatelimitBucket(ctx, db.GetRatelimitBucketParams{UserID: userID, Method: endpoint.Method, Path: endpoint.Path})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ratelimit.Bucket{}, ratelimit.ErrBucketNotFound
 	}
@@ -24,7 +24,7 @@ func (r *ratelimitBucketRepository) FindBySubject(ctx context.Context, userID, e
 
 	return ratelimit.Bucket{
 		Subject:      row.UserID,
-		Endpoint:     row.Endpoint,
+		Endpoint:     ratelimit.Endpoint{Method: row.Method, Path: row.Path},
 		RequestCount: int(row.RequestCount),
 		ExpireAt:     row.ExpireAt,
 	}, nil
@@ -33,14 +33,15 @@ func (r *ratelimitBucketRepository) FindBySubject(ctx context.Context, userID, e
 func (r *ratelimitBucketRepository) SaveIfAbsent(ctx context.Context, bucket ratelimit.Bucket) error {
 	return r.queries.CreateRatelimitBucketIfAbsent(ctx, db.CreateRatelimitBucketIfAbsentParams{
 		UserID:       bucket.Subject,
-		Endpoint:     bucket.Endpoint,
+		Method:       bucket.Endpoint.Method,
+		Path:         bucket.Endpoint.Path,
 		RequestCount: int32(bucket.RequestCount),
 		ExpireAt:     bucket.ExpireAt,
 	})
 }
 
-func (r *ratelimitBucketRepository) Lock(ctx context.Context, userID, endpoint string) error {
-	_, err := r.queries.LockRatelimitBucket(ctx, db.LockRatelimitBucketParams{UserID: userID, Endpoint: endpoint})
+func (r *ratelimitBucketRepository) Lock(ctx context.Context, userID string, endpoint ratelimit.Endpoint) error {
+	_, err := r.queries.LockRatelimitBucket(ctx, db.LockRatelimitBucketParams{UserID: userID, Method: endpoint.Method, Path: endpoint.Path})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ratelimit.ErrBucketNotFound
 	}
@@ -50,7 +51,8 @@ func (r *ratelimitBucketRepository) Lock(ctx context.Context, userID, endpoint s
 func (r *ratelimitBucketRepository) Replace(ctx context.Context, bucket ratelimit.Bucket) error {
 	return r.queries.UpdateRatelimitBucket(ctx, db.UpdateRatelimitBucketParams{
 		UserID:       bucket.Subject,
-		Endpoint:     bucket.Endpoint,
+		Method:       bucket.Endpoint.Method,
+		Path:         bucket.Endpoint.Path,
 		RequestCount: int32(bucket.RequestCount),
 		ExpireAt:     bucket.ExpireAt,
 	})

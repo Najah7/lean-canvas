@@ -56,6 +56,11 @@ func (c Canvas) Patch(p CanvasPatch) (Canvas, error) {
 	return c, nil
 }
 
+func (c Canvas) RevertTo(r Revision) Canvas {
+	c.Title, c.Frame, c.Blocks = r.Title, r.Frame, r.Blocks
+	return c
+}
+
 func patch(field, to *string) {
 	if to != nil {
 		*field = *to

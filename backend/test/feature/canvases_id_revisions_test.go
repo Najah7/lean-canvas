@@ -16,7 +16,7 @@ func TestListRevisions(t *testing.T) {
 		{
 			name:   "listed",
 			input:  testutil.Request{Method: http.MethodGet, Path: "/api/v1/canvases/canvas-id/revisions", Body: ``},
-			output: testutil.Response{Status: http.StatusOK, Body: `{"revisions": [{"id": "revision-id", "createdAt": "<time>"}]}`},
+			output: testutil.Response{Status: http.StatusOK, Body: `{"revisions": [{"id": "revision-id", "createdAt": "<time>", "title": "My idea", "frame": "oak", "blocks": {"problem": "old", "customerSegments": "", "uniqueValueProposition": "", "solution": "", "channels": "", "revenueStreams": "", "costStructure": "", "keyMetrics": "", "unfairAdvantage": "", "existingAlternatives": "", "earlyAdopters": "", "highLevelConcept": ""}}]}`},
 		},
 	}
 

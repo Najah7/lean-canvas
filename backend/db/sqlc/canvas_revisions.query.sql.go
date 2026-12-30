@@ -11,35 +11,55 @@ import (
 )
 
 const getCanvasRevision = `-- name: GetCanvasRevision :one
-SELECT id, canvas_id, created_at
-FROM canvas_revisions
-WHERE id = $1
+SELECT revision.id, revision.canvas_id, revision.title, revision.frame, revision.created_at,
+    source.id AS restored_from_id, source.created_at AS restored_from_created_at
+FROM canvas_revisions AS revision
+LEFT JOIN canvas_revisions AS source ON source.id = revision.restored_from_id
+WHERE revision.id = $1
 `
 
 type GetCanvasRevisionRow struct {
-	ID        string
-	CanvasID  string
-	CreatedAt time.Time
+	ID                    string
+	CanvasID              string
+	Title                 string
+	Frame                 string
+	CreatedAt             time.Time
+	RestoredFromID        *string
+	RestoredFromCreatedAt *time.Time
 }
 
 func (q *Queries) GetCanvasRevision(ctx context.Context, id string) (GetCanvasRevisionRow, error) {
 	row := q.db.QueryRow(ctx, getCanvasRevision, id)
 	var i GetCanvasRevisionRow
-	err := row.Scan(&i.ID, &i.CanvasID, &i.CreatedAt)
+	err := row.Scan(
+		&i.ID,
+		&i.CanvasID,
+		&i.Title,
+		&i.Frame,
+		&i.CreatedAt,
+		&i.RestoredFromID,
+		&i.RestoredFromCreatedAt,
+	)
 	return i, err
 }
 
 const listCanvasRevisionsByCanvasID = `-- name: ListCanvasRevisionsByCanvasID :many
-SELECT id, canvas_id, created_at
-FROM canvas_revisions
-WHERE canvas_id = $1
-ORDER BY created_at DESC, id DESC
+SELECT revision.id, revision.canvas_id, revision.title, revision.frame, revision.created_at,
+    source.id AS restored_from_id, source.created_at AS restored_from_created_at
+FROM canvas_revisions AS revision
+LEFT JOIN canvas_revisions AS source ON source.id = revision.restored_from_id
+WHERE revision.canvas_id = $1
+ORDER BY revision.created_at DESC, revision.id DESC
 `
 
 type ListCanvasRevisionsByCanvasIDRow struct {
-	ID        string
-	CanvasID  string
-	CreatedAt time.Time
+	ID                    string
+	CanvasID              string
+	Title                 string
+	Frame                 string
+	CreatedAt             time.Time
+	RestoredFromID        *string
+	RestoredFromCreatedAt *time.Time
 }
 
 func (q *Queries) ListCanvasRevisionsByCanvasID(ctx context.Context, canvasID string) ([]ListCanvasRevisionsByCanvasIDRow, error) {
@@ -51,7 +71,15 @@ func (q *Queries) ListCanvasRevisionsByCanvasID(ctx context.Context, canvasID st
 	items := []ListCanvasRevisionsByCanvasIDRow{}
 	for rows.Next() {
 		var i ListCanvasRevisionsByCanvasIDRow
-		if err := rows.Scan(&i.ID, &i.CanvasID, &i.CreatedAt); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.CanvasID,
+			&i.Title,
+			&i.Frame,
+			&i.CreatedAt,
+			&i.RestoredFromID,
+			&i.RestoredFromCreatedAt,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

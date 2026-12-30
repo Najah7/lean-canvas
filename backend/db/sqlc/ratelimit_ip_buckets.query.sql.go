@@ -11,30 +11,34 @@ import (
 )
 
 const getRatelimitIPBucket = `-- name: GetRatelimitIPBucket :one
-SELECT ip_address, endpoint, request_count, expire_at
+SELECT ip_address, method, path, request_count, expire_at
 FROM ratelimit_ip_buckets
 WHERE ip_address = $1
-  AND endpoint = $2
+  AND method = $2
+  AND path = $3
 `
 
 type GetRatelimitIPBucketParams struct {
 	IpAddress string
-	Endpoint  string
+	Method    string
+	Path      string
 }
 
 type GetRatelimitIPBucketRow struct {
 	IpAddress    string
-	Endpoint     string
+	Method       string
+	Path         string
 	RequestCount int32
 	ExpireAt     time.Time
 }
 
 func (q *Queries) GetRatelimitIPBucket(ctx context.Context, arg GetRatelimitIPBucketParams) (GetRatelimitIPBucketRow, error) {
-	row := q.db.QueryRow(ctx, getRatelimitIPBucket, arg.IpAddress, arg.Endpoint)
+	row := q.db.QueryRow(ctx, getRatelimitIPBucket, arg.IpAddress, arg.Method, arg.Path)
 	var i GetRatelimitIPBucketRow
 	err := row.Scan(
 		&i.IpAddress,
-		&i.Endpoint,
+		&i.Method,
+		&i.Path,
 		&i.RequestCount,
 		&i.ExpireAt,
 	)
@@ -45,17 +49,19 @@ const lockRatelimitIPBucket = `-- name: LockRatelimitIPBucket :one
 SELECT ip_address
 FROM ratelimit_ip_buckets
 WHERE ip_address = $1
-  AND endpoint = $2
+  AND method = $2
+  AND path = $3
 FOR UPDATE
 `
 
 type LockRatelimitIPBucketParams struct {
 	IpAddress string
-	Endpoint  string
+	Method    string
+	Path      string
 }
 
 func (q *Queries) LockRatelimitIPBucket(ctx context.Context, arg LockRatelimitIPBucketParams) (string, error) {
-	row := q.db.QueryRow(ctx, lockRatelimitIPBucket, arg.IpAddress, arg.Endpoint)
+	row := q.db.QueryRow(ctx, lockRatelimitIPBucket, arg.IpAddress, arg.Method, arg.Path)
 	var ip_address string
 	err := row.Scan(&ip_address)
 	return ip_address, err

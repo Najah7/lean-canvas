@@ -18,14 +18,15 @@ func (r *fakeRevisionRepository) FindByID(_ context.Context, revisionID string) 
 	return r.revisions[i], nil
 }
 
-func (r *fakeRevisionRepository) FindByCanvasID(_ context.Context, canvasID string) ([]RevisionSummary, error) {
-	summaries := []RevisionSummary{}
-	for _, revision := range r.revisions {
+// The fake keeps the oldest first, as they were saved.
+func (r *fakeRevisionRepository) FindByCanvasID(_ context.Context, canvasID string) ([]Revision, error) {
+	found := []Revision{}
+	for _, revision := range slices.Backward(r.revisions) {
 		if revision.CanvasID == canvasID {
-			summaries = append(summaries, RevisionSummary{ID: revision.ID})
+			found = append(found, revision)
 		}
 	}
-	return summaries, nil
+	return found, nil
 }
 
 func (r *fakeRevisionRepository) Save(_ context.Context, revision Revision) error {

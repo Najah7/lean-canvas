@@ -13,14 +13,14 @@ type Store interface {
 }
 
 type RatelimitRepository interface {
-	FindByEndpoint(ctx context.Context, endpoint string) (Ratelimit, error)
+	FindByEndpoint(ctx context.Context, endpoint Endpoint) (Ratelimit, error)
 }
 
 type BucketRepository interface {
-	FindBySubject(ctx context.Context, subject, endpoint string) (Bucket, error)
+	FindBySubject(ctx context.Context, subject string, endpoint Endpoint) (Bucket, error)
 	// Keeps the stored bucket if there is one. A row has to exist before it can be locked.
 	SaveIfAbsent(ctx context.Context, bucket Bucket) error
 	// Keeps others from counting on the bucket until the transaction ends.
-	Lock(ctx context.Context, subject, endpoint string) error
+	Lock(ctx context.Context, subject string, endpoint Endpoint) error
 	Replace(ctx context.Context, bucket Bucket) error
 }

@@ -21,7 +21,7 @@ func TestCreateCanvas(t *testing.T) {
 			name:            "canvas and first revision",
 			input:           Blocks{Problem: "p"},
 			outputCanvases:  1,
-			outputRevisions: []Revision{{ID: "id-2", CanvasID: "id-1", Blocks: Blocks{Problem: "p"}}},
+			outputRevisions: []Revision{{ID: "id-2", CanvasID: "id-1", Blocks: Blocks{Problem: "p"}, Title: "title", Frame: FrameOak}},
 		},
 		{
 			name:            "revision cannot be saved",

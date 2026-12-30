@@ -28,16 +28,16 @@ func NewGetRevisionHandler(useCase *canvas.GetRevisionUseCase, params URLParams)
 
 // No swag annotations, because swag cannot parse a route containing "@". GetCanvasHandler describes it instead.
 func (h *GetRevisionHandler) Handle(w http.ResponseWriter, r *http.Request) {
-	current, revision, err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID"), h.params.Get(r, "revisionID"))
+	revision, err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID"), h.params.Get(r, "revisionID"))
 	if err != nil {
 		writeCanvasError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, RevisionResponse{
-		ID:         current.ID,
+		ID:         revision.CanvasID,
 		RevisionID: revision.ID,
-		Title:      current.Title,
-		Frame:      string(current.Frame),
+		Title:      revision.Title,
+		Frame:      string(revision.Frame),
 		Blocks:     BlocksResponse(revision.Blocks),
 		CreatedAt:  revision.CreatedAt,
 	})

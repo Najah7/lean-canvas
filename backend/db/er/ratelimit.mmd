@@ -8,7 +8,8 @@ erDiagram
     }
 
     ratelimits {
-        text endpoint PK "method and route"
+        text method PK
+        text path PK "route without /api/v1"
         integer window_seconds
         integer max_requests
         timestamptz created_at
@@ -17,7 +18,8 @@ erDiagram
 
     ratelimit_buckets {
         text user_id PK, FK
-        text endpoint PK, FK
+        text method PK, FK
+        text path PK, FK
         integer request_count
         timestamptz expire_at "end of the counted window"
         timestamptz created_at
@@ -26,7 +28,8 @@ erDiagram
 
     ratelimit_ip_buckets {
         text ip_address PK
-        text endpoint PK, FK
+        text method PK, FK
+        text path PK, FK
         integer request_count
         timestamptz expire_at "end of the counted window"
         timestamptz created_at

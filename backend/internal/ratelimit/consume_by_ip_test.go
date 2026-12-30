@@ -10,14 +10,14 @@ import (
 func TestConsumeByIPLimitsEachAddress(t *testing.T) {
 	// Arrange
 	store := &fakeStore{ratelimits: fakeRatelimitRepository{ratelimits: []Ratelimit{
-		{Endpoint: "POST /a", Window: time.Hour, MaxRequests: 1},
+		{Endpoint: Endpoint{Method: "POST", Path: "/a"}, Window: time.Hour, MaxRequests: 1},
 	}}}
 	sut := NewConsumeByIPUseCase(store)
 
 	// Act
-	_, first := sut.Execute(context.Background(), "192.0.2.1", "POST /a")
-	_, second := sut.Execute(context.Background(), "192.0.2.1", "POST /a")
-	_, otherAddress := sut.Execute(context.Background(), "192.0.2.2", "POST /a")
+	_, first := sut.Execute(context.Background(), "192.0.2.1", Endpoint{Method: "POST", Path: "/a"})
+	_, second := sut.Execute(context.Background(), "192.0.2.1", Endpoint{Method: "POST", Path: "/a"})
+	_, otherAddress := sut.Execute(context.Background(), "192.0.2.2", Endpoint{Method: "POST", Path: "/a"})
 
 	// Assert
 	if first != nil || otherAddress != nil {

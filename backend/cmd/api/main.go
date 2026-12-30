@@ -42,10 +42,13 @@ func main() {
 	log.Print(http.ListenAndServe(":"+conf.Server.Port, r))
 }
 
+const basePath = "/api/v1"
+
 func newRouter(authStore auth.Store, canvasStore canvas.Store, ratelimitStore ratelimit.Store, idGenerator auth.IDGenerator, hasher auth.PasswordHasher, params rest.URLParams, database rest.Pinger) http.Handler {
 	authenticate := middleware.NewAuthenticator(auth.NewVerifySessionUseCase(authStore), rest.WriteError, rest.WriteInternalError)
-	userRateLimiter := middleware.NewRateLimiter(ratelimit.NewConsumeByUserUseCase(ratelimitStore), middleware.UserID, rest.WriteError, rest.WriteInternalError)
-	ipRateLimiter := middleware.NewRateLimiter(ratelimit.NewConsumeByIPUseCase(ratelimitStore), middleware.ClientIP, rest.WriteError, rest.WriteInternalError)
+	routePattern := chi.RoutePattern{BasePath: basePath}
+	userRateLimiter := middleware.NewRateLimiter(ratelimit.NewConsumeByUserUseCase(ratelimitStore), middleware.UserID, routePattern.Get, rest.WriteError, rest.WriteInternalError)
+	ipRateLimiter := middleware.NewRateLimiter(ratelimit.NewConsumeByIPUseCase(ratelimitStore), middleware.ClientIP, routePattern.Get, rest.WriteError, rest.WriteInternalError)
 
 	signup := rest.NewSignupHandler(auth.NewSignupUseCase(authStore, idGenerator, hasher))
 	login := rest.NewLoginHandler(auth.NewLoginUseCase(authStore, idGenerator, hasher))
@@ -62,6 +65,7 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, ratelimitStore ra
 	getSharedCanvas := rest.NewGetSharedCanvasHandler(canvas.NewGetSharedCanvasUseCase(canvasStore))
 	listRevisions := rest.NewListRevisionsHandler(canvas.NewListRevisionsUseCase(canvasStore), params)
 	getRevision := rest.NewGetRevisionHandler(canvas.NewGetRevisionUseCase(canvasStore), params)
+	revertCanvas := rest.NewRevertCanvasHandler(canvas.NewRevertCanvasUseCase(canvasStore, idGenerator), params)
 
 	openCanvas := rest.NewOpenCanvasHandler(canvas.NewOpenCanvasUseCase(canvasStore), params)
 	restoreCanvas := rest.NewRestoreCanvasHandler(canvas.NewRestoreCanvasUseCase(canvasStore), params)
@@ -69,9 +73,9 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, ratelimitStore ra
 	monitorDatabase := rest.NewMonitorDatabaseHandler(database)
 
 	r := chi.NewRouter()
-	r.Route("/api/v1", func(r *chi.Router) {
-		r.With(ipRateLimiter.Limit("POST /signup")).Post("/signup", signup.Handle)
-		r.With(ipRateLimiter.Limit("POST /login")).Post("/login", login.Handle)
+	r.Route(basePath, func(r *chi.Router) {
+		r.With(ipRateLimiter.Limit).Post("/signup", signup.Handle)
+		r.With(ipRateLimiter.Limit).Post("/login", login.Handle)
 		r.Post("/logout", logout.Handle)
 
 		r.Route("/me", func(r *chi.Router) {
@@ -81,16 +85,17 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, ratelimitStore ra
 
 		r.Route("/canvases", func(r *chi.Router) {
 			r.Use(authenticate.Middleware)
-			r.With(userRateLimiter.Limit("POST /canvases")).Post("/", createCanvas.Handle)
+			r.With(userRateLimiter.Limit).Post("/", createCanvas.Handle)
 			r.Get("/", listCanvases.Handle)
 			r.Get("/{canvasID}", getCanvas.Handle)
-			r.With(userRateLimiter.Limit("PATCH /canvases/{canvasID}")).Patch("/{canvasID}", updateCanvas.Handle)
+			r.With(userRateLimiter.Limit).Patch("/{canvasID}", updateCanvas.Handle)
 			r.Delete("/{canvasID}", deleteCanvas.Handle)
 			r.Post("/{canvasID}:open", openCanvas.Handle)
 			r.Post("/{canvasID}:restore", restoreCanvas.Handle)
 			r.Post("/{canvasID}:share", shareCanvas.Handle)
 			r.Post("/{canvasID}:unshare", unshareCanvas.Handle)
 			r.Get("/{canvasID}/revisions", listRevisions.Handle)
+			r.With(userRateLimiter.Limit).Post("/{canvasID}/revisions/{revisionID}:revert", revertCanvas.Handle)
 			r.Get("/{canvasID}@{revisionID}", getRevision.Handle)
 		})
 

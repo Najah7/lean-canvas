@@ -11,30 +11,34 @@ import (
 )
 
 const getRatelimitBucket = `-- name: GetRatelimitBucket :one
-SELECT user_id, endpoint, request_count, expire_at
+SELECT user_id, method, path, request_count, expire_at
 FROM ratelimit_buckets
 WHERE user_id = $1
-  AND endpoint = $2
+  AND method = $2
+  AND path = $3
 `
 
 type GetRatelimitBucketParams struct {
-	UserID   string
-	Endpoint string
+	UserID string
+	Method string
+	Path   string
 }
 
 type GetRatelimitBucketRow struct {
 	UserID       string
-	Endpoint     string
+	Method       string
+	Path         string
 	RequestCount int32
 	ExpireAt     time.Time
 }
 
 func (q *Queries) GetRatelimitBucket(ctx context.Context, arg GetRatelimitBucketParams) (GetRatelimitBucketRow, error) {
-	row := q.db.QueryRow(ctx, getRatelimitBucket, arg.UserID, arg.Endpoint)
+	row := q.db.QueryRow(ctx, getRatelimitBucket, arg.UserID, arg.Method, arg.Path)
 	var i GetRatelimitBucketRow
 	err := row.Scan(
 		&i.UserID,
-		&i.Endpoint,
+		&i.Method,
+		&i.Path,
 		&i.RequestCount,
 		&i.ExpireAt,
 	)
@@ -45,17 +49,19 @@ const lockRatelimitBucket = `-- name: LockRatelimitBucket :one
 SELECT user_id
 FROM ratelimit_buckets
 WHERE user_id = $1
-  AND endpoint = $2
+  AND method = $2
+  AND path = $3
 FOR UPDATE
 `
 
 type LockRatelimitBucketParams struct {
-	UserID   string
-	Endpoint string
+	UserID string
+	Method string
+	Path   string
 }
 
 func (q *Queries) LockRatelimitBucket(ctx context.Context, arg LockRatelimitBucketParams) (string, error) {
-	row := q.db.QueryRow(ctx, lockRatelimitBucket, arg.UserID, arg.Endpoint)
+	row := q.db.QueryRow(ctx, lockRatelimitBucket, arg.UserID, arg.Method, arg.Path)
 	var user_id string
 	err := row.Scan(&user_id)
 	return user_id, err

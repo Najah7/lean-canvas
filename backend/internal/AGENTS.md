@@ -66,7 +66,7 @@ Handlers live in `rest/`, not in the context.
 
 ## Rate limits
 
-An endpoint that adds rows is limited by `middleware.RateLimiter`: for each user when it needs a signed-in one, and for each client IP address otherwise. Wrap its route with `Limit` in `newRouter`, and add its row to `ratelimits` in a migration.
+An endpoint that adds rows is limited by `middleware.RateLimiter`: for each user when it needs a signed-in one, and for each client IP address otherwise. Give `Limit` to `With` on its route in `newRouter`, and add the method and path of the route to `ratelimits` in a migration, leaving `/api/v1` off the path. A limited endpoint without a row answers with an error.
 
 ## IDs
 

@@ -6,7 +6,7 @@ import (
 )
 
 // The repositories have to belong to one transaction, which keeps the bucket locked until the count is stored.
-func consume(ctx context.Context, ratelimits RatelimitRepository, buckets BucketRepository, subject, endpoint string) (retryAfter time.Duration, err error) {
+func consume(ctx context.Context, ratelimits RatelimitRepository, buckets BucketRepository, subject string, endpoint Endpoint) (retryAfter time.Duration, err error) {
 	ratelimit, err := ratelimits.FindByEndpoint(ctx, endpoint)
 	if err != nil {
 		return 0, err

@@ -13,7 +13,8 @@ import (
 const createRatelimitBucketIfAbsent = `-- name: CreateRatelimitBucketIfAbsent :exec
 INSERT INTO ratelimit_buckets (
     user_id,
-    endpoint,
+    method,
+    path,
     request_count,
     expire_at
 )
@@ -21,14 +22,16 @@ VALUES (
     $1,
     $2,
     $3,
-    $4
+    $4,
+    $5
 )
-ON CONFLICT (user_id, endpoint) DO NOTHING
+ON CONFLICT (user_id, method, path) DO NOTHING
 `
 
 type CreateRatelimitBucketIfAbsentParams struct {
 	UserID       string
-	Endpoint     string
+	Method       string
+	Path         string
 	RequestCount int32
 	ExpireAt     time.Time
 }
@@ -36,7 +39,8 @@ type CreateRatelimitBucketIfAbsentParams struct {
 func (q *Queries) CreateRatelimitBucketIfAbsent(ctx context.Context, arg CreateRatelimitBucketIfAbsentParams) error {
 	_, err := q.db.Exec(ctx, createRatelimitBucketIfAbsent,
 		arg.UserID,
-		arg.Endpoint,
+		arg.Method,
+		arg.Path,
 		arg.RequestCount,
 		arg.ExpireAt,
 	)
@@ -48,14 +52,16 @@ UPDATE ratelimit_buckets
 SET request_count = $1,
     expire_at = $2
 WHERE user_id = $3
-  AND endpoint = $4
+  AND method = $4
+  AND path = $5
 `
 
 type UpdateRatelimitBucketParams struct {
 	RequestCount int32
 	ExpireAt     time.Time
 	UserID       string
-	Endpoint     string
+	Method       string
+	Path         string
 }
 
 func (q *Queries) UpdateRatelimitBucket(ctx context.Context, arg UpdateRatelimitBucketParams) error {
@@ -63,7 +69,8 @@ func (q *Queries) UpdateRatelimitBucket(ctx context.Context, arg UpdateRatelimit
 		arg.RequestCount,
 		arg.ExpireAt,
 		arg.UserID,
-		arg.Endpoint,
+		arg.Method,
+		arg.Path,
 	)
 	return err
 }

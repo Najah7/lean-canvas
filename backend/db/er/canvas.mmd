@@ -5,6 +5,7 @@ erDiagram
     canvas_block_types |o--o{ canvas_block_types : "has sub field"
     canvases ||--o{ canvas_revisions : "has history"
     canvas_revisions ||--o{ canvas_revision_blocks : contains
+    canvas_revisions |o--o{ canvas_revisions : "restored from"
     canvas_block_types ||--o{ canvas_revision_blocks : classifies
 
     users {
@@ -34,6 +35,9 @@ erDiagram
     canvas_revisions {
         text id PK
         text canvas_id FK
+        text title
+        text frame "walnut, gold or oak"
+        text restored_from_id FK "nullable, set on the revision a restore made"
         timestamptz created_at
         timestamptz updated_at
     }

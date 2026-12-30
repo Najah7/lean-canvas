@@ -13,8 +13,8 @@ type ratelimitIPBucketRepository struct {
 	queries *db.Queries
 }
 
-func (r *ratelimitIPBucketRepository) FindBySubject(ctx context.Context, ipAddress, endpoint string) (ratelimit.Bucket, error) {
-	row, err := r.queries.GetRatelimitIPBucket(ctx, db.GetRatelimitIPBucketParams{IpAddress: ipAddress, Endpoint: endpoint})
+func (r *ratelimitIPBucketRepository) FindBySubject(ctx context.Context, ipAddress string, endpoint ratelimit.Endpoint) (ratelimit.Bucket, error) {
+	row, err := r.queries.GetRatelimitIPBucket(ctx, db.GetRatelimitIPBucketParams{IpAddress: ipAddress, Method: endpoint.Method, Path: endpoint.Path})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ratelimit.Bucket{}, ratelimit.ErrBucketNotFound
 	}
@@ -24,7 +24,7 @@ func (r *ratelimitIPBucketRepository) FindBySubject(ctx context.Context, ipAddre
 
 	return ratelimit.Bucket{
 		Subject:      row.IpAddress,
-		Endpoint:     row.Endpoint,
+		Endpoint:     ratelimit.Endpoint{Method: row.Method, Path: row.Path},
 		RequestCount: int(row.RequestCount),
 		ExpireAt:     row.ExpireAt,
 	}, nil
@@ -33,14 +33,15 @@ func (r *ratelimitIPBucketRepository) FindBySubject(ctx context.Context, ipAddre
 func (r *ratelimitIPBucketRepository) SaveIfAbsent(ctx context.Context, bucket ratelimit.Bucket) error {
 	return r.queries.CreateRatelimitIPBucketIfAbsent(ctx, db.CreateRatelimitIPBucketIfAbsentParams{
 		IpAddress:    bucket.Subject,
-		Endpoint:     bucket.Endpoint,
+		Method:       bucket.Endpoint.Method,
+		Path:         bucket.Endpoint.Path,
 		RequestCount: int32(bucket.RequestCount),
 		ExpireAt:     bucket.ExpireAt,
 	})
 }
 
-func (r *ratelimitIPBucketRepository) Lock(ctx context.Context, ipAddress, endpoint string) error {
-	_, err := r.queries.LockRatelimitIPBucket(ctx, db.LockRatelimitIPBucketParams{IpAddress: ipAddress, Endpoint: endpoint})
+func (r *ratelimitIPBucketRepository) Lock(ctx context.Context, ipAddress string, endpoint ratelimit.Endpoint) error {
+	_, err := r.queries.LockRatelimitIPBucket(ctx, db.LockRatelimitIPBucketParams{IpAddress: ipAddress, Method: endpoint.Method, Path: endpoint.Path})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ratelimit.ErrBucketNotFound
 	}
@@ -50,7 +51,8 @@ func (r *ratelimitIPBucketRepository) Lock(ctx context.Context, ipAddress, endpo
 func (r *ratelimitIPBucketRepository) Replace(ctx context.Context, bucket ratelimit.Bucket) error {
 	return r.queries.UpdateRatelimitIPBucket(ctx, db.UpdateRatelimitIPBucketParams{
 		IpAddress:    bucket.Subject,
-		Endpoint:     bucket.Endpoint,
+		Method:       bucket.Endpoint.Method,
+		Path:         bucket.Endpoint.Path,
 		RequestCount: int32(bucket.RequestCount),
 		ExpireAt:     bucket.ExpireAt,
 	})

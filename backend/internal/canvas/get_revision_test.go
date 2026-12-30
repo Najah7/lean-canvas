@@ -29,7 +29,7 @@ func TestGetRevision(t *testing.T) {
 			sut := NewGetRevisionUseCase(store)
 
 			// Act
-			_, _, err := sut.Execute(context.Background(), tt.input.userID, "canvas-id", tt.input.revisionID)
+			_, err := sut.Execute(context.Background(), tt.input.userID, "canvas-id", tt.input.revisionID)
 
 			// Assert
 			if !errors.Is(err, tt.outputErr) {

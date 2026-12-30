@@ -11,8 +11,3 @@ type CanvasSummary struct {
 	UpdatedAt    time.Time
 	LastOpenedAt time.Time
 }
-
-type RevisionSummary struct {
-	ID        string
-	CreatedAt time.Time
-}

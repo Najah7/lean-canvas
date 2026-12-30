@@ -10,20 +10,32 @@ import (
 )
 
 const getRatelimit = `-- name: GetRatelimit :one
-SELECT endpoint, window_seconds, max_requests
+SELECT method, path, window_seconds, max_requests
 FROM ratelimits
-WHERE endpoint = $1
+WHERE method = $1
+  AND path = $2
 `
 
+type GetRatelimitParams struct {
+	Method string
+	Path   string
+}
+
 type GetRatelimitRow struct {
-	Endpoint      string
+	Method        string
+	Path          string
 	WindowSeconds int32
 	MaxRequests   int32
 }
 
-func (q *Queries) GetRatelimit(ctx context.Context, endpoint string) (GetRatelimitRow, error) {
-	row := q.db.QueryRow(ctx, getRatelimit, endpoint)
+func (q *Queries) GetRatelimit(ctx context.Context, arg GetRatelimitParams) (GetRatelimitRow, error) {
+	row := q.db.QueryRow(ctx, getRatelimit, arg.Method, arg.Path)
 	var i GetRatelimitRow
-	err := row.Scan(&i.Endpoint, &i.WindowSeconds, &i.MaxRequests)
+	err := row.Scan(
+		&i.Method,
+		&i.Path,
+		&i.WindowSeconds,
+		&i.MaxRequests,
+	)
 	return i, err
 }

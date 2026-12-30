@@ -29,7 +29,8 @@ type CanvasRepository interface {
 
 type RevisionRepository interface {
 	FindByID(ctx context.Context, revisionID string) (Revision, error)
-	FindByCanvasID(ctx context.Context, canvasID string) ([]RevisionSummary, error)
+	// Newest first.
+	FindByCanvasID(ctx context.Context, canvasID string) ([]Revision, error)
 	Save(ctx context.Context, revision Revision) error
 }
 

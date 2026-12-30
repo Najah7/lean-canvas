@@ -8,13 +8,23 @@ import (
 	"github.com/Najah7/lean-canvas/backend/internal/rest/middleware"
 )
 
-type RevisionSummaryResponse struct {
-	ID        string    `json:"id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
-	CreatedAt time.Time `json:"createdAt" example:"2026-12-27T19:00:00+09:00" validate:"required"`
+type RevisionListItemResponse struct {
+	ID        string         `json:"id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
+	CreatedAt time.Time      `json:"createdAt" example:"2026-12-27T19:00:00+09:00" validate:"required"`
+	Title     string         `json:"title" example:"My idea" validate:"required"`
+	Frame     string         `json:"frame" example:"walnut" enums:"walnut,gold,oak" validate:"required"`
+	Blocks    BlocksResponse `json:"blocks" validate:"required"`
+	// Set on the revision a revert made.
+	RestoredFrom *RevisionOriginResponse `json:"restoredFrom,omitempty"`
+}
+
+type RevisionOriginResponse struct {
+	RevisionID string    `json:"revisionId" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
+	CreatedAt  time.Time `json:"createdAt" example:"2026-12-27T19:00:00+09:00" validate:"required"`
 }
 
 type RevisionListResponse struct {
-	Revisions []RevisionSummaryResponse `json:"revisions" validate:"required"`
+	Revisions []RevisionListItemResponse `json:"revisions" validate:"required"`
 }
 
 type ListRevisionsHandler struct {
@@ -38,15 +48,25 @@ func NewListRevisionsHandler(useCase *canvas.ListRevisionsUseCase, params URLPar
 // @Failure      500  {object}  ErrorResponse
 // @Router       /canvases/{canvas_id}/revisions [get]
 func (h *ListRevisionsHandler) Handle(w http.ResponseWriter, r *http.Request) {
-	summaries, err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID"))
+	revisions, err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID"))
 	if err != nil {
 		writeCanvasError(w, err)
 		return
 	}
 
-	res := RevisionListResponse{Revisions: make([]RevisionSummaryResponse, 0, len(summaries))}
-	for _, s := range summaries {
-		res.Revisions = append(res.Revisions, RevisionSummaryResponse{ID: s.ID, CreatedAt: s.CreatedAt})
+	res := RevisionListResponse{Revisions: make([]RevisionListItemResponse, 0, len(revisions))}
+	for _, revision := range revisions {
+		item := RevisionListItemResponse{
+			ID:        revision.ID,
+			CreatedAt: revision.CreatedAt,
+			Blocks:    BlocksResponse(revision.Blocks),
+			Title:     revision.Title,
+			Frame:     string(revision.Frame),
+		}
+		if revision.RestoredFrom != nil {
+			item.RestoredFrom = &RevisionOriginResponse{RevisionID: revision.RestoredFrom.ID, CreatedAt: revision.RestoredFrom.CreatedAt}
+		}
+		res.Revisions = append(res.Revisions, item)
 	}
 	writeJSON(w, http.StatusOK, res)
 }
