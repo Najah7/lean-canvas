@@ -9,6 +9,9 @@ import { toast } from "@/shared/notification/toast";
 import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
+// Hidden until signing in with Google is implemented.
+const GOOGLE_LOGIN_ENABLED: boolean = false;
+
 type Props = {
   heading: string;
   color: BrushColor;
@@ -28,10 +31,14 @@ export function AuthLayout({ heading, color, lead, switchText, switchLink, child
             <h1 className={`${styles.heading} brush ${color}`}>{heading}</h1>
             <p className={styles.lead}>{lead}</p>
             {children}
-            <p className={styles.divider}>{i18n("ja", "or")}</p>
-            <button type="button" className={styles.google} onClick={() => toast.info(authI18n("ja", "notReady"))}>
-              {i18n("ja", "google")}
-            </button>
+            {GOOGLE_LOGIN_ENABLED && (
+              <>
+                <p className={styles.divider}>{i18n("ja", "or")}</p>
+                <button type="button" className={styles.google} onClick={() => toast.info(authI18n("ja", "notReady"))}>
+                  {i18n("ja", "google")}
+                </button>
+              </>
+            )}
           </div>
         </div>
         <p className={styles.switch}>
