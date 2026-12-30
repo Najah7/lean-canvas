@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ErrorResponse,
   HealthResponse
 } from '../../model';
 
@@ -43,31 +44,179 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type getMonitorHealthResponse200 = {
+export type getMonitorDatabaseResponse200 = {
   data: HealthResponse
   status: 200
 }
 
-export type getMonitorHealthResponseSuccess = (getMonitorHealthResponse200) & {
+export type getMonitorDatabaseResponse503 = {
+  data: ErrorResponse
+  status: 503
+}
+
+export type getMonitorDatabaseResponseSuccess = (getMonitorDatabaseResponse200) & {
+  headers: Headers;
+};
+export type getMonitorDatabaseResponseError = (getMonitorDatabaseResponse503) & {
+  headers: Headers;
+};
+
+export const getGetMonitorDatabaseUrl = () => {
+
+
+
+
+  return `/api/v1/monitor/database`
+}
+
+/**
+ * Returns ok when the server can connect to the database
+ * @summary Health check of the database
+ */
+export const getMonitorDatabase = async ( options?: RequestInit): Promise<getMonitorDatabaseResponseSuccess> => {
+
+  const res = await fetch(getGetMonitorDatabaseUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: getMonitorDatabaseResponseError['data'], status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: getMonitorDatabaseResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getMonitorDatabaseResponseSuccess
+}
+
+
+
+
+
+export const getGetMonitorDatabaseQueryKey = () => {
+    const queryKey = [
+    `/api/v1/monitor/database`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMonitorDatabase>>, globalThis.Error & { info?: ErrorResponse; status?: number }>;
+    }
+
+
+export const getGetMonitorDatabaseQueryOptions = <TData = Awaited<ReturnType<typeof getMonitorDatabase>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorDatabase>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMonitorDatabaseQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonitorDatabase>>> = ({ signal }) => getMonitorDatabase({ signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonitorDatabase>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorDatabase>>, TError> }
+}
+
+export type GetMonitorDatabaseQueryResult = NonNullable<Awaited<ReturnType<typeof getMonitorDatabase>>>
+export type GetMonitorDatabaseQueryError = globalThis.Error & { info?: ErrorResponse; status?: number }
+
+
+/**
+ * Returns ok when the server can connect to the database
+ * @summary Health check of the database
+ */
+export function useGetMonitorDatabase<TData = Awaited<ReturnType<typeof getMonitorDatabase>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorDatabase>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMonitorDatabase>>,
+          TError,
+          Awaited<ReturnType<typeof getMonitorDatabase>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorDatabase>>, TError> }
+/**
+ * Returns ok when the server can connect to the database
+ * @summary Health check of the database
+ */
+export function useGetMonitorDatabase<TData = Awaited<ReturnType<typeof getMonitorDatabase>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorDatabase>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMonitorDatabase>>,
+          TError,
+          Awaited<ReturnType<typeof getMonitorDatabase>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorDatabase>>, TError> }
+/**
+ * Returns ok when the server can connect to the database
+ * @summary Health check of the database
+ */
+export function useGetMonitorDatabase<TData = Awaited<ReturnType<typeof getMonitorDatabase>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorDatabase>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorDatabase>>, TError> }
+/**
+ * Returns ok when the server can connect to the database
+ * @summary Health check of the database
+ */
+export function useGetMonitorDatabase<TData = Awaited<ReturnType<typeof getMonitorDatabase>>, TError = globalThis.Error & { info?: ErrorResponse; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorDatabase>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorDatabase>>, TError> } {
+
+  const queryOptions = getGetMonitorDatabaseQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorDatabase>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type getMonitorWwwResponse200 = {
+  data: HealthResponse
+  status: 200
+}
+
+export type getMonitorWwwResponseSuccess = (getMonitorWwwResponse200) & {
   headers: Headers;
 };
 ;
 
-export const getGetMonitorHealthUrl = () => {
+export const getGetMonitorWwwUrl = () => {
 
 
 
 
-  return `/api/v1/monitor/health`
+  return `/api/v1/monitor/www`
 }
 
 /**
- * Returns the health status of the server
- * @summary Health check
+ * Returns ok while the server accepts requests. It does not check what the server depends on.
+ * @summary Health check of the server
  */
-export const getMonitorHealth = async ( options?: RequestInit): Promise<getMonitorHealthResponseSuccess> => {
+export const getMonitorWww = async ( options?: RequestInit): Promise<getMonitorWwwResponseSuccess> => {
 
-  const res = await fetch(getGetMonitorHealthUrl(),
+  const res = await fetch(getGetMonitorWwwUrl(),
   {
     ...options,
     method: 'GET'
@@ -89,92 +238,92 @@ export const getMonitorHealth = async ( options?: RequestInit): Promise<getMonit
     }
     throw err;
   }
-  const data: getMonitorHealthResponseSuccess['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getMonitorHealthResponseSuccess
+  const data: getMonitorWwwResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getMonitorWwwResponseSuccess
 }
 
 
 
 
 
-export const getGetMonitorHealthQueryKey = () => {
+export const getGetMonitorWwwQueryKey = () => {
     const queryKey = [
-    `/api/v1/monitor/health`
+    `/api/v1/monitor/www`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMonitorHealth>>, globalThis.Error & { info?: unknown; status?: number }>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMonitorWww>>, globalThis.Error & { info?: unknown; status?: number }>;
     }
 
 
-export const getGetMonitorHealthQueryOptions = <TData = Awaited<ReturnType<typeof getMonitorHealth>>, TError = globalThis.Error & { info?: unknown; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorHealth>>, TError, TData>>, fetch?: RequestInit}
+export const getGetMonitorWwwQueryOptions = <TData = Awaited<ReturnType<typeof getMonitorWww>>, TError = globalThis.Error & { info?: unknown; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorWww>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetMonitorHealthQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetMonitorWwwQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonitorHealth>>> = ({ signal }) => getMonitorHealth({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMonitorWww>>> = ({ signal }) => getMonitorWww({ signal, ...fetchOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonitorHealth>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorHealth>>, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMonitorWww>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorWww>>, TError> }
 }
 
-export type GetMonitorHealthQueryResult = NonNullable<Awaited<ReturnType<typeof getMonitorHealth>>>
-export type GetMonitorHealthQueryError = globalThis.Error & { info?: unknown; status?: number }
+export type GetMonitorWwwQueryResult = NonNullable<Awaited<ReturnType<typeof getMonitorWww>>>
+export type GetMonitorWwwQueryError = globalThis.Error & { info?: unknown; status?: number }
 
 
 /**
- * Returns the health status of the server
- * @summary Health check
+ * Returns ok while the server accepts requests. It does not check what the server depends on.
+ * @summary Health check of the server
  */
-export function useGetMonitorHealth<TData = Awaited<ReturnType<typeof getMonitorHealth>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorHealth>>, TError, TData>> & Pick<
+export function useGetMonitorWww<TData = Awaited<ReturnType<typeof getMonitorWww>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorWww>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getMonitorHealth>>,
+          Awaited<ReturnType<typeof getMonitorWww>>,
           TError,
-          Awaited<ReturnType<typeof getMonitorHealth>>
+          Awaited<ReturnType<typeof getMonitorWww>>
         > , 'initialData'
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorHealth>>, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorWww>>, TError> }
 /**
- * Returns the health status of the server
- * @summary Health check
+ * Returns ok while the server accepts requests. It does not check what the server depends on.
+ * @summary Health check of the server
  */
-export function useGetMonitorHealth<TData = Awaited<ReturnType<typeof getMonitorHealth>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorHealth>>, TError, TData>> & Pick<
+export function useGetMonitorWww<TData = Awaited<ReturnType<typeof getMonitorWww>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorWww>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getMonitorHealth>>,
+          Awaited<ReturnType<typeof getMonitorWww>>,
           TError,
-          Awaited<ReturnType<typeof getMonitorHealth>>
+          Awaited<ReturnType<typeof getMonitorWww>>
         > , 'initialData'
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorHealth>>, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorWww>>, TError> }
 /**
- * Returns the health status of the server
- * @summary Health check
+ * Returns ok while the server accepts requests. It does not check what the server depends on.
+ * @summary Health check of the server
  */
-export function useGetMonitorHealth<TData = Awaited<ReturnType<typeof getMonitorHealth>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorHealth>>, TError, TData>>, fetch?: RequestInit}
+export function useGetMonitorWww<TData = Awaited<ReturnType<typeof getMonitorWww>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorWww>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorHealth>>, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorWww>>, TError> }
 /**
- * Returns the health status of the server
- * @summary Health check
+ * Returns ok while the server accepts requests. It does not check what the server depends on.
+ * @summary Health check of the server
  */
-export function useGetMonitorHealth<TData = Awaited<ReturnType<typeof getMonitorHealth>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorHealth>>, TError, TData>>, fetch?: RequestInit}
+export function useGetMonitorWww<TData = Awaited<ReturnType<typeof getMonitorWww>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMonitorWww>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorHealth>>, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorWww>>, TError> } {
 
-  const queryOptions = getGetMonitorHealthQueryOptions(options)
+  const queryOptions = getGetMonitorWwwQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorHealth>>, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMonitorWww>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
