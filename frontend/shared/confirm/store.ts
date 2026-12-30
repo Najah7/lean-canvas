@@ -3,7 +3,8 @@ export type ConfirmOptions = {
   title: string;
   body?: string;
   yesLabel?: string;
-  noLabel?: string;
+  /** null leaves only the one button, for telling something that is not a question. */
+  noLabel?: string | null;
   tone?: "danger" | "normal";
 };
 

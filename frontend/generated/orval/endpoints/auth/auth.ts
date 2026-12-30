@@ -86,6 +86,11 @@ export type postLoginResponse401 = {
   status: 401
 }
 
+export type postLoginResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
 export type postLoginResponse500 = {
   data: ErrorResponse
   status: 500
@@ -94,7 +99,7 @@ export type postLoginResponse500 = {
 export type postLoginResponseSuccess = (postLoginResponse200) & {
   headers: Headers;
 };
-export type postLoginResponseError = (postLoginResponse400 | postLoginResponse401 | postLoginResponse500) & {
+export type postLoginResponseError = (postLoginResponse400 | postLoginResponse401 | postLoginResponse429 | postLoginResponse500) & {
   headers: Headers;
 };
 
@@ -467,6 +472,11 @@ export type postSignupResponse409 = {
   status: 409
 }
 
+export type postSignupResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
 export type postSignupResponse500 = {
   data: ErrorResponse
   status: 500
@@ -475,7 +485,7 @@ export type postSignupResponse500 = {
 export type postSignupResponseSuccess = (postSignupResponse201) & {
   headers: Headers;
 };
-export type postSignupResponseError = (postSignupResponse400 | postSignupResponse409 | postSignupResponse500) & {
+export type postSignupResponseError = (postSignupResponse400 | postSignupResponse409 | postSignupResponse429 | postSignupResponse500) & {
   headers: Headers;
 };
 

@@ -1,6 +1,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
+import { showRateLimited } from "@/shared/rateLimit/showRateLimited";
 import { toast } from "@/shared/notification/toast";
 import { useDeleteCanvas } from "../api/useDeleteCanvas";
 import { useRenameCanvas } from "../api/useRenameCanvas";
@@ -13,6 +14,7 @@ export function useCanvasListStore() {
   const operations = { rename: useRenameCanvas(), remove: useDeleteCanvas(), restore: useRestoreCanvas() };
   const onFailure = (failure: CanvasFailure) => {
     if (failure === "unauthorized") router.replace("/login");
+    else if (failure === "rateLimited") showRateLimited();
     else toast.error(i18n("ja", "requestFailed"));
   };
   // A store keeps the operations it was made with: they must stay valid for its lifetime.

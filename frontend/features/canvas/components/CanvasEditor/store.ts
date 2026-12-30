@@ -12,6 +12,7 @@ import {
 } from "@/features/canvas/models/canvas";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
 import type { SaveStatus } from "@/features/canvas/models/save";
+import { showRateLimited } from "@/shared/rateLimit/showRateLimited";
 import type { ConfirmOptions } from "@/shared/confirm";
 import { setReturnPath } from "@/shared/navigation/returnPath";
 import { toast } from "@/shared/notification/toast";
@@ -157,7 +158,8 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     if (failure) {
       // The input stays on screen, so notify instead of leaving the page.
       setSaveStatus("unsaved");
-      toast.error(i18n("ja", failure === "unauthorized" ? "signInAgain" : "saveFailed"));
+      if (failure === "rateLimited") showRateLimited();
+      else toast.error(i18n("ja", failure === "unauthorized" ? "signInAgain" : "saveFailed"));
       return;
     }
     savedVersion = Math.max(savedVersion, sending);

@@ -1,1 +1,1 @@
-export type CanvasFailure = "unauthorized" | "requestFailed";
+export type CanvasFailure = "unauthorized" | "rateLimited" | "requestFailed";

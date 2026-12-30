@@ -255,6 +255,11 @@ export type postCanvasesResponse401 = {
   status: 401
 }
 
+export type postCanvasesResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
 export type postCanvasesResponse500 = {
   data: ErrorResponse
   status: 500
@@ -263,7 +268,7 @@ export type postCanvasesResponse500 = {
 export type postCanvasesResponseSuccess = (postCanvasesResponse201) & {
   headers: Headers;
 };
-export type postCanvasesResponseError = (postCanvasesResponse400 | postCanvasesResponse401 | postCanvasesResponse500) & {
+export type postCanvasesResponseError = (postCanvasesResponse400 | postCanvasesResponse401 | postCanvasesResponse429 | postCanvasesResponse500) & {
   headers: Headers;
 };
 
@@ -664,6 +669,11 @@ export type patchCanvasesCanvasIdResponse404 = {
   status: 404
 }
 
+export type patchCanvasesCanvasIdResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
 export type patchCanvasesCanvasIdResponse500 = {
   data: ErrorResponse
   status: 500
@@ -672,7 +682,7 @@ export type patchCanvasesCanvasIdResponse500 = {
 export type patchCanvasesCanvasIdResponseSuccess = (patchCanvasesCanvasIdResponse200) & {
   headers: Headers;
 };
-export type patchCanvasesCanvasIdResponseError = (patchCanvasesCanvasIdResponse400 | patchCanvasesCanvasIdResponse401 | patchCanvasesCanvasIdResponse404 | patchCanvasesCanvasIdResponse500) & {
+export type patchCanvasesCanvasIdResponseError = (patchCanvasesCanvasIdResponse400 | patchCanvasesCanvasIdResponse401 | patchCanvasesCanvasIdResponse404 | patchCanvasesCanvasIdResponse429 | patchCanvasesCanvasIdResponse500) & {
   headers: Headers;
 };
 

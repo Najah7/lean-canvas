@@ -8,6 +8,7 @@ import { PasswordField, SubmitButton, TextField } from "@/shared/components";
 import { useZodForm } from "@/shared/form/useZodForm";
 import { takeReturnPath } from "@/shared/navigation/returnPath";
 import { toast } from "@/shared/notification/toast";
+import { showRateLimited } from "@/shared/rateLimit/showRateLimited";
 import { useSignup } from "./api/useSignup";
 import { i18n } from "./i18n";
 import styles from "./index.module.css";
@@ -18,7 +19,10 @@ export function SignupForm() {
   const router = useRouter();
   const signup = useSignup({
     onSuccess: () => router.push(takeReturnPath() ?? "/canvases"),
-    onFailure: (failure) => toast.error(failure === "emailTaken" ? i18n("ja", "emailTakenError") : authI18n("ja", "requestFailed")),
+    onFailure: (failure) => {
+      if (failure === "rateLimited") showRateLimited();
+      else toast.error(failure === "emailTaken" ? i18n("ja", "emailTakenError") : authI18n("ja", "requestFailed"));
+    },
   });
   const { register, errors, locked, onSubmit } = useZodForm(signupSchema, DEFAULT_VALUES);
 

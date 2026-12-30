@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCanvas, emptyContent, type CanvasPatch, type LeanCanvas } from "@/features/canvas/models/canvas";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
+import { answer, getSnapshot as getConfirmation } from "@/shared/confirm/store";
 import { getSnapshot as getToasts } from "@/shared/notification/toast/store";
 import { takeReturnPath } from "@/shared/navigation/returnPath";
 import { readDraft } from "./draftStorage";
@@ -541,4 +542,19 @@ describe("writing without an account", () => {
     store.setTitle("kept");
     expect(readDraft({ kind: "template", id: "cafe" })).toBeUndefined();
   });
+});
+
+it("tells in a popup that saving was rate limited, and keeps the input unsaved", async () => {
+  const { store, operations } = setup({ kind: "saved", id: saved.id }, saved);
+  operations.save.mockResolvedValue("rateLimited");
+  const unsubscribe = store.subscribe(() => {});
+  await vi.waitFor(() => expect(store.getSnapshot().status).toBe("ready"));
+  store.setTitle("new");
+
+  await store.save();
+
+  expect(getConfirmation()?.noLabel).toBeNull();
+  expect(store.getSnapshot().saveStatus).toBe("unsaved");
+  answer(getConfirmation()!.id, true);
+  unsubscribe();
 });

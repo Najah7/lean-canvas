@@ -44,9 +44,11 @@ function Question({ id, title, body, yesLabel, noLabel, tone = "normal" }: Confi
             </p>
           )}
           <div className={styles.actions}>
-            <button value="no" className={styles.no}>
-              {noLabel ?? i18n("ja", "no")}
-            </button>
+            {noLabel !== null && (
+              <button value="no" className={styles.no}>
+                {noLabel ?? i18n("ja", "no")}
+              </button>
+            )}
             <button value="yes" className={`${styles.yes} cta`}>
               {yesLabel ?? i18n("ja", "yes")}
             </button>

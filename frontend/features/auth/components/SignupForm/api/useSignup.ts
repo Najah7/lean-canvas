@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { usePostSignup } from "@/generated/orval/endpoints/auth/auth";
 import type { SignupValues } from "@/features/auth/models/credentials";
 
-export type SignupFailure = "emailTaken" | "requestFailed";
+export type SignupFailure = "emailTaken" | "rateLimited" | "requestFailed";
 
 type Options = {
   onSuccess: () => void;
@@ -18,7 +18,10 @@ export function useSignup({ onSuccess, onFailure }: Options) {
         client.removeQueries();
         onSuccess();
       },
-      onError: (error) => onFailure(error.status === 409 ? "emailTaken" : "requestFailed"),
+      onError: (error) => {
+        if (error.status === 429) onFailure("rateLimited");
+        else onFailure(error.status === 409 ? "emailTaken" : "requestFailed");
+      },
     },
   });
   return ({ email, password, displayName }: SignupValues) =>
