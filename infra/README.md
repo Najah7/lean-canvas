@@ -22,7 +22,7 @@ Apply in this order.
 Run every command in this file in the repository root.
 
 1. Create a private, versioned GCS bucket `lean-canvas-terraform-state`. The state holds secrets.
-2. Replace every `CHANGE_ME` in the `terraform.tfvars` files.
+2. Replace every `CHANGE_ME` in the `vars/default.tfvars` files.
 3. Copy `.env.example` to `.env` in `neon/` and `cloudflare/`, fill them in and run `direnv allow`.
 4. Run `gcloud auth application-default login`.
 
@@ -30,21 +30,18 @@ Run every command in this file in the repository root.
 
 ```sh
 terraform -chdir=infra/<provider>/<context> init
-terraform -chdir=infra/<provider>/<context> plan
-terraform -chdir=infra/<provider>/<context> apply
+terraform -chdir=infra/<provider>/<context> plan -var-file=vars/default.tfvars
+terraform -chdir=infra/<provider>/<context> apply -var-file=vars/default.tfvars
 ```
 
 ## Deploy the API
 
 ```sh
 make migrate/up db=neon
-
-gcloud auth configure-docker <region>-docker.pkg.dev
-IMAGE="$(terraform -chdir=infra/gcp/api output -raw image_repository)/api:$(git rev-parse --short HEAD)"
-docker build --platform linux/amd64 -t "$IMAGE" backend
-docker push "$IMAGE"
-gcloud run deploy lean-canvas-api --image "$IMAGE" --region <region> --project <project id>
+make -C backend image/push
 ```
+
+Set the printed `image` in [gcp/api/vars/default.tfvars](gcp/api/vars/default.tfvars), then [apply](#apply) `gcp/api`.
 
 To call it with your own account, run the proxy and set `API_ORIGIN=http://localhost:8888` for `pnpm dev`:
 

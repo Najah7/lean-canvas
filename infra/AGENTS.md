@@ -15,7 +15,7 @@ infra/
       main.tf
       variables.tf
       outputs.tf
-      terraform.tfvars
+      vars/default.tfvars
       files/           Only if needed
       templates/       Only if needed
 ```
@@ -32,9 +32,11 @@ infra/
 | `main.tf` | `provider` blocks, data sources and resources |
 | `variables.tf` | Every variable, each with a `type` and a `description` |
 | `outputs.tf` | Every output, each with a `description`. Mark secrets `sensitive`. |
-| `terraform.tfvars` | Values of this environment. Never secrets. |
+| `vars/default.tfvars` | Values of this environment. Never secrets. |
 
 Create only the files you need.
+
+There is no `terraform.tfvars`. Terraform does not load `vars/` by itself, so pass `-var-file=vars/default.tfvars`.
 
 ### Splitting `main.tf`
 
@@ -56,6 +58,14 @@ This replaces the guide's names such as `network.tf`, so that the files holding 
 - Name a resource `main` when it is the only one of its type in the module. Otherwise name it after its role. Use underscores, and do not repeat the type.
 - Give no default to a variable whose value depends on the environment.
 - Set `prevent_destroy` on resources that hold data.
+- Take container images as variables, not literals.
+- Write no magic numbers in resources. Declare each in `locals` of `main.tf` and say why above it:
+
+  ```hcl
+  # Q: Why 2
+  # A: It bounds the cost and the database connections when requests flood in.
+  max_instances = 2
+  ```
 - A module has no `README.md` of its own. [README.md](README.md) documents all of them.
 
 ## Check
