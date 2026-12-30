@@ -1,0 +1,68 @@
+# Infrastructure Guide
+
+Terraform. See [README.md](README.md) for the architecture, the stacks and how to apply them.
+
+Follow Google's [best practices for general style and structure](https://docs.cloud.google.com/docs/terraform/best-practices/general-style-structure), for every provider. Where this guide differs, this guide wins.
+
+## Layout
+
+```
+infra/
+  <provider>/          cloudflare/, gcp/, neon/
+    .env               Credentials of the provider. Not committed.
+    <context>/         One root module with its own state, such as web/, api/ or database/
+      terraform.tf
+      main.tf
+      variables.tf
+      outputs.tf
+      terraform.tfvars
+      files/           Only if needed
+      templates/       Only if needed
+```
+
+- `<provider>` is the service that hosts the resources. `<context>` is the role they play in the app, not a product name.
+- There are no environment directories such as `live/`, because there is one environment.
+- A context may use another provider for what it cannot do without, but do not create the same kind of resource in two places.
+
+## Files of a module
+
+| File | Holds |
+|---|---|
+| `terraform.tf` | The `terraform` block: `required_version`, `required_providers` and the backend |
+| `main.tf` | `provider` blocks, data sources and resources |
+| `variables.tf` | Every variable, each with a `type` and a `description` |
+| `outputs.tf` | Every output, each with a `description`. Mark secrets `sensitive`. |
+| `terraform.tfvars` | Values of this environment. Never secrets. |
+
+Create only the files you need.
+
+### Splitting `main.tf`
+
+When `main.tf` grows long, move resources that serve one purpose to `main_<purpose>.tf`, such as `main_iam.tf`. Do not make a file per resource. Keep `provider` blocks in `main.tf`.
+
+This replaces the guide's names such as `network.tf`, so that the files holding resources are listed together.
+
+### `files/` and `templates/`
+
+- `files/`: static files, used as they are. Terraform reads but does not run them. Load them with `file()`.
+- `templates/`: dynamic files, whose content depends on values Terraform passes in. Load them with `templatefile()` and name them `*.tftpl`.
+
+## Writing a module
+
+- `backend "gcs"` uses the bucket `lean-canvas-terraform-state` and `<context>` as its `prefix`. `web` still uses `frontend`, which needs a state migration to change.
+- Read another stack through `terraform_remote_state`, and only its outputs. Update the apply order in [README.md](README.md#stacks).
+- Credentials come from environment variables, which `.envrc` in the repository root loads from `infra/<provider>/.env`.
+- Label every resource with `app`, `managed_by` and `purpose`, where `purpose` is `<context>`. Google resources get them from `default_labels` of the provider. Cloudflare has no default, so set `tags` on each resource as `key=value`. The Neon provider has neither.
+- Name a resource `main` when it is the only one of its type in the module. Otherwise name it after its role. Use underscores, and do not repeat the type.
+- Give no default to a variable whose value depends on the environment.
+- Set `prevent_destroy` on resources that hold data.
+- A module has no `README.md` of its own. [README.md](README.md) documents all of them.
+
+## Check
+
+Run before handing over a change. `validate` needs `terraform init` first.
+
+```sh
+terraform fmt -check -recursive infra
+terraform -chdir=infra/<provider>/<context> validate
+```

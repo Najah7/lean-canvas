@@ -17,6 +17,7 @@ Read this file, then the guide for the directory you are working in. It links to
 |---|---|
 | [frontend/AGENTS.md](frontend/AGENTS.md) | Next.js app |
 | [backend/AGENTS.md](backend/AGENTS.md) | Go API |
+| [infra/AGENTS.md](infra/AGENTS.md) | Terraform |
 
 When you add an `AGENTS.md`, link it from the nearest guide above it, not from a higher one.
 
