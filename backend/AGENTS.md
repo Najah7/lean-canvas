@@ -13,6 +13,7 @@ Go API. Read [internal/AGENTS.md](internal/AGENTS.md) before changing code under
 | `backend/` | `make test/feature` | Run the feature tests. They need the database (`make db/up`); set `TEST_DATABASE_URL` if it is not on the default URL. |
 | `backend/` | `make gen/doc` | Regenerate `docs/` after changing swag annotations |
 | repository root | `make db/up`, `make migrate/up` | Start the database and apply migrations |
+| repository root | `make migrate/up db=neon` | Apply migrations to Neon. The other `migrate/` targets take `db=neon` as well, and those that can lose data ask first. See [infra/README.md](../infra/README.md#deploy-the-api) |
 | repository root | `make migrate/create name=create_users` | Create the files of a new migration |
 | repository root | `make sqlc/generate` | Regenerate `db/sqlc/` after changing `db/queries/` |
 

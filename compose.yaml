@@ -27,7 +27,7 @@ services:
     entrypoint:
       - migrate
       - -path=/migrations
-      - -database=postgres://${POSTGRES_USER:-lean_canvas}:${POSTGRES_PASSWORD:-lean_canvas}@db:5432/${POSTGRES_DB:-lean_canvas}?sslmode=disable
+      - -database=${MIGRATE_DATABASE_URL:-postgres://${POSTGRES_USER:-lean_canvas}:${POSTGRES_PASSWORD:-lean_canvas}@db:5432/${POSTGRES_DB:-lean_canvas}?sslmode=disable}
 
   sqlc:
     image: sqlc/sqlc:1.32.0

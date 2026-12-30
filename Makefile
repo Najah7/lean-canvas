@@ -1,5 +1,7 @@
 COMPOSE := docker compose
-MIGRATE := $(COMPOSE) run --rm migrate
+# The database the migrate targets change: "local" (default) or "neon".
+db ?= local
+MIGRATE := scripts/migrate.sh $(db)
 SQLC := $(COMPOSE) run --rm --user "$$(id -u):$$(id -g)" sqlc
 
 .PHONY: db/up db/down db/logs db/psql db/reset migrate/create migrate/up migrate/down migrate/version migrate/force sqlc/generate sqlc/compile
@@ -18,7 +20,7 @@ db/psql: db/up
 
 db/reset:
 	$(COMPOSE) down --volumes
-	$(MAKE) db/up migrate/up
+	$(MAKE) db/up migrate/up db=local
 
 migrate/create:
 	@test -n "$(name)" || { echo "usage: make migrate/create name=create_users"; exit 1; }

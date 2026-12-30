@@ -6,6 +6,7 @@
 frontend/      Next.js app
 backend/       Go API
 infra/         Infrastructure
+scripts/       Scripts behind the Makefile targets
 compose.yaml   Local database and tools
 Makefile       Database, migration and sqlc commands
 ```
