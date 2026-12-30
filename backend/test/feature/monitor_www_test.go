@@ -7,13 +7,13 @@ import (
 	"github.com/Najah7/lean-canvas/backend/test/testutil"
 )
 
-func TestHealth(t *testing.T) {
+func TestMonitorWWW(t *testing.T) {
 	// Arrange
 	sut := testutil.NewServer(t)
 	output := testutil.Response{Status: http.StatusOK, Body: `{"status":"ok"}`}
 
 	// Act
-	res, body := testutil.Send(t, sut, http.MethodGet, "/api/v1/monitor/health", "")
+	res, body := testutil.Send(t, sut, http.MethodGet, "/api/v1/monitor/www", "")
 
 	// Assert
 	testutil.AssertResponse(t, res, body, output)

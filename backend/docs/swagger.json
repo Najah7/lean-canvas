@@ -630,16 +630,42 @@
                 }
             }
         },
-        "/monitor/health": {
+        "/monitor/database": {
             "get": {
-                "description": "Returns the health status of the server",
+                "description": "Returns ok when the server can connect to the database",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "monitor"
                 ],
-                "summary": "Health check",
+                "summary": "Health check of the database",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/HealthResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/monitor/www": {
+            "get": {
+                "description": "Returns ok while the server accepts requests. It does not check what the server depends on.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "monitor"
+                ],
+                "summary": "Health check of the server",
                 "responses": {
                     "200": {
                         "description": "OK",

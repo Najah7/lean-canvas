@@ -66,7 +66,7 @@ func waitUntilReady(t *testing.T, server *Server, exited <-chan struct{}) {
 	t.Helper()
 	deadline := time.After(startTimeout)
 	for {
-		res, err := http.Get(server.URL + "/api/v1/monitor/health")
+		res, err := http.Get(server.URL + "/api/v1/monitor/www")
 		if err == nil {
 			res.Body.Close()
 			return

@@ -36,12 +36,12 @@ func main() {
 	r := chi.NewRouter()
 	r.Use(chi.RequestLogger)
 	r.Get("/docs/*", swagger.UI())
-	r.Mount("/", newRouter(postgres.NewAuthStore(pool), postgres.NewCanvasStore(pool), ulid.Generator{}, argon2id.Hasher{}, chi.URLParams{}))
+	r.Mount("/", newRouter(postgres.NewAuthStore(pool), postgres.NewCanvasStore(pool), ulid.Generator{}, argon2id.Hasher{}, chi.URLParams{}, pool))
 
 	log.Print(http.ListenAndServe(":"+conf.Server.Port, r))
 }
 
-func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.IDGenerator, hasher auth.PasswordHasher, params rest.URLParams) http.Handler {
+func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.IDGenerator, hasher auth.PasswordHasher, params rest.URLParams, database rest.Pinger) http.Handler {
 	authenticate := middleware.NewAuthenticator(auth.NewVerifySessionUseCase(authStore), rest.WriteError, rest.WriteInternalError)
 
 	signup := rest.NewSignupHandler(auth.NewSignupUseCase(authStore, idGenerator, hasher))
@@ -62,6 +62,8 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.
 
 	openCanvas := rest.NewOpenCanvasHandler(canvas.NewOpenCanvasUseCase(canvasStore), params)
 	restoreCanvas := rest.NewRestoreCanvasHandler(canvas.NewRestoreCanvasUseCase(canvasStore), params)
+
+	monitorDatabase := rest.NewMonitorDatabaseHandler(database)
 
 	r := chi.NewRouter()
 	r.Route("/api/v1", func(r *chi.Router) {
@@ -92,7 +94,8 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.
 		r.Get("/shared-canvases", getSharedCanvas.Handle)
 
 		r.Route("/monitor", func(r *chi.Router) {
-			r.Get("/health", rest.HealthHandler)
+			r.Get("/www", rest.MonitorWWWHandler)
+			r.Get("/database", monitorDatabase.Handle)
 		})
 	})
 	return r

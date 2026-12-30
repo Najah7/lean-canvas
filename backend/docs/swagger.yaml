@@ -756,9 +756,9 @@ paths:
       summary: Current user
       tags:
       - auth
-  /monitor/health:
+  /monitor/database:
     get:
-      description: Returns the health status of the server
+      description: Returns ok when the server can connect to the database
       produces:
       - application/json
       responses:
@@ -766,7 +766,25 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/HealthResponse'
-      summary: Health check
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Health check of the database
+      tags:
+      - monitor
+  /monitor/www:
+    get:
+      description: Returns ok while the server accepts requests. It does not check
+        what the server depends on.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/HealthResponse'
+      summary: Health check of the server
       tags:
       - monitor
   /shared-canvases:
