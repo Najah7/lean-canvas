@@ -1,4 +1,4 @@
-.PHONY: dev fmt gen/doc test/unit test/feature
+.PHONY: dev fmt gen/doc test/unit test/feature image/push
 
 DATABASE_URL ?= postgres://lean_canvas:lean_canvas@localhost:5432/lean_canvas?sslmode=disable
 export DATABASE_URL
@@ -17,3 +17,12 @@ test/feature:
 
 gen/doc:
 	go tool swag init -g cmd/api/main.go -o docs --useStructName
+
+# Tagged with the time, so that every push has a new tag and Terraform sees the image change.
+image/push:
+	repository="$$(terraform -chdir=../infra/gcp/api output -raw image_repository)" && \
+	image="$$repository/api:$$(date +%Y%m%d-%H%M%S)" && \
+	gcloud auth configure-docker "$${repository%%/*}" --quiet && \
+	docker build --platform linux/amd64 -t "$$image" . && \
+	docker push "$$image" && \
+	echo "image = \"$$image\""
