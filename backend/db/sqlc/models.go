@@ -76,16 +76,6 @@ type RatelimitBucket struct {
 	UpdatedAt    time.Time
 }
 
-type RatelimitIpBucket struct {
-	IpAddress    string
-	Method       string
-	Path         string
-	RequestCount int32
-	ExpireAt     time.Time
-	CreatedAt    time.Time
-	UpdatedAt    time.Time
-}
-
 type Session struct {
 	ID        string
 	UserID    string

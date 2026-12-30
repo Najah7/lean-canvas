@@ -6,8 +6,6 @@ type Store interface {
 	Ratelimits() RatelimitRepository
 	// Counted by user ID.
 	UserBuckets() BucketRepository
-	// Counted by client IP address.
-	IPBuckets() BucketRepository
 	// Only the Store passed to fn takes part in the transaction.
 	WithinTx(ctx context.Context, fn func(Store) error) error
 }

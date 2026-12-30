@@ -62,16 +62,3 @@ func TestLogin(t *testing.T) {
 		})
 	}
 }
-
-func TestLoginRatelimit(t *testing.T) {
-	// Arrange
-	sut := testutil.NewServer(t)
-	testutil.SeedExceededIPRatelimitTestData(t)
-	output := testutil.Response{Status: http.StatusTooManyRequests, Body: `{"error": "too many requests"}`}
-
-	// Act
-	res, body := testutil.Send(t, sut, http.MethodPost, "/api/v1/login", `{}`)
-
-	// Assert
-	testutil.AssertResponse(t, res, body, output)
-}

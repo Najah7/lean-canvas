@@ -30,7 +30,3 @@ func (s *RatelimitStore) Ratelimits() ratelimit.RatelimitRepository {
 func (s *RatelimitStore) UserBuckets() ratelimit.BucketRepository {
 	return &ratelimitBucketRepository{queries: s.queries}
 }
-
-func (s *RatelimitStore) IPBuckets() ratelimit.BucketRepository {
-	return &ratelimitIPBucketRepository{queries: s.queries}
-}

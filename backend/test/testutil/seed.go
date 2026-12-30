@@ -57,9 +57,3 @@ func SeedExpiredRatelimitTestData(t *testing.T) {
 	t.Helper()
 	seed(t, "ratelimit_expired.sql")
 }
-
-// Uses up every rate limit of the address of the tests.
-func SeedExceededIPRatelimitTestData(t *testing.T) {
-	t.Helper()
-	seed(t, "ratelimit_ip_exceeded.sql")
-}

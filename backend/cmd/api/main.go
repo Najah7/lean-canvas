@@ -48,7 +48,6 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, ratelimitStore ra
 	authenticate := middleware.NewAuthenticator(auth.NewVerifySessionUseCase(authStore), rest.WriteError, rest.WriteInternalError)
 	routePattern := chi.RoutePattern{BasePath: basePath}
 	userRateLimiter := middleware.NewRateLimiter(ratelimit.NewConsumeByUserUseCase(ratelimitStore), middleware.UserID, routePattern.Get, rest.WriteError, rest.WriteInternalError)
-	ipRateLimiter := middleware.NewRateLimiter(ratelimit.NewConsumeByIPUseCase(ratelimitStore), middleware.ClientIP, routePattern.Get, rest.WriteError, rest.WriteInternalError)
 
 	signup := rest.NewSignupHandler(auth.NewSignupUseCase(authStore, idGenerator, hasher))
 	login := rest.NewLoginHandler(auth.NewLoginUseCase(authStore, idGenerator, hasher))
@@ -74,8 +73,8 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, ratelimitStore ra
 
 	r := chi.NewRouter()
 	r.Route(basePath, func(r *chi.Router) {
-		r.With(ipRateLimiter.Limit).Post("/signup", signup.Handle)
-		r.With(ipRateLimiter.Limit).Post("/login", login.Handle)
+		r.Post("/signup", signup.Handle)
+		r.Post("/login", login.Handle)
 		r.Post("/logout", logout.Handle)
 
 		r.Route("/me", func(r *chi.Router) {

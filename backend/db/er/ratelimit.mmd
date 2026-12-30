@@ -1,7 +1,6 @@
 erDiagram
     users ||--o{ ratelimit_buckets : "is counted in"
     ratelimits ||--o{ ratelimit_buckets : limits
-    ratelimits ||--o{ ratelimit_ip_buckets : limits
 
     users {
         text id PK
@@ -18,16 +17,6 @@ erDiagram
 
     ratelimit_buckets {
         text user_id PK, FK
-        text method PK, FK
-        text path PK, FK
-        integer request_count
-        timestamptz expire_at "end of the counted window"
-        timestamptz created_at
-        timestamptz updated_at
-    }
-
-    ratelimit_ip_buckets {
-        text ip_address PK
         text method PK, FK
         text path PK, FK
         integer request_count

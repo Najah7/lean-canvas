@@ -14,7 +14,6 @@ type Querier interface {
 	CreateCanvasRevision(ctx context.Context, arg CreateCanvasRevisionParams) (CreateCanvasRevisionRow, error)
 	CreateCanvasRevisionBlock(ctx context.Context, arg CreateCanvasRevisionBlockParams) (CreateCanvasRevisionBlockRow, error)
 	CreateRatelimitBucketIfAbsent(ctx context.Context, arg CreateRatelimitBucketIfAbsentParams) error
-	CreateRatelimitIPBucketIfAbsent(ctx context.Context, arg CreateRatelimitIPBucketIfAbsentParams) error
 	CreateSession(ctx context.Context, arg CreateSessionParams) (CreateSessionRow, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	DeleteCanvasBlock(ctx context.Context, arg DeleteCanvasBlockParams) (DeleteCanvasBlockRow, error)
@@ -27,7 +26,6 @@ type Querier interface {
 	GetDeletedCanvas(ctx context.Context, arg GetDeletedCanvasParams) (GetDeletedCanvasRow, error)
 	GetRatelimit(ctx context.Context, arg GetRatelimitParams) (GetRatelimitRow, error)
 	GetRatelimitBucket(ctx context.Context, arg GetRatelimitBucketParams) (GetRatelimitBucketRow, error)
-	GetRatelimitIPBucket(ctx context.Context, arg GetRatelimitIPBucketParams) (GetRatelimitIPBucketRow, error)
 	// Expired sessions are returned too, so that the caller can delete them.
 	GetSession(ctx context.Context, id string) (GetSessionRow, error)
 	GetUser(ctx context.Context, email string) (GetUserRow, error)
@@ -42,7 +40,6 @@ type Querier interface {
 	ListCanvasesByTitle(ctx context.Context, arg ListCanvasesByTitleParams) ([]ListCanvasesByTitleRow, error)
 	LockCanvas(ctx context.Context, id string) (string, error)
 	LockRatelimitBucket(ctx context.Context, arg LockRatelimitBucketParams) (string, error)
-	LockRatelimitIPBucket(ctx context.Context, arg LockRatelimitIPBucketParams) (string, error)
 	MarkCanvasOpened(ctx context.Context, id string) (MarkCanvasOpenedRow, error)
 	RestoreCanvas(ctx context.Context, id string) (RestoreCanvasRow, error)
 	SoftDeleteCanvas(ctx context.Context, id string) (SoftDeleteCanvasRow, error)
@@ -50,7 +47,6 @@ type Querier interface {
 	UpdateCanvasBlock(ctx context.Context, arg UpdateCanvasBlockParams) (UpdateCanvasBlockRow, error)
 	UpdateCanvasShareToken(ctx context.Context, arg UpdateCanvasShareTokenParams) (string, error)
 	UpdateRatelimitBucket(ctx context.Context, arg UpdateRatelimitBucketParams) error
-	UpdateRatelimitIPBucket(ctx context.Context, arg UpdateRatelimitIPBucketParams) error
 	UpdateSession(ctx context.Context, arg UpdateSessionParams) (UpdateSessionRow, error)
 }
 
