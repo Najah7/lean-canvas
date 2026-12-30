@@ -1,0 +1,34 @@
+erDiagram
+    users ||--o{ ratelimit_buckets : "is counted in"
+    ratelimits ||--o{ ratelimit_buckets : limits
+    ratelimits ||--o{ ratelimit_ip_buckets : limits
+
+    users {
+        text id PK
+    }
+
+    ratelimits {
+        text endpoint PK "method and route"
+        integer window_seconds
+        integer max_requests
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    ratelimit_buckets {
+        text user_id PK, FK
+        text endpoint PK, FK
+        integer request_count
+        timestamptz expire_at "end of the counted window"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    ratelimit_ip_buckets {
+        text ip_address PK
+        text endpoint PK, FK
+        integer request_count
+        timestamptz expire_at "end of the counted window"
+        timestamptz created_at
+        timestamptz updated_at
+    }

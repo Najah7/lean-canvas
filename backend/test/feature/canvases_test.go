@@ -147,3 +147,31 @@ func TestListCanvasesWithInvalidQuery(t *testing.T) {
 		})
 	}
 }
+
+func TestCreateCanvasRatelimit(t *testing.T) {
+	tests := []struct {
+		name   string
+		seed   func(t *testing.T)
+		output int
+	}{
+		{name: "used up", seed: testutil.SeedExceededRatelimitTestData, output: http.StatusTooManyRequests},
+		{name: "window ended", seed: testutil.SeedExpiredRatelimitTestData, output: http.StatusCreated},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Arrange
+			sut := testutil.NewServer(t)
+			cookie := testutil.SeedCanvasTestData(t)
+			tt.seed(t)
+
+			// Act
+			res, body := testutil.Send(t, sut, http.MethodPost, "/api/v1/canvases", `{"frame": "gold", "blocks": {}}`, cookie)
+
+			// Assert
+			if res.StatusCode != tt.output {
+				t.Errorf("status = %d, want %d: %s", res.StatusCode, tt.output, body)
+			}
+		})
+	}
+}

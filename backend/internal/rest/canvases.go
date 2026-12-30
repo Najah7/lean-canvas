@@ -27,6 +27,7 @@ func NewCreateCanvasHandler(useCase *canvas.CreateCanvasUseCase) *CreateCanvasHa
 // @Success      201  {object}  CanvasResponse
 // @Failure      401  {object}  ErrorResponse
 // @Failure      400  {object}  ErrorResponse
+// @Failure      429  {object}  ErrorResponse
 // @Failure      500  {object}  ErrorResponse
 // @Router       /canvases [post]
 func (h *CreateCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {

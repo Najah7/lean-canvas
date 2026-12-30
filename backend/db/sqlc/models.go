@@ -54,6 +54,32 @@ type CanvasRevisionBlock struct {
 	UpdatedAt    time.Time
 }
 
+type Ratelimit struct {
+	Endpoint      string
+	WindowSeconds int32
+	MaxRequests   int32
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+}
+
+type RatelimitBucket struct {
+	UserID       string
+	Endpoint     string
+	RequestCount int32
+	ExpireAt     time.Time
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+}
+
+type RatelimitIpBucket struct {
+	IpAddress    string
+	Endpoint     string
+	RequestCount int32
+	ExpireAt     time.Time
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+}
+
 type Session struct {
 	ID        string
 	UserID    string

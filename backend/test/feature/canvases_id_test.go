@@ -139,3 +139,17 @@ func TestGetSomeoneElsesCanvas(t *testing.T) {
 	// Assert
 	testutil.AssertResponse(t, res, body, output)
 }
+
+func TestUpdateCanvasRatelimit(t *testing.T) {
+	// Arrange
+	sut := testutil.NewServer(t)
+	cookie := testutil.SeedCanvasTestData(t)
+	testutil.SeedExceededRatelimitTestData(t)
+	output := testutil.Response{Status: http.StatusTooManyRequests, Body: `{"error": "too many requests"}`}
+
+	// Act
+	res, body := testutil.Send(t, sut, http.MethodPatch, "/api/v1/canvases/canvas-id", `{"title": "t"}`, cookie)
+
+	// Assert
+	testutil.AssertResponse(t, res, body, output)
+}

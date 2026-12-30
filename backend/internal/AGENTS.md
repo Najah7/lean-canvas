@@ -1,6 +1,6 @@
 # backend/internal
 
-See [backend/AGENTS.md](../AGENTS.md) for the layout, dependency rules and configuration.
+See [backend/AGENTS.md](../AGENTS.md) for the layout, dependency rules and limit.
 
 ## Layers
 
@@ -63,6 +63,10 @@ Handlers live in `rest/`, not in the context.
 - A handler decodes input, calls the use case and maps its errors to status codes. Keep business logic out.
 - Context packages do not import `net/http`.
 - `response.go` holds nothing specific to a context.
+
+## Rate limits
+
+An endpoint that adds rows is limited by `middleware.RateLimiter`: for each user when it needs a signed-in one, and for each client IP address otherwise. Wrap its route with `Limit` in `newRouter`, and add its row to `ratelimits` in a migration.
 
 ## IDs
 

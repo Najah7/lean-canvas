@@ -14,6 +14,7 @@ import (
 	"github.com/Najah7/lean-canvas/backend/internal/auth"
 	"github.com/Najah7/lean-canvas/backend/internal/canvas"
 	"github.com/Najah7/lean-canvas/backend/internal/conf"
+	"github.com/Najah7/lean-canvas/backend/internal/ratelimit"
 	"github.com/Najah7/lean-canvas/backend/internal/rest"
 	"github.com/Najah7/lean-canvas/backend/internal/rest/middleware"
 )
@@ -36,13 +37,15 @@ func main() {
 	r := chi.NewRouter()
 	r.Use(chi.RequestLogger)
 	r.Get("/docs/*", swagger.UI())
-	r.Mount("/", newRouter(postgres.NewAuthStore(pool), postgres.NewCanvasStore(pool), ulid.Generator{}, argon2id.Hasher{}, chi.URLParams{}, pool))
+	r.Mount("/", newRouter(postgres.NewAuthStore(pool), postgres.NewCanvasStore(pool), postgres.NewRatelimitStore(pool), ulid.Generator{}, argon2id.Hasher{}, chi.URLParams{}, pool))
 
 	log.Print(http.ListenAndServe(":"+conf.Server.Port, r))
 }
 
-func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.IDGenerator, hasher auth.PasswordHasher, params rest.URLParams, database rest.Pinger) http.Handler {
+func newRouter(authStore auth.Store, canvasStore canvas.Store, ratelimitStore ratelimit.Store, idGenerator auth.IDGenerator, hasher auth.PasswordHasher, params rest.URLParams, database rest.Pinger) http.Handler {
 	authenticate := middleware.NewAuthenticator(auth.NewVerifySessionUseCase(authStore), rest.WriteError, rest.WriteInternalError)
+	userRateLimiter := middleware.NewRateLimiter(ratelimit.NewConsumeByUserUseCase(ratelimitStore), middleware.UserID, rest.WriteError, rest.WriteInternalError)
+	ipRateLimiter := middleware.NewRateLimiter(ratelimit.NewConsumeByIPUseCase(ratelimitStore), middleware.ClientIP, rest.WriteError, rest.WriteInternalError)
 
 	signup := rest.NewSignupHandler(auth.NewSignupUseCase(authStore, idGenerator, hasher))
 	login := rest.NewLoginHandler(auth.NewLoginUseCase(authStore, idGenerator, hasher))
@@ -67,8 +70,8 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.
 
 	r := chi.NewRouter()
 	r.Route("/api/v1", func(r *chi.Router) {
-		r.Post("/signup", signup.Handle)
-		r.Post("/login", login.Handle)
+		r.With(ipRateLimiter.Limit("POST /signup")).Post("/signup", signup.Handle)
+		r.With(ipRateLimiter.Limit("POST /login")).Post("/login", login.Handle)
 		r.Post("/logout", logout.Handle)
 
 		r.Route("/me", func(r *chi.Router) {
@@ -78,10 +81,10 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, idGenerator auth.
 
 		r.Route("/canvases", func(r *chi.Router) {
 			r.Use(authenticate.Middleware)
-			r.Post("/", createCanvas.Handle)
+			r.With(userRateLimiter.Limit("POST /canvases")).Post("/", createCanvas.Handle)
 			r.Get("/", listCanvases.Handle)
 			r.Get("/{canvasID}", getCanvas.Handle)
-			r.Patch("/{canvasID}", updateCanvas.Handle)
+			r.With(userRateLimiter.Limit("PATCH /canvases/{canvasID}")).Patch("/{canvasID}", updateCanvas.Handle)
 			r.Delete("/{canvasID}", deleteCanvas.Handle)
 			r.Post("/{canvasID}:open", openCanvas.Handle)
 			r.Post("/{canvasID}:restore", restoreCanvas.Handle)

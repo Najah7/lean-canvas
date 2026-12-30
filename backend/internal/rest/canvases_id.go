@@ -63,6 +63,7 @@ func NewUpdateCanvasHandler(useCase *canvas.UpdateCanvasUseCase, params URLParam
 // @Failure      401  {object}  ErrorResponse
 // @Failure      400  {object}  ErrorResponse
 // @Failure      404  {object}  ErrorResponse
+// @Failure      429  {object}  ErrorResponse
 // @Failure      500  {object}  ErrorResponse
 // @Router       /canvases/{canvas_id} [patch]
 func (h *UpdateCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {

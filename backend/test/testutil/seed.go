@@ -45,3 +45,21 @@ func seed(t *testing.T, name string) {
 	}
 	Exec(t, string(query))
 }
+
+// Uses up every rate limit of the user of SeedCanvasTestData. Call it after that.
+func SeedExceededRatelimitTestData(t *testing.T) {
+	t.Helper()
+	seed(t, "ratelimit_exceeded.sql")
+}
+
+// Like SeedExceededRatelimitTestData, but the window has ended.
+func SeedExpiredRatelimitTestData(t *testing.T) {
+	t.Helper()
+	seed(t, "ratelimit_expired.sql")
+}
+
+// Uses up every rate limit of the address of the tests.
+func SeedExceededIPRatelimitTestData(t *testing.T) {
+	t.Helper()
+	seed(t, "ratelimit_ip_exceeded.sql")
+}

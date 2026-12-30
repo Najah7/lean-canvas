@@ -22,6 +22,10 @@ func (r *Router) Use(middlewares ...func(http.Handler) http.Handler) {
 	r.mux.Use(middlewares...)
 }
 
+func (r *Router) With(middlewares ...func(http.Handler) http.Handler) *Router {
+	return &Router{mux: r.mux.With(middlewares...)}
+}
+
 func (r *Router) Route(pattern string, fn func(r *Router)) {
 	r.mux.Route(pattern, func(sub chi.Router) {
 		fn(&Router{mux: sub})

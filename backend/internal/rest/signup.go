@@ -30,6 +30,7 @@ func NewSignupHandler(useCase *auth.SignupUseCase) *SignupHandler {
 // @Success      201  {object}  SessionResponse
 // @Failure      400  {object}  ErrorResponse
 // @Failure      409  {object}  ErrorResponse
+// @Failure      429  {object}  ErrorResponse
 // @Failure      500  {object}  ErrorResponse
 // @Router       /signup [post]
 func (h *SignupHandler) Handle(w http.ResponseWriter, r *http.Request) {

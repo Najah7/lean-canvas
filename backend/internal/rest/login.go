@@ -24,6 +24,7 @@ func NewLoginHandler(useCase *auth.LoginUseCase) *LoginHandler {
 // @Success      200  {object}  SessionResponse
 // @Failure      400  {object}  ErrorResponse
 // @Failure      401  {object}  ErrorResponse
+// @Failure      429  {object}  ErrorResponse
 // @Failure      500  {object}  ErrorResponse
 // @Router       /login [post]
 func (h *LoginHandler) Handle(w http.ResponseWriter, r *http.Request) {
