@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 type Store = {
@@ -49,9 +49,9 @@ export function SharePopover({ id, canvasId, shareToken, store }: Props) {
       onToggle={() => setCopy("idle")}
     >
       <h2 id={`${id}-heading`} className={styles.heading}>
-        {i18n("ja", "heading")}
+        {i18n("canvas.sharePopover.heading", "ja")}
       </h2>
-      <p className={styles.lead}>{i18n("ja", url ? "shared" : "notShared")}</p>
+      <p className={styles.lead}>{i18n(url ? "canvas.sharePopover.shared" : "canvas.sharePopover.notShared", "ja")}</p>
       {url ? (
         <>
           <div className={styles.row}>
@@ -59,27 +59,27 @@ export function SharePopover({ id, canvasId, shareToken, store }: Props) {
               className={styles.url}
               value={url}
               readOnly
-              aria-label={i18n("ja", "urlLabel")}
+              aria-label={i18n("canvas.sharePopover.urlLabel", "ja")}
               onFocus={(event) => event.currentTarget.select()}
             />
             <button type="button" className={styles.primary} autoFocus onClick={() => void copyUrl(url)}>
-              {i18n("ja", "copy")}
+              {i18n("canvas.sharePopover.copy", "ja")}
             </button>
           </div>
           <p aria-live="polite" className={styles.status}>
-            {copy === "idle" ? "" : i18n("ja", copy)}
+            {copy === "idle" ? "" : i18n(`canvas.sharePopover.${copy}`, "ja")}
           </p>
           <button type="button" className={styles.stop} aria-disabled={pending} onClick={() => void run(() => store.unshare())}>
-            {i18n("ja", "stop")}
+            {i18n("canvas.sharePopover.stop", "ja")}
           </button>
         </>
       ) : (
         <button type="button" className={styles.primary} aria-disabled={pending} onClick={() => void run(() => store.share())}>
-          {i18n("ja", pending ? "issuing" : "issue")}
+          {i18n(pending ? "canvas.sharePopover.issuing" : "canvas.sharePopover.issue", "ja")}
         </button>
       )}
       <button type="button" className={styles.close} popoverTarget={id} popoverTargetAction="hide">
-        {i18n("ja", "close")}
+        {i18n("common.close", "ja")}
       </button>
     </div>
   );

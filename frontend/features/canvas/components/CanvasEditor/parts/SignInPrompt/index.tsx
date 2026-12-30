@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 type Store = {
@@ -25,19 +25,19 @@ export function SignInPrompt({ store }: { store: Store }) {
       }}
     >
       <h2 id="sign-in-heading" className={styles.heading}>
-        {i18n("ja", "heading")}
+        {i18n("canvas.signInPrompt.heading", "ja")}
       </h2>
-      <p className={styles.lead}>{i18n("ja", "lead")}</p>
+      <p className={styles.lead}>{i18n("canvas.signInPrompt.lead", "ja")}</p>
       <div className={styles.actions}>
         <Link href="/login" className={styles.primary} onClick={() => store.prepareSignIn()}>
-          {i18n("ja", "login")}
+          {i18n("common.login", "ja")}
         </Link>
         <Link href="/signup" className={styles.secondary} onClick={() => store.prepareSignIn()}>
-          {i18n("ja", "signup")}
+          {i18n("common.signup", "ja")}
         </Link>
       </div>
       <button type="button" className={styles.close} onClick={() => store.dismissSignIn()}>
-        {i18n("ja", "close")}
+        {i18n("common.close", "ja")}
       </button>
     </div>
   );

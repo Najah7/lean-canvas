@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { CanvasListItem } from "@/features/canvas/components/CanvasListItem";
 import { NewCanvasPicker } from "@/features/canvas/components/NewCanvasPicker";
 import { ViewToggle } from "@/features/canvas/components/ViewToggle";
-import { i18n as canvasI18n } from "@/features/canvas/i18n";
+import { i18n } from "@/i18n";
 import { CanvasListLayout } from "@/features/canvas/layout/CanvasListLayout";
 import { CanvasSection } from "@/features/canvas/layout/CanvasSection";
 import { toListed, toSections, type ListedCanvas, type ListView } from "@/features/canvas/models/canvasList";
@@ -21,7 +21,7 @@ function createSnapshot() {
   let snapshot: { canvases: ListedCanvas[]; now: Date } | null = null;
   return () =>
     (snapshot ??= {
-      canvases: EXAMPLE_ENTRIES.map((entry, index) => toListed(toCanvas(entry, index), canvasI18n("ja", "untitled"))),
+      canvases: EXAMPLE_ENTRIES.map((entry, index) => toListed(toCanvas(entry, index), i18n("canvas.untitled", "ja"))),
       now: new Date(),
     });
 }

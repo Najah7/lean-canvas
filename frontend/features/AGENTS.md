@@ -23,9 +23,6 @@ features/<feature>/
     store.ts
     api/
     hooks/
-    i18n/
-      index.ts
-      ja.ts
     parts/<Child>/
   layout/<Layout>/
   data/
@@ -111,11 +108,9 @@ Create only the files you need.
 | `api/use<Operation>.ts` | API layer: one backend operation |
 | `hooks/use<Name>.ts` | Hooks of the component, one per concern. API hooks go in `api/` |
 | `models.ts` | Types and pure functions on them |
-| `i18n/<lang>.ts` | UI text owned by the frontend |
-| `i18n/index.ts` | `i18n(lang, keyword)` for that text |
 | `*.test.ts` | Tests, next to the file under test |
 
 - One component, one responsibility. A distinct piece of UI (tabs, a picker, a card) goes in its own part, even if only one parent uses it.
 - To split a file by concern ([one file, one responsibility](../../AGENTS.md#one-file-one-responsibility)), turn it into a directory (`data.ts` → `data/blocks.ts`, `data/frames.ts`).
-- `i18n/` is always a directory, one file per language.
+- UI text does not live next to the component but in [`i18n/`](../AGENTS.md#text-and-data).
 - Other files are fine if their responsibility is clear from the name (e.g. `storage.ts`: reading and writing the draft).

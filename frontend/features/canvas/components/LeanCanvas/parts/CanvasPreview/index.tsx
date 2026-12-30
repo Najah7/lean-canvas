@@ -5,7 +5,7 @@ import type { BlockKey } from "@/shared/models/block";
 import { CanvasCaption } from "@/features/canvas/components/CanvasCaption";
 import { CanvasSheet } from "@/features/canvas/components/CanvasSheet";
 import { FramePicker, Toolbar } from "./parts";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 type Store = {
@@ -29,7 +29,7 @@ export function CanvasPreview({ canvas, ready, activeKey, store, saveStatus }: P
   return (
     <>
       <Toolbar
-        progress={ready ? i18n("ja", "progress")(countEmptyBlocks(canvas)) : ""}
+        progress={ready ? i18n("canvas.preview.progress", "ja")(countEmptyBlocks(canvas)) : ""}
         saveStatus={saveStatus}
         title={canvas.title}
         sheet={ready ? sheetRef : undefined}

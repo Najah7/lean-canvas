@@ -2,7 +2,7 @@
 
 import { useId, useSyncExternalStore } from "react";
 import { answer, getSnapshot, subscribe, type Confirmation } from "../store";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 const getServerSnapshot = () => null;
@@ -46,11 +46,11 @@ function Question({ id, title, body, yesLabel, noLabel, tone = "normal" }: Confi
           <div className={styles.actions}>
             {noLabel !== null && (
               <button value="no" className={styles.no}>
-                {noLabel ?? i18n("ja", "no")}
+                {noLabel ?? i18n("common.confirm.no", "ja")}
               </button>
             )}
             <button value="yes" className={`${styles.yes} cta`}>
-              {yesLabel ?? i18n("ja", "yes")}
+              {yesLabel ?? i18n("common.confirm.yes", "ja")}
             </button>
           </div>
         </form>

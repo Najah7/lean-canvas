@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { DateGroup, ListView } from "@/features/canvas/models/canvasList";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -15,7 +15,7 @@ export function CanvasSection({ view, group, children }: Props) {
 
   return (
     <div>
-      {group && <h2 className={styles.heading}>{i18n("ja", "groups")[group]}</h2>}
+      {group && <h2 className={styles.heading}>{i18n("canvas.list.groups", "ja")[group]}</h2>}
       <ul className={styles.list}>{children}</ul>
     </div>
   );

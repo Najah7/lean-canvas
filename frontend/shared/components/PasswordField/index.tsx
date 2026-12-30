@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useState, type ComponentProps } from "react";
 import { TextField } from "@/shared/components/TextField";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 type Props = Omit<ComponentProps<typeof TextField>, "type" | "labelAction">;
@@ -26,10 +26,10 @@ export function PasswordField(props: Props) {
         <button
           type="button"
           className={styles.toggle}
-          aria-label={shown ? i18n("ja", "hideLabel") : i18n("ja", "showLabel")}
+          aria-label={shown ? i18n("common.passwordField.hideLabel", "ja") : i18n("common.passwordField.showLabel", "ja")}
           onClick={() => setShown((current) => !current)}
         >
-          {shown ? i18n("ja", "hide") : i18n("ja", "show")}
+          {shown ? i18n("common.passwordField.hide", "ja") : i18n("common.passwordField.show", "ja")}
         </button>
       }
     />

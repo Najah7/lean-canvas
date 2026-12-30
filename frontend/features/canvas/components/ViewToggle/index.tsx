@@ -1,5 +1,5 @@
 import type { ListView } from "@/features/canvas/models/canvasList";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -8,7 +8,7 @@ type Props = {
 };
 
 export function ViewToggle({ view, onViewChange }: Props) {
-  const label = view === "picture" ? i18n("ja", "showRows") : i18n("ja", "showPictures");
+  const label = view === "picture" ? i18n("canvas.viewToggle.showRows", "ja") : i18n("canvas.viewToggle.showPictures", "ja");
 
   return (
     <button

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/shared/components/Logo";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -13,7 +13,7 @@ export function Header({ homeHref, links = [] }: Props) {
     <header className={styles.header}>
       <Logo href={homeHref} />
       {links.length > 0 && (
-        <nav aria-label={i18n("ja", "navLabel")} className={styles.nav}>
+        <nav aria-label={i18n("common.header.navLabel", "ja")} className={styles.nav}>
           {links.map(({ href, text }) => (
             <Link key={href} href={href}>
               {text}

@@ -3,7 +3,7 @@
 import { useId, type RefObject } from "react";
 import { ExportButtons } from "@/features/canvas/components/ExportButtons";
 import type { SaveStatus } from "@/features/canvas/models/save";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import { SharePopover } from "./parts";
 import styles from "./index.module.css";
 
@@ -37,10 +37,10 @@ export function Toolbar({ progress, saveStatus, title, sheet, canvasId, shareTok
         {store && saveStatus && (
           <>
             <p aria-live="polite" className={styles.saveStatus}>
-              {i18n("ja", "saveStatus")[saveStatus]}
+              {i18n("canvas.toolbar.saveStatus", "ja")[saveStatus]}
             </p>
             <button type="button" className={styles.button} onClick={() => void store.save()} disabled={saveStatus !== "unsaved"}>
-              {i18n("ja", "save")}
+              {i18n("canvas.toolbar.save", "ja")}
             </button>
           </>
         )}
@@ -51,7 +51,7 @@ export function Toolbar({ progress, saveStatus, title, sheet, canvasId, shareTok
           popoverTarget={shareId}
           disabled={!store || !canvasId}
         >
-          {i18n("ja", "share")}
+          {i18n("canvas.share", "ja")}
         </button>
         {store && canvasId && (
           <SharePopover id={shareId} canvasId={canvasId} shareToken={shareToken} store={store} />

@@ -1,14 +1,13 @@
 "use client";
 
 import { useState, type RefObject } from "react";
-import { i18n as canvasI18n } from "@/features/canvas/i18n";
+import { i18n } from "@/i18n";
 import { displayTitle } from "@/features/canvas/models/canvas";
 import { toast } from "@/shared/notification/toast";
 import { downloadPdf } from "./export/downloadPdf";
 import { downloadPng } from "./export/downloadPng";
 import { fileName } from "./export/fileName";
 import { renderSheet } from "./export/renderSheet";
-import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -27,10 +26,10 @@ export function ExportButtons({ title, sheet }: Props) {
     try {
       const image = await renderSheet(element);
       const download = extension === "png" ? downloadPng : downloadPdf;
-      await download(image, fileName(displayTitle(title, canvasI18n("ja", "untitled")), extension));
+      await download(image, fileName(displayTitle(title, i18n("canvas.untitled", "ja")), extension));
     } catch (error) {
       console.error(error);
-      toast.error(i18n("ja", "exportFailed"));
+      toast.error(i18n("canvas.export.exportFailed", "ja"));
     } finally {
       setExporting(false);
     }
@@ -39,13 +38,13 @@ export function ExportButtons({ title, sheet }: Props) {
   return (
     <div className={styles.buttons}>
       <button type="button" className={styles.button} onClick={() => void exportAs("png")} disabled={!sheet} aria-disabled={exporting}>
-        {i18n("ja", "png")}
+        {i18n("canvas.export.png", "ja")}
       </button>
       <button type="button" className={styles.button} onClick={() => void exportAs("pdf")} disabled={!sheet} aria-disabled={exporting}>
-        {i18n("ja", "pdf")}
+        {i18n("canvas.export.pdf", "ja")}
       </button>
       <p aria-live="polite" className={styles.status}>
-        {exporting && <span>{i18n("ja", "exporting")}</span>}
+        {exporting && <span>{i18n("canvas.export.exporting", "ja")}</span>}
       </p>
     </div>
   );

@@ -1,6 +1,6 @@
 import { Menu, type MenuItem } from "@/shared/components/Menu";
 import { toast } from "@/shared/notification/toast";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -14,15 +14,15 @@ type Props = {
 
 export function CanvasItemMenu({ id, name, href, onOpen, onRenameStart, onDelete }: Props) {
   const items: MenuItem[] = [
-    { label: i18n("ja", "open"), href },
-    { label: i18n("ja", "rename"), onSelect: onRenameStart },
-    { label: i18n("ja", "share"), onSelect: () => toast.info(i18n("ja", "preparing")) },
-    { label: i18n("ja", "delete"), onSelect: onDelete, danger: true },
+    { label: i18n("canvas.itemMenu.open", "ja"), href },
+    { label: i18n("canvas.itemMenu.rename", "ja"), onSelect: onRenameStart },
+    { label: i18n("canvas.share", "ja"), onSelect: () => toast.info(i18n("common.preparing", "ja")) },
+    { label: i18n("canvas.itemMenu.delete", "ja"), onSelect: onDelete, danger: true },
   ];
 
   return (
     <Menu
-      label={i18n("ja", "label")(name)}
+      label={i18n("canvas.itemMenu.label", "ja")(name)}
       items={items}
       triggerClassName={styles.trigger}
       triggerKey={id}

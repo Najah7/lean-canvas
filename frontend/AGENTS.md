@@ -14,6 +14,7 @@ Read [features/AGENTS.md](features/AGENTS.md) before writing components, in `fea
 app/                 Routes: compose components and set metadata
 features/<feature>/  Code owned by one feature
 shared/              Code used by two or more features, and generic building blocks
+i18n/                All text owned by the frontend
 generated/           Generated code. Do not edit by hand.
 public/              Static assets
 ```
@@ -37,21 +38,23 @@ Inputs are managed with React Hook Form. See [Forms](features/AGENTS.md#forms).
 
 ## Notifications
 
-- To tell the user something from anywhere, call `toast.error(message)` or `toast.info(message)` from `@/shared/notification/toast`. Pass text from `i18n/`.
+- To tell the user something from anywhere, call `toast.error(message)` or `toast.info(message)` from `@/shared/notification/toast`. Pass text from `@/i18n`.
 - `<Toaster />` is mounted once in `app/layout.tsx`, as is `<QueryProvider>`.
 
 ## Confirmations
 
-- To ask yes or no, `await confirm({ title })` from `@/shared/confirm`. It resolves to `true` only for yes. Pass text from `i18n/`. Do not use `window.confirm`.
+- To ask yes or no, `await confirm({ title })` from `@/shared/confirm`. It resolves to `true` only for yes. Pass text from `@/i18n`. Do not use `window.confirm`.
 - `<ConfirmDialog />` is mounted once in `app/layout.tsx`. What follows the answer belongs to the caller.
 
 ## Text and data
 
-- Text owned by the frontend (labels, messages, date formats, page metadata) goes in `i18n/`. Do not hardcode it in components or models.
-- Each `i18n/` directory has one file per language and an `index.ts` that exports `i18n`, made with `createI18n` from `@/shared/i18n/createI18n`.
-- `shared/i18n/` is the exception: it holds only `createI18n` and the `Lang` type, not text.
-- Read text only through it: `i18n("ja", "heading")`. Do not import `ja` from outside the directory.
-- A file that reads another directory's text as well renames that import after its owner (`i18n as authI18n`).
+- Text owned by the frontend (labels, messages, date formats, page metadata) goes in `i18n/` at the root of the frontend, and nowhere else. Do not hardcode it in components or models.
+- `i18n/<lang>/` has one file per top-level key: `common.ts` (used across features), `auth.ts`, `canvas.ts` and `home.ts`. Its `index.ts` only gathers them.
+- Read text with its dotted key and the language: `i18n("auth.signup.emailTakenError", "ja")`, from `@/i18n`. The keys are type checked. Do not import `ja` from outside `i18n/`.
+- Keys follow the screens, such as `canvas.list.undo`, not the component tree, so that moving a component does not rename them.
+- Define each piece of text once. When the same wording with the same meaning is needed in a second place, move its key up, such as to `common`.
+- `i18n/` imports nothing but types from `features/` and `shared/`.
+- Page titles get the product name from the template in `app/layout.tsx`.
 - Data that the backend will own stays in `data.ts` / `data/`, written in Japanese for now. It will later be fetched from the API.
 
 ## Styles

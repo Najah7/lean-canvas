@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { HomeGuide, HomeHero, SignedInRedirect } from "@/features/home/components";
+import { i18n } from "@/i18n";
 import { Footer, Header } from "@/shared/components";
-import { i18n } from "./i18n/home";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-  title: i18n("ja", "metaTitle"),
-  description: i18n("ja", "metaDescription"),
+  title: `${i18n("common.appName", "ja")} | ${i18n("home.hero.heroTitle2", "ja")}`,
+  description: `${i18n("home.hero.heroLead1", "ja")}${i18n("home.hero.heroLead2", "ja")}`,
 };
 
 export default function HomePage() {
   const links = [
-    { href: "#guide", text: i18n("ja", "navGuide") },
-    { href: "/canvases/example/1", text: i18n("ja", "navExample") },
-    { href: "/login", text: i18n("ja", "navLogin") },
+    { href: "#guide", text: i18n("home.navGuide", "ja") },
+    { href: "/canvases/example/1", text: i18n("common.example", "ja") },
+    { href: "/login", text: i18n("common.login", "ja") },
   ];
 
   return (

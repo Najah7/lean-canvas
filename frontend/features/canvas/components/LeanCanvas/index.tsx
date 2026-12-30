@@ -4,16 +4,16 @@ import { useState } from "react";
 import type { BlockKey, SubFieldKey } from "@/shared/models/block";
 import { emptyContent, type Frame, type LeanCanvas as Canvas } from "@/features/canvas/models/canvas";
 import { Footer, Header } from "@/shared/components";
+import { i18n } from "@/i18n";
 import { CanvasForm, CanvasLayout, CanvasPreview } from "./parts";
 import type { SaveStatus } from "@/features/canvas/models/save";
-import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 // The date depends on the device and would not match the server, so leave it empty.
 const PLACEHOLDER = { ...emptyContent(), updatedAt: "" };
 
 const LINKS = [
-  { href: "/canvases", text: i18n("ja", "toList") },
+  { href: "/canvases", text: i18n("canvas.toList", "ja") },
 ];
 
 type Store = {

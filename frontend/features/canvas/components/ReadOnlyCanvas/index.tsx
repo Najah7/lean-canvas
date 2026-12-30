@@ -6,11 +6,11 @@ import { CanvasCaption } from "@/features/canvas/components/CanvasCaption";
 import { CanvasSheet } from "@/features/canvas/components/CanvasSheet";
 import { ExportButtons } from "@/features/canvas/components/ExportButtons";
 import { Footer, Header } from "@/shared/components";
+import { i18n } from "@/i18n";
 import { useSharedCanvas } from "./api/useSharedCanvas";
-import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
-const LINKS = [{ href: "/canvases/new", text: i18n("ja", "create") }];
+const LINKS = [{ href: "/canvases/new", text: i18n("canvas.viewer.create", "ja") }];
 
 type Props = {
   canvasId: string;
@@ -28,7 +28,7 @@ export function ReadOnlyCanvas({ canvasId, token }: Props) {
         {canvas && (
           <>
             <div className={styles.bar}>
-              <p className={styles.badge}>{i18n("ja", "readOnly")}</p>
+              <p className={styles.badge}>{i18n("canvas.viewer.readOnly", "ja")}</p>
               <ExportButtons title={canvas.title} sheet={sheetRef} />
             </div>
             <CanvasSheet ref={sheetRef} canvas={canvas} activeKey={null} />
@@ -39,20 +39,20 @@ export function ReadOnlyCanvas({ canvasId, token }: Props) {
         )}
         {failure === "missing" && (
           <div className={styles.message}>
-            <h1 className={styles.heading}>{i18n("ja", "missingHeading")}</h1>
-            <p>{i18n("ja", "missingLead")}</p>
-            <Link href="/">{i18n("ja", "home")}</Link>
+            <h1 className={styles.heading}>{i18n("canvas.viewer.missingHeading", "ja")}</h1>
+            <p>{i18n("canvas.viewer.missingLead", "ja")}</p>
+            <Link href="/">{i18n("canvas.viewer.home", "ja")}</Link>
           </div>
         )}
         {failure === "requestFailed" && (
           <div className={styles.message}>
-            <p role="alert">{i18n("ja", "loadFailed")}</p>
+            <p role="alert">{i18n("canvas.loadFailed", "ja")}</p>
             <button type="button" className={styles.retry} onClick={reload}>
-              {i18n("ja", "retry")}
+              {i18n("canvas.viewer.retry", "ja")}
             </button>
           </div>
         )}
-        {!canvas && !failure && <p className={styles.message}>{i18n("ja", "loading")}</p>}
+        {!canvas && !failure && <p className={styles.message}>{i18n("canvas.viewer.loading", "ja")}</p>}
       </main>
       <Footer />
     </div>

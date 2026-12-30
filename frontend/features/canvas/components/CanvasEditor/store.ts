@@ -16,8 +16,8 @@ import { showRateLimited } from "@/shared/rateLimit/showRateLimited";
 import type { ConfirmOptions } from "@/shared/confirm";
 import { setReturnPath } from "@/shared/navigation/returnPath";
 import { toast } from "@/shared/notification/toast";
+import { i18n } from "@/i18n";
 import { readDraft, removeDraft, writeDraft } from "./draftStorage";
-import { i18n } from "./i18n";
 import type { CanvasSource } from "./source";
 
 export type EditorState = {
@@ -159,7 +159,7 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
       // The input stays on screen, so notify instead of leaving the page.
       setSaveStatus("unsaved");
       if (failure === "rateLimited") showRateLimited();
-      else toast.error(i18n("ja", failure === "unauthorized" ? "signInAgain" : "saveFailed"));
+      else toast.error(i18n(failure === "unauthorized" ? "canvas.editor.signInAgain" : "canvas.editor.saveFailed", "ja"));
       return;
     }
     savedVersion = Math.max(savedVersion, sending);
@@ -200,10 +200,10 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     if (asking) return;
     asking = new AbortController();
     const options: ConfirmOptions = {
-      title: i18n("ja", "leaveTitle"),
-      body: i18n("ja", "leaveBody"),
-      yesLabel: i18n("ja", "leaveYes"),
-      noLabel: i18n("ja", "leaveNo"),
+      title: i18n("canvas.editor.leaveTitle", "ja"),
+      body: i18n("canvas.editor.leaveBody", "ja"),
+      yesLabel: i18n("canvas.editor.leaveYes", "ja"),
+      noLabel: i18n("canvas.editor.leaveNo", "ja"),
       tone: "danger",
     };
     const agreed = await confirm(options, { signal: asking.signal });
@@ -231,7 +231,7 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
 
   function fail(failure: CanvasFailure) {
     if (failure === "unauthorized") onUnauthorized();
-    else toast.error(i18n("ja", "loadFailed"));
+    else toast.error(i18n("canvas.loadFailed", "ja"));
   }
 
   // Listened on the window, because keys pressed while nothing is focused reach no element of the page.
@@ -318,13 +318,13 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
   }
 
   function failToShare(failure: CanvasFailure) {
-    toast.error(i18n("ja", failure === "unauthorized" ? "signInAgain" : "shareFailed"));
+    toast.error(i18n(failure === "unauthorized" ? "canvas.editor.signInAgain" : "canvas.editor.shareFailed", "ja"));
   }
 
   async function share() {
     // Otherwise whoever follows the link would not see what is on screen.
     if (savedId === null || version !== savedVersion) {
-      toast.info(i18n("ja", "saveBeforeSharing"));
+      toast.info(i18n("canvas.editor.saveBeforeSharing", "ja"));
       return;
     }
     const result = await operations.share(savedId);

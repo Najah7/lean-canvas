@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { i18n as authI18n } from "@/features/auth/i18n";
 import { Header } from "@/shared/components";
 import type { BrushColor } from "@/shared/models/block";
 import { toast } from "@/shared/notification/toast";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 // Hidden until signing in with Google is implemented.
@@ -33,9 +32,9 @@ export function AuthLayout({ heading, color, lead, switchText, switchLink, child
             {children}
             {GOOGLE_LOGIN_ENABLED && (
               <>
-                <p className={styles.divider}>{i18n("ja", "or")}</p>
-                <button type="button" className={styles.google} onClick={() => toast.info(authI18n("ja", "notReady"))}>
-                  {i18n("ja", "google")}
+                <p className={styles.divider}>{i18n("auth.or", "ja")}</p>
+                <button type="button" className={styles.google} onClick={() => toast.info(i18n("common.preparing", "ja"))}>
+                  {i18n("auth.google", "ja")}
                 </button>
               </>
             )}

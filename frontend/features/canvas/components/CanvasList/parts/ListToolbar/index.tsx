@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { ViewToggle } from "@/features/canvas/components/ViewToggle";
 import type { ListView, SortKey } from "@/features/canvas/models/canvasList";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -19,7 +19,7 @@ export function ListToolbar({ sort, onSortChange, view, onViewChange }: Props) {
   return (
     <div className={styles.toolbar}>
       <label htmlFor={sortId} className="visuallyHidden">
-        {i18n("ja", "sortLabel")}
+        {i18n("canvas.list.sortLabel", "ja")}
       </label>
       <select
         id={sortId}
@@ -29,7 +29,7 @@ export function ListToolbar({ sort, onSortChange, view, onViewChange }: Props) {
       >
         {SORTS.map((value) => (
           <option key={value} value={value}>
-            {i18n("ja", "sorts")[value]}
+            {i18n("canvas.list.sorts", "ja")[value]}
           </option>
         ))}
       </select>

@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { Footer } from "@/shared/components";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -21,7 +21,7 @@ export function CanvasListLayout({ header, picker, toolbar, children }: Props) {
         <section className={styles.recent} aria-labelledby={headingId}>
           <div className={styles.bar}>
             <h1 id={headingId} className={styles.heading}>
-              {i18n("ja", "heading")}
+              {i18n("canvas.list.heading", "ja")}
             </h1>
             {toolbar}
           </div>

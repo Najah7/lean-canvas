@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { AccountMenu, Logo } from "@/shared/components";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 type Props = {
@@ -31,13 +31,13 @@ export function ListHeader({ search, onSearchChange, onMenuOpen }: Props) {
           <path d="M20 20l-4-4" />
         </svg>
         <label htmlFor={id} className="visuallyHidden">
-          {i18n("ja", "search")}
+          {i18n("canvas.list.search", "ja")}
         </label>
         <input
           id={id}
           type="search"
           className={styles.input}
-          placeholder={i18n("ja", "search")}
+          placeholder={i18n("canvas.list.search", "ja")}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
         />

@@ -1,6 +1,6 @@
 "use client";
 
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 type Store = {
@@ -21,7 +21,7 @@ export function UndoBar({ id, name, store, returnFocusTo }: Props) {
     <div aria-live="polite">
       {id !== null && (
         <div className={`${styles.bar} linen`}>
-          <p className={styles.message}>{i18n("ja", "deleted")(name)}</p>
+          <p className={styles.message}>{i18n("canvas.list.deleted", "ja")(name)}</p>
           <button
             type="button"
             className={styles.undo}
@@ -29,7 +29,7 @@ export function UndoBar({ id, name, store, returnFocusTo }: Props) {
             autoFocus
             onClick={async () => returnFocusTo(await store.undo())}
           >
-            {i18n("ja", "undo")}
+            {i18n("canvas.list.undo", "ja")}
           </button>
         </div>
       )}

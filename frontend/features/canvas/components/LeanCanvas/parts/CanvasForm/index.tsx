@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import type { BlockKey, SubFieldKey } from "@/shared/models/block";
 import { BLOCKS } from "@/shared/data/blocks";
 import type { CanvasContent } from "@/features/canvas/models/canvas";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
 type Store = {
@@ -22,12 +22,12 @@ export function CanvasForm({ canvas, ready, store, onActiveChange }: Props) {
   const { register } = useForm<CanvasContent>({ values: canvas });
 
   return (
-    <section className={`${styles.form} linen`} aria-label={i18n("ja", "formLabel")}>
-      <h1 className={styles.heading}>{i18n("ja", "heading")}</h1>
-      <p className={styles.lead}>{i18n("ja", "lead")}</p>
+    <section className={`${styles.form} linen`} aria-label={i18n("canvas.form.formLabel", "ja")}>
+      <h1 className={styles.heading}>{i18n("canvas.form.heading", "ja")}</h1>
+      <p className={styles.lead}>{i18n("canvas.form.lead", "ja")}</p>
 
       <label htmlFor="f-title" className={styles.titleLabel}>
-        {i18n("ja", "titleLabel")}
+        {i18n("canvas.form.titleLabel", "ja")}
       </label>
       <input
         id="f-title"

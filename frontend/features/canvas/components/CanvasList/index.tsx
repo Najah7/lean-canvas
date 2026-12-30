@@ -10,7 +10,7 @@ import { toSections } from "@/features/canvas/models/canvasList";
 import { useListCanvases } from "./api/useListCanvases";
 import { useFocusReturn } from "./hooks/useFocusReturn";
 import { useCanvasListStore } from "./hooks/useCanvasListStore";
-import { i18n } from "./i18n";
+import { i18n } from "@/i18n";
 import { EmptyState, ListHeader, ListToolbar, LoadMore, UndoBar } from "./parts";
 import { LOADING } from "./store";
 
@@ -49,7 +49,7 @@ export function CanvasList() {
       }
     >
       <div ref={listRef}>
-        {loadFailure && <p role="alert">{i18n("ja", "requestFailed")}</p>}
+        {loadFailure && <p role="alert">{i18n("canvas.list.requestFailed", "ja")}</p>}
         {canvases?.length === 0 && !stale && <EmptyState searched={appliedSearch !== ""} />}
         {canvases &&
           now &&

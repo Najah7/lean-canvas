@@ -1,8 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { i18n } from "@/i18n";
 import { dismiss, getSnapshot, subscribe, type Toast } from "../store";
-import { i18n } from "./i18n";
 import styles from "./index.module.css";
 
 const NONE: readonly Toast[] = [];
@@ -20,7 +20,7 @@ export function Toaster() {
             {kind === "error" ? "!" : "i"}
           </span>
           <p>{message}</p>
-          <button type="button" aria-label={i18n("ja", "close")} onClick={() => dismiss(id)}>
+          <button type="button" aria-label={i18n("common.close", "ja")} onClick={() => dismiss(id)}>
             ×
           </button>
         </div>
