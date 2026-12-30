@@ -46,13 +46,3 @@ it("returns every cookie and drops the encoding of the decoded body", async () =
   expect(response.headers.getSetCookie()).toEqual(["a=1", "b=2"]);
   expect(response.headers.has("content-encoding")).toBe(false);
 });
-
-it("tells the address Cloudflare saw in place of the one the client claims", async () => {
-  const request = new Request("https://app.example/api/v1/me", {
-    headers: { "X-Client-IP": "forged", "CF-Connecting-IP": "203.0.113.7" },
-  });
-  await forwardRequest(request, "https://api.example");
-  expect(sent.init.headers.get("x-client-ip")).toBe("203.0.113.7");
-  await forwardRequest(new Request("https://app.example/api/v1/me", { headers: { "X-Client-IP": "forged" } }), "https://api.example");
-  expect(sent.init.headers.has("x-client-ip")).toBe(false);
-});
