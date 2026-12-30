@@ -1,0 +1,20 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 18px;
+  margin-bottom: 16px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: clamp(20px, 1.8vw, 25px);
+  line-height: 1.4;
+}
+
+.note {
+  margin: 0;
+  color: #d5dbe8;
+}

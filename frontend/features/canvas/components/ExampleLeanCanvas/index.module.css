@@ -10,8 +10,30 @@
   padding: 0 clamp(12px, 2.5vw, 36px) 24px;
 }
 
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 18px;
+}
+
+.history {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-width: 2px;
+  border-style: solid;
+  border-color: #f5f4f0;
+  border-radius: 4px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .heading {
-  margin: 0 0 18px;
+  margin: 0;
   font-family: var(--font-hand);
   font-weight: 600;
   font-size: 19px;

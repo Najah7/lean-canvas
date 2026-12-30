@@ -9,6 +9,7 @@ import styles from "./index.module.css";
 
 type Store = {
   save: () => Promise<void>;
+  openHistory: () => Promise<void>;
   share: () => Promise<void>;
   unshare: () => Promise<void>;
 };
@@ -44,15 +45,21 @@ export function Toolbar({ progress, saveStatus, title, sheet, canvasId, shareTok
             </button>
           </>
         )}
-        <ExportButtons title={title} sheet={sheet} />
-        <button
-          type="button"
-          className={`${styles.button} ${styles.share} cta`}
-          popoverTarget={shareId}
-          disabled={!store || !canvasId}
-        >
-          {i18n("canvas.share", "ja")}
-        </button>
+        {/* Wraps as one, so that these stay on one line on a narrow screen. */}
+        <div className={styles.group}>
+          <button type="button" className={styles.button} onClick={() => void store?.openHistory()} disabled={!store}>
+            {i18n("canvas.history.open", "ja")}
+          </button>
+          <ExportButtons title={title} sheet={sheet} />
+          <button
+            type="button"
+            className={`${styles.button} ${styles.share} cta`}
+            popoverTarget={shareId}
+            disabled={!store || !canvasId}
+          >
+            {i18n("canvas.share", "ja")}
+          </button>
+        </div>
         {store && canvasId && (
           <SharePopover id={shareId} canvasId={canvasId} shareToken={shareToken} store={store} />
         )}

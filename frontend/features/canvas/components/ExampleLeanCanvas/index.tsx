@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CanvasSheet } from "@/features/canvas/components/CanvasSheet";
 import { Footer, Header } from "@/shared/components";
 import { i18n } from "@/i18n";
@@ -14,7 +15,12 @@ export function ExampleLeanCanvas() {
     <div className={styles.page}>
       <Header links={LINKS} />
       <main className={styles.main}>
-        <h1 className={styles.heading}>{i18n("canvas.example.heading", "ja")}</h1>
+        <div className={styles.bar}>
+          <h1 className={styles.heading}>{i18n("canvas.example.heading", "ja")}</h1>
+          <Link href="/canvases/example/1/history" className={styles.history}>
+            {i18n("canvas.history.open", "ja")}
+          </Link>
+        </div>
         <CanvasSheet canvas={exampleCanvas} activeKey={null} />
       </main>
       <Footer />

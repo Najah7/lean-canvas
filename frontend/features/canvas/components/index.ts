@@ -13,3 +13,5 @@ export { ExampleCanvasList } from "./ExampleCanvasList";
 export { RenameInput } from "./RenameInput";
 export { NewCanvasPicker } from "./NewCanvasPicker";
 export { ViewToggle } from "./ViewToggle";
+export { SavedCanvasHistory } from "./SavedCanvasHistory";
+export { ExampleCanvasHistory } from "./ExampleCanvasHistory";

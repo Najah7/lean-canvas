@@ -3,7 +3,8 @@
 import { Suspense, useSyncExternalStore } from "react";
 import { LeanCanvas } from "@/features/canvas/components/LeanCanvas";
 import { useCanvasStore } from "./hooks/useCanvasStore";
-import { CanvasNotFound, SignInPrompt } from "./parts";
+import { CanvasNotFound } from "@/features/canvas/components/CanvasNotFound";
+import { SignInPrompt } from "./parts";
 import { LOADING } from "./store";
 
 const getServerSnapshot = () => LOADING;

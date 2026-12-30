@@ -1,0 +1,97 @@
+.item {
+  position: relative;
+  border-radius: 4px;
+  padding: 4px 0 8px;
+}
+
+.item:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.selected,
+.selected:hover {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 3px #1d2740;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+}
+
+.expand,
+.trigger {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #1d2740;
+  cursor: pointer;
+}
+
+.expand {
+  width: 36px;
+}
+
+.expand[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.trigger {
+  width: 44px;
+}
+
+.expand:hover,
+.trigger:hover {
+  background: rgba(246, 196, 69, 0.35);
+}
+
+.pick {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 0 0;
+  border: 0;
+  background: transparent;
+  color: #1d2740;
+  text-align: left;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.name {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.sub {
+  display: block;
+  color: #465069;
+  font-size: 14px;
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.dot {
+  display: block;
+  width: 26px;
+  height: 11px;
+}
+
+.changes {
+  margin: 6px 14px 2px 36px;
+  font-size: 14px;
+  line-height: 1.6;
+}

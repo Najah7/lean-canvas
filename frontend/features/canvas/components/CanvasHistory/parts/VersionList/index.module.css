@@ -1,0 +1,40 @@
+.roll {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 12px 12px;
+}
+
+@media (min-width: 1001px) {
+  .roll {
+    overflow-y: auto;
+  }
+}
+
+.more {
+  display: block;
+  min-height: 44px;
+  margin: 12px auto 0;
+  padding: 0 18px;
+  border: 2px solid #1d2740;
+  border-radius: 4px;
+  background: transparent;
+  color: #1d2740;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.heading {
+  margin: 12px 8px 6px;
+  color: #465069;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

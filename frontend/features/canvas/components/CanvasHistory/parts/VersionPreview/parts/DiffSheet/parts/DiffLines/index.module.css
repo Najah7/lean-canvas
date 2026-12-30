@@ -1,0 +1,18 @@
+.line {
+  display: block;
+  /* An empty line would otherwise take no height. */
+  min-height: 1.65em;
+  white-space: pre-wrap;
+}
+
+.added {
+  margin: 0 -4px 2px;
+  padding: 0 4px;
+  background: rgba(246, 196, 69, 0.6);
+  text-decoration: none;
+}
+
+.removed {
+  color: #a82a17;
+  text-decoration-thickness: 2px;
+}

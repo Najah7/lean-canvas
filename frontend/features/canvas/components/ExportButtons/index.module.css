@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 clamp(12px, 1.25vw, 18px);
   border-width: 2px;
   border-style: solid;
   border-color: #f5f4f0;

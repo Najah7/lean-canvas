@@ -1,7 +1,12 @@
 import { useState, type ReactNode } from "react";
-import { ViewTabs } from "./parts";
+import { ViewTabs } from "@/features/canvas/components/ViewTabs";
 import { i18n } from "@/i18n";
 import styles from "./index.module.css";
+
+const TABS = [
+  { key: "form", label: i18n("canvas.layout.write", "ja") },
+  { key: "viewer", label: i18n("canvas.layout.view", "ja") },
+] as const;
 
 type Props = {
   form: ReactNode;
@@ -13,7 +18,7 @@ export function CanvasLayout({ form, viewer }: Props) {
 
   return (
     <div className={tab === "form" ? styles.showWrite : styles.showView}>
-      <ViewTabs value={tab} onChange={setTab} />
+      <ViewTabs tabs={TABS} value={tab} onChange={setTab} />
       <main className={styles.split}>
         <div className={styles.side}>{form}</div>
         <section className={styles.stage} aria-label={i18n("canvas.layout.previewLabel", "ja")}>

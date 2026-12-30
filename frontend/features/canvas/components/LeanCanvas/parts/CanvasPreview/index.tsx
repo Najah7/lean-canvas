@@ -11,6 +11,7 @@ import styles from "./index.module.css";
 type Store = {
   setFrame: (frame: Frame) => void;
   save: () => Promise<void>;
+  openHistory: () => Promise<void>;
   share: () => Promise<void>;
   unshare: () => Promise<void>;
 };

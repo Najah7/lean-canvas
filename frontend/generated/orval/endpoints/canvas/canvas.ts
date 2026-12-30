@@ -945,7 +945,139 @@ export function useGetCanvasesCanvasIdRevisions<TData = Awaited<ReturnType<typeo
 
 
 
-export type postCanvasesCanvasIdopenResponse200 = {
+export type postCanvasesCanvasIdRevisionsRevisionIdrevertResponse204 = {
+  data: void
+  status: 204
+}
+
+export type postCanvasesCanvasIdRevisionsRevisionIdrevertResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type postCanvasesCanvasIdRevisionsRevisionIdrevertResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type postCanvasesCanvasIdRevisionsRevisionIdrevertResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type postCanvasesCanvasIdRevisionsRevisionIdrevertResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type postCanvasesCanvasIdRevisionsRevisionIdrevertResponseSuccess = (postCanvasesCanvasIdRevisionsRevisionIdrevertResponse204) & {
+  headers: Headers;
+};
+export type postCanvasesCanvasIdRevisionsRevisionIdrevertResponseError = (postCanvasesCanvasIdRevisionsRevisionIdrevertResponse401 | postCanvasesCanvasIdRevisionsRevisionIdrevertResponse404 | postCanvasesCanvasIdRevisionsRevisionIdrevertResponse429 | postCanvasesCanvasIdRevisionsRevisionIdrevertResponse500) & {
+  headers: Headers;
+};
+
+export const getPostCanvasesCanvasIdRevisionsRevisionIdrevertUrl = (canvasId: string,
+    revisionId: string,) => {
+
+
+
+
+  return `/api/v1/canvases/${canvasId}/revisions/${revisionId}:revert`
+}
+
+/**
+ * Writes the revision back to the canvas and adds the result as the newest revision. The content before it is kept as a revision
+ * @summary Revert a canvas to a revision
+ * @param canvasId Canvas ID
+ * @param revisionId Revision ID
+ */
+export const postCanvasesCanvasIdRevisionsRevisionIdrevert = async (canvasId: string,
+    revisionId: string, options?: RequestInit): Promise<postCanvasesCanvasIdRevisionsRevisionIdrevertResponseSuccess> => {
+
+  const res = await fetch(getPostCanvasesCanvasIdRevisionsRevisionIdrevertUrl(canvasId,revisionId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: postCanvasesCanvasIdRevisionsRevisionIdrevertResponseError['data'], status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: postCanvasesCanvasIdRevisionsRevisionIdrevertResponseSuccess['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as postCanvasesCanvasIdRevisionsRevisionIdrevertResponseSuccess
+}
+
+
+
+
+
+export const getPostCanvasesCanvasIdRevisionsRevisionIdrevertMutationKey = () => ['postCanvasesCanvasIdRevisionsRevisionIdrevert'] as const;
+
+export const getPostCanvasesCanvasIdRevisionsRevisionIdrevertMutationOptions = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdRevisionsRevisionIdrevert>>, TError,PostCanvasesCanvasIdRevisionsRevisionIdrevertMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdRevisionsRevisionIdrevert>>, TError,PostCanvasesCanvasIdRevisionsRevisionIdrevertMutationVariables, TContext> => {
+
+const mutationKey = getPostCanvasesCanvasIdRevisionsRevisionIdrevertMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postCanvasesCanvasIdRevisionsRevisionIdrevert>>, PostCanvasesCanvasIdRevisionsRevisionIdrevertMutationVariables> = (props) => {
+          const {canvasId,revisionId} = props ?? {};
+
+          return  postCanvasesCanvasIdRevisionsRevisionIdrevert(canvasId,revisionId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostCanvasesCanvasIdRevisionsRevisionIdrevertMutationResult = NonNullable<Awaited<ReturnType<typeof postCanvasesCanvasIdRevisionsRevisionIdrevert>>>
+
+    export type PostCanvasesCanvasIdRevisionsRevisionIdrevertMutationError = globalThis.Error & { info?: ErrorResponse; status?: number }
+    export type PostCanvasesCanvasIdRevisionsRevisionIdrevertMutationVariables = {
+/** Canvas ID */
+canvasId: string;
+/** Revision ID */
+revisionId: string}
+
+    /**
+ * Writes the revision back to the canvas and adds the result as the newest revision. The content before it is kept as a revision
+ * @summary Revert a canvas to a revision
+ */
+export const usePostCanvasesCanvasIdRevisionsRevisionIdrevert = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCanvasesCanvasIdRevisionsRevisionIdrevert>>, TError,PostCanvasesCanvasIdRevisionsRevisionIdrevertMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postCanvasesCanvasIdRevisionsRevisionIdrevert>>,
+        TError,
+        PostCanvasesCanvasIdRevisionsRevisionIdrevertMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostCanvasesCanvasIdRevisionsRevisionIdrevertMutationOptions(options), queryClient);
+    }
+    export type postCanvasesCanvasIdopenResponse200 = {
   data: CanvasResponse
   status: 200
 }

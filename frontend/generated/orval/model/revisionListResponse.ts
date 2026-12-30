@@ -5,8 +5,8 @@
  * Lean Canvas backend API
  * OpenAPI spec version: 1.0
  */
-import type { RevisionSummaryResponse } from './revisionSummaryResponse';
+import type { RevisionListItemResponse } from './revisionListItemResponse';
 
 export interface RevisionListResponse {
-  revisions: RevisionSummaryResponse[];
+  revisions: RevisionListItemResponse[];
 }

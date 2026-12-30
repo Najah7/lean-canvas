@@ -1,0 +1,52 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding: 14px clamp(16px, 2.5vw, 36px);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+  text-underline-offset: 5px;
+}
+
+/* Keeps its height without the button, so that the canvas does not move. */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 60px;
+}
+
+.revert {
+  min-width: 200px;
+  min-height: 60px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 4px;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.revert:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 1000px) {
+  .bar {
+    flex: 1 0 auto;
+  }
+
+  .picking .bar {
+    display: none;
+  }
+}

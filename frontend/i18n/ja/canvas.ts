@@ -1,4 +1,5 @@
 import type { DateGroup, DateKind } from "@/features/canvas/models/canvasList";
+import type { DatePeriod } from "@/features/canvas/models/datePeriod";
 import type { SaveStatus } from "@/features/canvas/models/save";
 
 function time(date: Date) {
@@ -7,8 +8,11 @@ function time(date: Date) {
 
 function date(value: Date, kind: DateKind) {
   if (kind === "today") return time(value);
-  const monthDay = `${value.getMonth() + 1}月${value.getDate()}日`;
-  return kind === "thisYear" ? monthDay : `${value.getFullYear()}年${monthDay}`;
+  return kind === "thisYear" ? date2monthDay(value) : `${value.getFullYear()}年${date2monthDay(value)}`;
+}
+
+function date2monthDay(value: Date) {
+  return `${value.getMonth() + 1}月${value.getDate()}日`;
 }
 
 export const canvas = {
@@ -114,6 +118,59 @@ export const canvas = {
     pdf: "PDF",
     exporting: "書き出し中…",
     exportFailed: "書き出せませんでした",
+  },
+  history: {
+    open: "履歴",
+    none: "まだ履歴はありません",
+    metaTitle: "履歴",
+    metaDescription: "キャンバスの過去の版を見て、違いを確かめ、その版に戻せます。",
+    back: "キャンバスへもどる",
+    heading: "これまでの履歴",
+    listLabel: "版の一覧",
+    groupLabel: (value: Date, period: DatePeriod) => {
+      if (period === "today") return "今日";
+      if (period === "yesterday") return "昨日";
+      if (period === "weekday") return `${"日月火水木金土"[value.getDay()]}曜日`;
+      const month = `${value.getMonth() + 1}月`;
+      return period === "month" ? month : `${value.getFullYear()}年${month}`;
+    },
+    dateTime: (value: Date, now: Date) => {
+      const year = value.getFullYear() === now.getFullYear() ? "" : `${value.getFullYear()}年`;
+      return `${year}${date2monthDay(value)} ${time(value)}`;
+    },
+    versionHeading: (date: string) => `${date} の版`,
+    current: "今の版",
+    currentNote: "今の版です",
+    restoredFrom: (date: string) => `${date}の版から`,
+    changedCount: (count: number) => `${count}つの枠を変更`,
+    changed: (names: readonly string[]) => `${names.join("、")}を変更`,
+    unchanged: "変更なし",
+    titleName: "ビジネスの名前",
+    frameName: "額縁",
+    changesLabel: (name: string) => `${name}の変更点`,
+    menuLabel: (name: string) => `${name}のメニュー`,
+    copy: "写して新しく描く",
+    copyTitle: (title: string) => `${title}の写し`,
+    showDiff: "ひとつ前の版との違いを見る",
+    legendAdded: "書きたした文",
+    legendRemoved: "消した文",
+    added: "追加",
+    removed: "削除",
+    pick: "版をえらぶ",
+    look: "眺める",
+    more: "もっと見る",
+    loading: "読み込んでいます",
+    loadFailed: "履歴を読み込めませんでした",
+    retry: "もう一度",
+    revert: "この版に戻す",
+    confirmTitle: (date: string) => `${date} の版に戻しますか？`,
+    confirmBody: "今のキャンバスも履歴に残ります。あとからまた戻せます。",
+    confirmYes: "はい、この版に戻す",
+    confirmNo: "いいえ、やめておく",
+    reverted: (date: string) => `${date} の版に戻しました`,
+    revertFailed: "戻せませんでした。今のキャンバスはそのままです。",
+    copyFailed: "写せませんでした",
+    exampleCopy: "記入例のため、写しは保存できません",
   },
   form: {
     formLabel: "書きこむ",

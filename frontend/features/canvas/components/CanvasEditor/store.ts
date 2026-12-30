@@ -194,9 +194,7 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     guardUnload();
   }
 
-  async function askBeforeLeaving(event: Event, leave: () => void) {
-    // Stopped before asking, because the screen cannot be held once the handler returns.
-    event.preventDefault();
+  async function askBeforeLeaving(leave: () => void) {
     if (asking) return;
     asking = new AbortController();
     const options: ConfirmOptions = {
@@ -220,13 +218,28 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     // Leaving the site unloads the page, which the browser warns about by itself.
     if (!link || link.target === "_blank" || link.hasAttribute("download") || link.origin !== window.location.origin) return;
     if (guest && savedId === null && SIGN_IN_PATHS.includes(link.pathname)) return;
-    void askBeforeLeaving(event, () => navigate(link.pathname + link.search + link.hash));
+    // Stopped before asking, because the screen cannot be held once the handler returns.
+    event.preventDefault();
+    void askBeforeLeaving(() => navigate(link.pathname + link.search + link.hash));
   }
 
   function interceptTraversal(event: Event) {
     const { navigationType, destination, cancelable } = event as Traversal;
     if (navigationType !== "traverse" || !cancelable || !isUnsaved()) return;
-    void askBeforeLeaving(event, () => void navigationOf(window)?.traverseTo(destination.key));
+    event.preventDefault();
+    void askBeforeLeaving(() => void navigationOf(window)?.traverseTo(destination.key));
+  }
+
+  /** Saves first, so that the history starts from what is on screen. */
+  async function openHistory() {
+    if (savedId === null) {
+      toast.info(i18n("canvas.history.none", "ja"));
+      return;
+    }
+    const path = `/canvases/${encodeURIComponent(savedId)}/history`;
+    await flush();
+    if (isUnsaved()) await askBeforeLeaving(() => navigate(path));
+    else navigate(path);
   }
 
   function fail(failure: CanvasFailure) {
@@ -368,5 +381,5 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     };
   }
 
-  return { getSnapshot: () => state, getSavedId: () => savedId, subscribe, setTitle, setBlock, setFrame, save, share, unshare, dismissSignIn, prepareSignIn };
+  return { getSnapshot: () => state, getSavedId: () => savedId, subscribe, setTitle, setBlock, setFrame, save, openHistory, share, unshare, dismissSignIn, prepareSignIn };
 }

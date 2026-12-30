@@ -6,7 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 
-export interface RevisionSummaryResponse {
+export interface RevisionOriginResponse {
   createdAt: string;
-  id: string;
+  revisionId: string;
 }

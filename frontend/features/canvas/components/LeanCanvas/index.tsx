@@ -21,6 +21,7 @@ type Store = {
   setBlock: (key: BlockKey | SubFieldKey, value: string) => void;
   setFrame: (frame: Frame) => void;
   save: () => Promise<void>;
+  openHistory: () => Promise<void>;
   share: () => Promise<void>;
   unshare: () => Promise<void>;
 };

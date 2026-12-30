@@ -19,6 +19,9 @@ type Props = {
   children: ReactNode;
 };
 
+// Opened near the bottom of a scrolling list, the items would be cut off. Outside the component, to run only once.
+const reveal = (list: HTMLUListElement | null) => list?.scrollIntoView({ block: "nearest" });
+
 export function Menu({ label, items, triggerClassName, triggerKey, onOpen, children }: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -74,7 +77,7 @@ export function Menu({ label, items, triggerClassName, triggerKey, onOpen, child
         {children}
       </button>
       {open && (
-        <ul id={listId} className={`${styles.list} linen`}>
+        <ul ref={reveal} id={listId} className={`${styles.list} linen`}>
           {items.map((item) => {
             const className = item.danger ? `${styles.item} ${styles.danger}` : styles.item;
             return (

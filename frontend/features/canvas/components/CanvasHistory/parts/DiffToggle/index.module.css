@@ -1,0 +1,40 @@
+.toggle {
+  flex: none;
+  padding: 10px 20px 14px;
+  border-top: 2px dashed #8b93a5;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.checkbox {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: #1d2740;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 0 32px;
+  font-size: 14px;
+}
+
+.added {
+  padding: 0 4px;
+  background: rgba(246, 196, 69, 0.6);
+}
+
+.removed {
+  color: #a82a17;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
