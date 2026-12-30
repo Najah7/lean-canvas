@@ -106,6 +106,8 @@ resource "google_cloud_run_v2_service" "main" {
           cpu    = local.cpu_limit
           memory = local.memory_limit
         }
+        # Setting resources turns this off unless given, and the instance is then billed while it is idle.
+        cpu_idle = true
       }
 
       env {
