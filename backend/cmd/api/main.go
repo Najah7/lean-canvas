@@ -96,7 +96,7 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, ratelimitStore ra
 
 		r.Get("/shared-canvases", getSharedCanvas.Handle)
 
-		r.Route("/monitor", func(r *chi.Router) {
+		r.Route("/monitor/health", func(r *chi.Router) {
 			r.Get("/www", rest.MonitorWWWHandler)
 			r.Get("/database", monitorDatabase.Handle)
 		})
