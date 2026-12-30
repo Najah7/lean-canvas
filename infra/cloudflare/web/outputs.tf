@@ -5,5 +5,5 @@ output "worker_name" {
 
 output "url" {
   description = "Public URL of the app."
-  value       = cloudflare_worker.main.subdomain.url
+  value       = "https://${var.hostname}"
 }

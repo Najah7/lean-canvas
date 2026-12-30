@@ -8,9 +8,9 @@ resource "cloudflare_worker" "main" {
   name       = "lean-canvas"
   tags       = ["app=lean-canvas", "managed_by=terraform", "purpose=web"]
 
-  # Temporary, until there is a domain: the WAF rules of a zone do not cover workers.dev.
+  # The WAF rules of the zone do not cover workers.dev, so it would be a way around them.
   subdomain = {
-    enabled          = true
+    enabled          = false
     previews_enabled = false
   }
 
@@ -19,9 +19,26 @@ resource "cloudflare_worker" "main" {
   }
 }
 
-# resource "cloudflare_workers_custom_domain" "main" {
-#   account_id = var.account_id
-#   zone_id    = var.zone_id
-#   hostname   = var.hostname
-#   service    = cloudflare_worker.main.name
-# }
+# The zone was added outside Terraform, together with the registration of the domain.
+data "cloudflare_zone" "main" {
+  filter = {
+    name = var.hostname
+    account = {
+      id = var.account_id
+    }
+  }
+}
+
+resource "cloudflare_workers_custom_domain" "main" {
+  account_id = var.account_id
+  zone_id    = data.cloudflare_zone.main.zone_id
+  hostname   = var.hostname
+  service    = cloudflare_worker.main.name
+}
+
+# The session cookie must not travel over plain HTTP.
+resource "cloudflare_zone_setting" "always_use_https" {
+  zone_id    = data.cloudflare_zone.main.zone_id
+  setting_id = "always_use_https"
+  value      = "on"
+}

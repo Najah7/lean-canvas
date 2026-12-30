@@ -5,7 +5,7 @@ Browser -> Cloudflare Workers -> Cloud Run -> Neon
            Next.js              Go API       PostgreSQL
 ```
 
-Cloud Run requires an ID token, so users reach the API only through the Worker. Without a domain, `workers.dev` has no WAF or rate limit.
+Cloud Run requires an ID token, so users reach the API only through the Worker. The Worker is served only at `lean-canvas.jp`, behind the WAF of its zone; `workers.dev` is disabled because the WAF does not cover it.
 
 ## Stacks
 
@@ -15,7 +15,7 @@ Apply in this order.
 |---|---|
 | [neon/database](neon/database) | Neon project |
 | [gcp/api](gcp/api) | Cloud Run, Artifact Registry, Secret Manager, service accounts |
-| [cloudflare/web](cloudflare/web) | Worker |
+| [cloudflare/web](cloudflare/web) | Worker, custom domain, WAF rules |
 
 ## Setup
 
@@ -23,8 +23,9 @@ Run every command in this file in the repository root.
 
 1. Create a private, versioned GCS bucket `lean-canvas-terraform-state`. The state holds secrets.
 2. Replace every `CHANGE_ME` in the `vars/default.tfvars` files.
-3. Copy `.env.example` to `.env` in `neon/` and `cloudflare/`, fill them in and run `direnv allow`.
-4. Run `gcloud auth application-default login`.
+3. Add the domain to Cloudflare, and give the Cloudflare API token these permissions: Workers Scripts Edit for the account, and Zone Read, Workers Routes Edit, DNS Edit, Zone WAF Edit and Zone Settings Edit for the zone.
+4. Copy `.env.example` to `.env` in `neon/` and `cloudflare/`, fill them in and run `direnv allow`.
+5. Run `gcloud auth application-default login`.
 
 ## Apply
 
@@ -63,7 +64,7 @@ gcloud run services proxy lean-canvas-api --region <region> --project <project i
 
 ## Connect the web app to the API
 
-Once, after both are deployed. **This lets anyone with the `workers.dev` URL sign up.**
+Once, after both are deployed. **This lets anyone who reaches the site sign up.**
 
 ```sh
 terraform -chdir=infra/gcp/api output -raw api_origin | (cd frontend && pnpm exec wrangler secret put API_ORIGIN)

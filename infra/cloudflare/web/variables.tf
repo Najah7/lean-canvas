@@ -3,7 +3,7 @@ variable "account_id" {
   type        = string
 }
 
-# variable "zone_id" {
-#   description = "Cloudflare zone of the domain, to which the WAF rules apply."
-#   type        = string
-# }
+variable "hostname" {
+  description = "Domain the app is served at. Its zone must already be in the account."
+  type        = string
+}

@@ -2,8 +2,8 @@
 
 [English](README.md) | 日本語
 
-- サイト: https://lean-canvas.najahmatsuo7.workers.dev
-- API ドキュメント: https://lean-canvas.najahmatsuo7.workers.dev/docs
+- サイト: https://lean-canvas.jp
+- API ドキュメント: https://lean-canvas.jp/docs
 
 ## プロジェクト概要
 
