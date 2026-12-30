@@ -38,11 +38,11 @@ async function signAssertion(credentials: ServiceAccountCredentials, audience: s
     .join(".");
 
   const algorithm = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" };
-  const key = await crypto.subtle.importKey("pkcs8", decodePem(credentials.private_key), algorithm, false, ["sign"]);
+  const key = await crypto.subtle.importKey("pkcs8", pem2der(credentials.private_key), algorithm, false, ["sign"]);
   const signature = await crypto.subtle.sign(algorithm, key, new TextEncoder().encode(unsigned));
   return `${unsigned}.${Buffer.from(signature).toString("base64url")}`;
 }
 
-function decodePem(pem: string) {
+function pem2der(pem: string) {
   return Buffer.from(pem.replace(/-----[^-]+-----|\s/g, ""), "base64");
 }

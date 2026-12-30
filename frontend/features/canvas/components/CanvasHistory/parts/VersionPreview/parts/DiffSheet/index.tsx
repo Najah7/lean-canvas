@@ -1,5 +1,5 @@
 import { SheetLayout } from "@/features/canvas/layout/SheetLayout";
-import { displayTitle, type CanvasContent } from "@/features/canvas/models/canvas";
+import { title2displayTitle, type CanvasContent } from "@/features/canvas/models/canvas";
 import { compareLines } from "@/features/canvas/models/lineDiff";
 import { i18n } from "@/i18n";
 import { DiffLines } from "./parts";
@@ -12,7 +12,7 @@ type Props = {
 };
 
 export function DiffSheet({ content, base, titleAdded }: Props) {
-  const title = displayTitle(content.title, i18n("canvas.untitled", "ja"));
+  const title = title2displayTitle(content.title, i18n("canvas.untitled", "ja"));
 
   return (
     <SheetLayout

@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import { SheetLayout } from "@/features/canvas/layout/SheetLayout";
-import { displayTitle, isBlank, type CanvasContent } from "@/features/canvas/models/canvas";
+import { title2displayTitle, isBlank, type CanvasContent } from "@/features/canvas/models/canvas";
 import type { BlockKey } from "@/shared/models/block";
 import { i18n } from "@/i18n";
 import styles from "./index.module.css";
@@ -16,7 +16,7 @@ export function CanvasSheet({ canvas, activeKey, ref }: Props) {
     <SheetLayout
       ref={ref}
       frame={canvas.frame}
-      title={displayTitle(canvas.title, i18n("canvas.untitled", "ja"))}
+      title={title2displayTitle(canvas.title, i18n("canvas.untitled", "ja"))}
       activeKey={activeKey}
       text={(key) => (isBlank(canvas.blocks[key]) ? null : canvas.blocks[key])}
       placeholder={({ prompt }) => (

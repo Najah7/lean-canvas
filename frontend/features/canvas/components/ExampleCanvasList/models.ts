@@ -2,7 +2,7 @@ import { emptyContent, type LeanCanvas } from "@/features/canvas/models/canvas";
 import { BLOCKS } from "@/shared/data/blocks";
 import type { ExampleEntry } from "./data";
 
-export function toCanvas({ title, frame, daysAgo, time, filled }: ExampleEntry, index: number): LeanCanvas {
+export function entry2canvas({ title, frame, daysAgo, time, filled }: ExampleEntry, index: number): LeanCanvas {
   const [hour, minute] = time.split(":").map(Number);
   const date = new Date();
   date.setDate(date.getDate() - daysAgo);

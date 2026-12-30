@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { toFailure } from "@/features/canvas/api/failure";
+import { error2failure } from "@/features/canvas/api/failure";
 import { refreshList } from "@/features/canvas/api/refreshList";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
 import { usePostCanvasesCanvasIdrestore } from "@/generated/orval/endpoints/canvas/canvas";
@@ -13,7 +13,7 @@ export function useRestoreCanvas() {
     try {
       await mutateAsync({ canvasId: encodeURIComponent(id) });
     } catch (error) {
-      failure = toFailure(error);
+      failure = error2failure(error);
     }
     await refreshList(client);
     return failure;

@@ -2,12 +2,12 @@
 
 import { useState, type RefObject } from "react";
 import { i18n } from "@/i18n";
-import { displayTitle } from "@/features/canvas/models/canvas";
+import { title2displayTitle } from "@/features/canvas/models/canvas";
 import { toast } from "@/shared/notification/toast";
 import { downloadPdf } from "./export/downloadPdf";
 import { downloadPng } from "./export/downloadPng";
-import { fileName } from "./export/fileName";
-import { renderSheet } from "./export/renderSheet";
+import { title2fileName } from "./export/title2fileName";
+import { sheet2image } from "./export/sheet2image";
 import styles from "./index.module.css";
 
 type Props = {
@@ -24,9 +24,9 @@ export function ExportButtons({ title, sheet }: Props) {
     if (!element || exporting) return;
     setExporting(true);
     try {
-      const image = await renderSheet(element);
+      const image = await sheet2image(element);
       const download = extension === "png" ? downloadPng : downloadPdf;
-      await download(image, fileName(displayTitle(title, i18n("canvas.untitled", "ja")), extension));
+      await download(image, title2fileName(title2displayTitle(title, i18n("canvas.untitled", "ja")), extension));
     } catch (error) {
       console.error(error);
       toast.error(i18n("canvas.export.exportFailed", "ja"));

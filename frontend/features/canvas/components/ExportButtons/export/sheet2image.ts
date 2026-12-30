@@ -2,7 +2,7 @@
 const SHEET_WIDTH = 1100;
 const WINDOW = { windowWidth: 1280, windowHeight: 900 };
 
-export async function renderSheet(sheet: HTMLElement): Promise<HTMLCanvasElement> {
+export async function sheet2image(sheet: HTMLElement): Promise<HTMLCanvasElement> {
   // Loaded on demand, because most visits never export.
   const { default: html2canvas } = await import("html2canvas-pro");
   await document.fonts.ready;

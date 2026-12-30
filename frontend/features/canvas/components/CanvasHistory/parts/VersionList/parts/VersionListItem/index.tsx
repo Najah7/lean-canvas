@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { displayTitle } from "@/features/canvas/models/canvas";
+import { title2displayTitle } from "@/features/canvas/models/canvas";
 import { changesBetween, type Version } from "@/features/canvas/models/revision";
 import { Menu, type MenuItem } from "@/shared/components/Menu";
 import { BLOCKS } from "@/shared/data/blocks";
@@ -40,7 +40,7 @@ export function VersionListItem({ version, now, selected, expanded, store }: Pro
   const { title, frame, blocks } = version.content;
   const copy = () =>
     void store.copy({
-      title: i18n("canvas.history.copyTitle", "ja")(displayTitle(title, i18n("canvas.untitled", "ja"))),
+      title: i18n("canvas.history.copyTitle", "ja")(title2displayTitle(title, i18n("canvas.untitled", "ja"))),
       frame,
       blocks,
     });

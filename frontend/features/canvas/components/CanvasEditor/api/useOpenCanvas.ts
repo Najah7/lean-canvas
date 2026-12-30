@@ -1,4 +1,4 @@
-import { statusOf, toFailure } from "@/features/canvas/api/failure";
+import { error2status, error2failure } from "@/features/canvas/api/failure";
 import { usePostCanvasesCanvasIdopen } from "@/generated/orval/endpoints/canvas/canvas";
 import type { OpenResult } from "../store";
 
@@ -10,7 +10,7 @@ export function useOpenCanvas() {
       const { data } = await mutateAsync({ canvasId: encodeURIComponent(id) });
       return { canvas: data };
     } catch (error) {
-      return { failure: statusOf(error) === 404 ? "missing" : toFailure(error) };
+      return { failure: error2status(error) === 404 ? "missing" : error2failure(error) };
     }
   };
 }

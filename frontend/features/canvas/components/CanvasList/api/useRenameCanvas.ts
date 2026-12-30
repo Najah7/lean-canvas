@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { statusOf, toFailure } from "@/features/canvas/api/failure";
+import { error2status, error2failure } from "@/features/canvas/api/failure";
 import { refreshList } from "@/features/canvas/api/refreshList";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
 import { usePatchCanvasesCanvasId } from "@/generated/orval/endpoints/canvas/canvas";
@@ -14,7 +14,7 @@ export function useRenameCanvas() {
       await mutateAsync({ canvasId: encodeURIComponent(id), data: { title } });
     } catch (error) {
       // A canvas that was deleted elsewhere only has to disappear from the list.
-      if (statusOf(error) !== 404) failure = toFailure(error);
+      if (error2status(error) !== 404) failure = error2failure(error);
     }
     await refreshList(client);
     return failure;

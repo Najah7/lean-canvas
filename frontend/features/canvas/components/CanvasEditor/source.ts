@@ -4,7 +4,7 @@ const SAVED_PATH = /^\/canvases\/([^/]+)$/;
 // Shaped like the path of a saved canvas, but it starts a new one.
 const NEW_PATH = "/canvases/new";
 
-export function parseSource(pathname: string, params: Pick<URLSearchParams, "get">): CanvasSource {
+export function url2source(pathname: string, params: Pick<URLSearchParams, "get">): CanvasSource {
   const id = pathname === NEW_PATH ? undefined : SAVED_PATH.exec(pathname)?.[1];
   if (id !== undefined) return { kind: "saved", id: decodeURIComponent(id) };
   const template = params.get("template");

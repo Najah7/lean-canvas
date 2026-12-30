@@ -1,4 +1,4 @@
-import { statusOf, toFailure } from "@/features/canvas/api/failure";
+import { error2status, error2failure } from "@/features/canvas/api/failure";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
 import type { CurrentCanvas, Revision } from "@/features/canvas/models/revision";
 import { useGetCanvasesCanvasId, useGetCanvasesCanvasIdRevisions } from "@/generated/orval/endpoints/canvas/canvas";
@@ -25,7 +25,7 @@ export function useHistory(canvasId: string) {
       : null;
 
   let failure: CanvasFailure | "missing" | null = null;
-  if (error) failure = statusOf(error) === 404 ? "missing" : toFailure(error);
+  if (error) failure = error2status(error) === 404 ? "missing" : error2failure(error);
 
   return {
     history,

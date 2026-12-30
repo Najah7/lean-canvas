@@ -25,6 +25,13 @@ public/              Static assets
 - If two features need the same code, move it to `shared/`.
 - A building block that knows nothing of its feature, such as a form field or the account menu, goes in `shared/` from the start.
 
+## Naming
+
+A function that turns its input into another form is named `<source>2<target>`: `response2revision`, `error2failure`, `date2period`.
+
+- Name the main input as the source. Other arguments, such as `now`, do not appear in the name.
+- It does not apply to predicates, comparisons, counts, factories (`createXxx`, `emptyContent`), hooks, event handlers or the keys of `i18n/`.
+
 ## API client
 
 - `generated/orval/` holds the React Query client of the backend. After the API changes, run `make gen/doc` in `backend/`, then `pnpm gen:api`.

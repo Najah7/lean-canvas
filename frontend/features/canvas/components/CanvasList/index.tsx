@@ -6,7 +6,7 @@ import { CanvasListItem } from "@/features/canvas/components/CanvasListItem";
 import { NewCanvasPicker } from "@/features/canvas/components/NewCanvasPicker";
 import { CanvasListLayout } from "@/features/canvas/layout/CanvasListLayout";
 import { CanvasSection } from "@/features/canvas/layout/CanvasSection";
-import { toSections } from "@/features/canvas/models/canvasList";
+import { canvases2sections } from "@/features/canvas/models/canvasList";
 import { useListCanvases } from "./api/useListCanvases";
 import { useFocusReturn } from "./hooks/useFocusReturn";
 import { useCanvasListStore } from "./hooks/useCanvasListStore";
@@ -14,7 +14,7 @@ import { i18n } from "@/i18n";
 import { EmptyState, ListHeader, ListToolbar, LoadMore, UndoBar } from "./parts";
 import { LOADING } from "./store";
 
-const openSaved = (id: string) => `/canvases/${encodeURIComponent(id)}`;
+const id2href = (id: string) => `/canvases/${encodeURIComponent(id)}`;
 const getServerSnapshot = () => LOADING;
 
 export function CanvasList() {
@@ -53,7 +53,7 @@ export function CanvasList() {
         {canvases?.length === 0 && !stale && <EmptyState searched={appliedSearch !== ""} />}
         {canvases &&
           now &&
-          toSections(canvases, { view, sort, now }).map(({ group, canvases }) => (
+          canvases2sections(canvases, { view, sort, now }).map(({ group, canvases }) => (
             <CanvasSection key={group ?? "all"} view={view} group={group}>
               {canvases.map((canvas) => (
                 <CanvasListItem
@@ -61,7 +61,7 @@ export function CanvasList() {
                   canvas={canvas}
                   view={view}
                   now={now}
-                  href={openSaved(canvas.id)}
+                  href={id2href(canvas.id)}
                   store={store}
                 />
               ))}

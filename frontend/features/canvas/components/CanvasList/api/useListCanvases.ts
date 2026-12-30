@@ -1,7 +1,7 @@
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
-import { toFailure } from "@/features/canvas/api/failure";
+import { error2failure } from "@/features/canvas/api/failure";
 import { i18n } from "@/i18n";
-import { toListed, type SortKey } from "@/features/canvas/models/canvasList";
+import { canvas2listed, type SortKey } from "@/features/canvas/models/canvasList";
 import { getCanvases, getGetCanvasesQueryKey } from "@/generated/orval/endpoints/canvas/canvas";
 
 export function useListCanvases({ search, sort }: { search: string; sort: SortKey }) {
@@ -24,11 +24,11 @@ export function useListCanvases({ search, sort }: { search: string; sort: SortKe
     /** Null while loading, and when it could not be read. */
     canvases:
       data?.pages.flatMap((page) =>
-        page.data.canvases.map((canvas) => toListed(canvas, i18n("canvas.untitled", "ja"))),
+        page.data.canvases.map((canvas) => canvas2listed(canvas, i18n("canvas.untitled", "ja"))),
       ) ?? null,
     /** When the list was read, which is null on the server. */
     now: data ? new Date(dataUpdatedAt) : null,
-    failure: error ? toFailure(error) : null,
+    failure: error ? error2failure(error) : null,
     /** True while what is listed still answers the previous search. */
     stale: isPlaceholderData,
     nextPage: {

@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { toFailure } from "@/features/canvas/api/failure";
+import { error2failure } from "@/features/canvas/api/failure";
 import { refreshList } from "@/features/canvas/api/refreshList";
 import type { CanvasContent } from "@/features/canvas/models/canvas";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
@@ -15,7 +15,7 @@ export function useCopyCanvas() {
       void refreshList(client);
       return { id: data.id };
     } catch (error) {
-      return { failure: toFailure(error) };
+      return { failure: error2failure(error) };
     }
   };
 }

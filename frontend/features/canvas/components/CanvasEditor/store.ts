@@ -1,10 +1,10 @@
 import { TEMPLATES } from "@/features/canvas/data/templates";
 import {
-  contentOf,
+  canvas2content,
   createCanvas,
   emptyContent,
   hasText,
-  pickFields,
+  content2patch,
   type CanvasContent,
   type CanvasField,
   type CanvasPatch,
@@ -64,11 +64,11 @@ const SIGN_IN_PATHS = ["/login", "/signup"];
 type Navigation = EventTarget & { traverseTo(key: string): unknown };
 type Traversal = Event & { navigationType: string; destination: { key: string } };
 
-const navigationOf = (target: Window) => (target as Window & { navigation?: Navigation }).navigation;
+const window2navigation = (target: Window) => (target as Window & { navigation?: Navigation }).navigation;
 
 export type CanvasStore = ReturnType<typeof createCanvasStore>;
 
-function initialContent(source: CanvasSource): CanvasContent | undefined {
+function source2content(source: CanvasSource): CanvasContent | undefined {
   if (source.kind === "blank") return emptyContent();
   return TEMPLATES.find(({ id }) => id === source.id)?.content;
 }
@@ -116,7 +116,7 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
 
   function keepDraft() {
     if (state.status === "ready" && hasText(state.canvas)) {
-      writeDraft({ source, content: contentOf(state.canvas), saveAfterSignIn });
+      writeDraft({ source, content: canvas2content(state.canvas), saveAfterSignIn });
     }
   }
 
@@ -147,7 +147,7 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
         if (listeners.size > 0) onCreate(id);
       }
     } else {
-      failure = await operations.save(savedId, pickFields(canvas, unsent.keys()));
+      failure = await operations.save(savedId, content2patch(canvas, unsent.keys()));
     }
 
     if (failure === "unauthorized" && savedId === null) {
@@ -227,7 +227,7 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     const { navigationType, destination, cancelable } = event as Traversal;
     if (navigationType !== "traverse" || !cancelable || !isUnsaved()) return;
     event.preventDefault();
-    void askBeforeLeaving(() => void navigationOf(window)?.traverseTo(destination.key));
+    void askBeforeLeaving(() => void window2navigation(window)?.traverseTo(destination.key));
   }
 
   /** Saves first, so that the history starts from what is on screen. */
@@ -271,7 +271,7 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     // Input already in this store is newer than any draft.
     if (version === savedVersion) {
       const draft = readDraft(source);
-      const content = draft?.content ?? initialContent(source);
+      const content = draft?.content ?? source2content(source);
       if (!content) {
         set(MISSING);
         return;
@@ -368,14 +368,14 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     const target = typeof window === "undefined" ? null : window;
     target?.addEventListener("keydown", saveByKey);
     target?.addEventListener("click", interceptLink, true);
-    if (target) navigationOf(target)?.addEventListener("navigate", interceptTraversal);
+    if (target) window2navigation(target)?.addEventListener("navigate", interceptTraversal);
     // Next.js keeps hidden pages alive, and the list may have changed this canvas meanwhile.
     void open();
     return () => {
       listeners.delete(listener);
       target?.removeEventListener("keydown", saveByKey);
       target?.removeEventListener("click", interceptLink, true);
-      if (target) navigationOf(target)?.removeEventListener("navigate", interceptTraversal);
+      if (target) window2navigation(target)?.removeEventListener("navigate", interceptTraversal);
       // The question is about a screen that is gone.
       asking?.abort();
     };

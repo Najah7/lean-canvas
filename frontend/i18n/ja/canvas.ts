@@ -2,12 +2,12 @@ import type { DateGroup, DateKind } from "@/features/canvas/models/canvasList";
 import type { DatePeriod } from "@/features/canvas/models/datePeriod";
 import type { SaveStatus } from "@/features/canvas/models/save";
 
-function time(date: Date) {
+function date2time(date: Date) {
   return `${date.getHours()}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
-function date(value: Date, kind: DateKind) {
-  if (kind === "today") return time(value);
+function date2label(value: Date, kind: DateKind) {
+  if (kind === "today") return date2time(value);
   return kind === "thisYear" ? date2monthDay(value) : `${value.getFullYear()}年${date2monthDay(value)}`;
 }
 
@@ -46,8 +46,8 @@ export const canvas = {
     undo: "元に戻す",
   },
   listItem: {
-    rowDate: date,
-    cardDate: (value: Date, kind: DateKind) => (kind === "today" ? `今日 ${time(value)}` : date(value, kind)),
+    rowDate: date2label,
+    cardDate: (value: Date, kind: DateKind) => (kind === "today" ? `今日 ${date2time(value)}` : date2label(value, kind)),
   },
   itemMenu: {
     label: (name: string) => `${name}のメニュー`,
@@ -136,7 +136,7 @@ export const canvas = {
     },
     dateTime: (value: Date, now: Date) => {
       const year = value.getFullYear() === now.getFullYear() ? "" : `${value.getFullYear()}年`;
-      return `${year}${date2monthDay(value)} ${time(value)}`;
+      return `${year}${date2monthDay(value)} ${date2time(value)}`;
     },
     versionHeading: (date: string) => `${date} の版`,
     current: "今の版",

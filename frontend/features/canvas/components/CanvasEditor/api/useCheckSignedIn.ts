@@ -1,4 +1,4 @@
-import { toFailure } from "@/features/canvas/api/failure";
+import { error2failure } from "@/features/canvas/api/failure";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
 import { getMe } from "@/generated/orval/endpoints/auth/auth";
 
@@ -8,7 +8,7 @@ export function useCheckSignedIn() {
       await getMe();
       return null;
     } catch (error) {
-      return toFailure(error);
+      return error2failure(error);
     }
   };
 }

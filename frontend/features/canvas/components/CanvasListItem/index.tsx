@@ -1,5 +1,5 @@
 import { i18n } from "@/i18n";
-import { dateKind, type ListedCanvas, type ListView } from "@/features/canvas/models/canvasList";
+import { iso2dateKind, type ListedCanvas, type ListView } from "@/features/canvas/models/canvasList";
 import { CanvasCard, CanvasRow } from "./parts";
 
 type Store = {
@@ -19,7 +19,7 @@ type Props = {
 
 export function CanvasListItem({ canvas, view, now, href, store }: Props) {
   const openedAt = new Date(canvas.lastOpenedAt);
-  const kind = dateKind(canvas.lastOpenedAt, now);
+  const kind = iso2dateKind(canvas.lastOpenedAt, now);
   const item = { canvas, href, store, untitled: i18n("canvas.untitled", "ja") };
 
   if (view === "picture") return <CanvasCard {...item} date={i18n("canvas.listItem.cardDate", "ja")(openedAt, kind)} />;

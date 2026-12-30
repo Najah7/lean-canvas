@@ -7,11 +7,11 @@ export type Frame = CanvasContent["frame"];
 export type CanvasField = "title" | "frame" | keyof CanvasContent["blocks"];
 export type CanvasPatch = CanvasPatchRequest;
 
-export function contentOf({ title, frame, blocks }: CanvasContent): CanvasContent {
+export function canvas2content({ title, frame, blocks }: CanvasContent): CanvasContent {
   return { title, frame, blocks };
 }
 
-export function pickFields({ title, frame, blocks }: CanvasContent, fields: Iterable<CanvasField>): CanvasPatch {
+export function content2patch({ title, frame, blocks }: CanvasContent, fields: Iterable<CanvasField>): CanvasPatch {
   const patch: CanvasPatch = {};
   for (const field of fields) {
     if (field === "title") patch.title = title;
@@ -50,7 +50,7 @@ export function isBlank(value: string): boolean {
   return value.trim() === "";
 }
 
-export function displayTitle(title: string, untitled: string): string {
+export function title2displayTitle(title: string, untitled: string): string {
   return isBlank(title) ? untitled : title;
 }
 

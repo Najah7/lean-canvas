@@ -7,7 +7,7 @@ import { useOpenCanvas } from "../api/useOpenCanvas";
 import { useSaveCanvas } from "../api/useSaveCanvas";
 import { useShareCanvas } from "../api/useShareCanvas";
 import { useUnshareCanvas } from "../api/useUnshareCanvas";
-import { isSameSource, parseSource, type CanvasSource } from "../source";
+import { isSameSource, url2source, type CanvasSource } from "../source";
 import { createCanvasStore, type CanvasStore, type EditorOperations } from "../store";
 
 type Session = { source: CanvasSource; store: CanvasStore };
@@ -21,7 +21,7 @@ function start(source: CanvasSource, operations: EditorOperations, moves: Moves)
 }
 
 export function useCanvasStore(): CanvasStore {
-  const source = parseSource(usePathname(), useSearchParams());
+  const source = url2source(usePathname(), useSearchParams());
   const router = useRouter();
   const operations: EditorOperations = {
     checkSignedIn: useCheckSignedIn(),

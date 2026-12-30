@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { createCanvas, emptyContent } from "@/features/canvas/models/canvas";
-import { toListed, type ListView } from "@/features/canvas/models/canvasList";
+import { canvas2listed, type ListView } from "@/features/canvas/models/canvasList";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
 import { createCanvasListStore, SEARCH_DELAY_MS, type CanvasListOperations } from "./store";
 
-const canvas = toListed({ ...createCanvas(emptyContent(), "2026-01-01T00:00:00.000Z"), id: "a" }, "Untitled");
+const canvas = canvas2listed({ ...createCanvas(emptyContent(), "2026-01-01T00:00:00.000Z"), id: "a" }, "Untitled");
 
 function setup() {
   const operations = {
