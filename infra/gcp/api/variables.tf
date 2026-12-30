@@ -8,7 +8,7 @@ variable "region" {
   type        = string
 }
 
-variable "image" {
-  description = "Container image of the service."
+variable "image_tag" {
+  description = "Tag of the API image in the Artifact Registry repository, as make image/push prints it."
   type        = string
 }

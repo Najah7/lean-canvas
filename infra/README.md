@@ -41,7 +41,13 @@ make migrate/up db=neon
 make -C backend image/push
 ```
 
-Set the printed `image` in [gcp/api/vars/default.tfvars](gcp/api/vars/default.tfvars), then [apply](#apply) `gcp/api`.
+Set the printed `image_tag` in [gcp/api/vars/default.tfvars](gcp/api/vars/default.tfvars), then [apply](#apply) `gcp/api`.
+
+The very first time, there is no repository to push to yet. Create it before the commands above:
+
+```sh
+terraform -chdir=infra/gcp/api apply -var-file=vars/default.tfvars -target=google_artifact_registry_repository.main
+```
 
 To call it with your own account, run the proxy and set `API_ORIGIN=http://localhost:8888` for `pnpm dev`:
 

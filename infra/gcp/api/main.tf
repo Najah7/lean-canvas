@@ -10,6 +10,8 @@ provider "google" {
 }
 
 locals {
+  image = "${google_artifact_registry_repository.main.registry_uri}/api:${var.image_tag}"
+
   # Q: Why 20
   # A: argon2id takes 19 MiB per password hash, so the default of 80 could exhaust the memory.
   max_concurrent_requests = 20
@@ -93,7 +95,7 @@ resource "google_cloud_run_v2_service" "main" {
     }
 
     containers {
-      image = var.image
+      image = local.image
 
       ports {
         container_port = local.container_port
