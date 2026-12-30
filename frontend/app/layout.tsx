@@ -1,5 +1,6 @@
 import { Klee_One, Zen_Kaku_Gothic_New } from "next/font/google";
 import { QueryProvider } from "@/shared/components";
+import { ConfirmDialog } from "@/shared/confirm";
 import { Toaster } from "@/shared/notification/toast";
 import "./globals.css";
 
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <QueryProvider>{children}</QueryProvider>
         <Toaster />
+        <ConfirmDialog />
       </body>
     </html>
   );

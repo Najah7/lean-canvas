@@ -39,6 +39,11 @@ Inputs are managed with React Hook Form. See [Forms](features/AGENTS.md#forms).
 - To tell the user something from anywhere, call `toast.error(message)` or `toast.info(message)` from `@/shared/notification/toast`. Pass text from `i18n/`.
 - `<Toaster />` is mounted once in `app/layout.tsx`, as is `<QueryProvider>`.
 
+## Confirmations
+
+- To ask yes or no, `await confirm({ title })` from `@/shared/confirm`. It resolves to `true` only for yes. Pass text from `i18n/`. Do not use `window.confirm`.
+- `<ConfirmDialog />` is mounted once in `app/layout.tsx`. What follows the answer belongs to the caller.
+
 ## Text and data
 
 - Text owned by the frontend (labels, messages, date formats, page metadata) goes in `i18n/`. Do not hardcode it in components or models.

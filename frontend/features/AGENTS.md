@@ -74,7 +74,7 @@ A form is where the user enters or edits content. Controls that only filter or s
 | Form | Use |
 |---|---|
 | Sent with a submit button | `useZodForm` from `@/shared/form/useZodForm` |
-| Saved while typing, or confirmed in place | `useForm` from React Hook Form |
+| Written to a store while typing, or confirmed in place | `useForm` from React Hook Form |
 
 For a form with a submit button:
 

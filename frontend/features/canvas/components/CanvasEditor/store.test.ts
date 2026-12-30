@@ -7,8 +7,6 @@ import { readDraft } from "./draftStorage";
 import type { CanvasSource } from "./source";
 import {
   createCanvasStore,
-  CREATE_DELAY_MS,
-  SAVE_DELAY_MS,
   type CreateResult,
   type EditorOperations,
   type OpenResult,
@@ -35,8 +33,10 @@ function setup(source: CanvasSource, stored: LeanCanvas | null = null) {
   } satisfies EditorOperations;
   const onCreate = vi.fn();
   const onUnauthorized = vi.fn();
-  const store = createCanvasStore({ source, operations, onCreate, onUnauthorized });
-  return { operations, onCreate, onUnauthorized, store };
+  const navigate = vi.fn();
+  const confirm = vi.fn<(options: unknown, extra: { signal: AbortSignal }) => Promise<boolean>>(async () => false);
+  const store = createCanvasStore({ source, operations, onCreate, onUnauthorized, confirm, navigate });
+  return { operations, onCreate, onUnauthorized, confirm, navigate, store };
 }
 
 const settle = () => vi.advanceTimersByTimeAsync(0);
@@ -76,17 +76,16 @@ describe("a new canvas", () => {
     expect(operations.create).not.toHaveBeenCalled();
   });
 
-  it("is created once, soon after the first text, and takes the issued id", async () => {
+  it("is created only on request, and takes the issued id", async () => {
     const { store, operations, onCreate } = await opened();
     store.setTitle("a");
-    await vi.advanceTimersByTimeAsync(CREATE_DELAY_MS);
+    await vi.runAllTimersAsync();
+    expect(operations.create).not.toHaveBeenCalled();
+    expect(store.getSnapshot().saveStatus).toBe("unsaved");
+
+    await store.save();
     expect(onCreate).toHaveBeenCalledExactlyOnceWith("issued");
     expect(store.getSnapshot()).toMatchObject({ saveStatus: "saved", canvas: { id: "issued" } });
-
-    store.setTitle("ab");
-    await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
-    expect(operations.create).toHaveBeenCalledTimes(1);
-    expect(operations.save.mock.lastCall?.slice(0, 2)).toEqual(["issued", { title: "ab" }]);
   });
 
   it("is not created twice when saved again during the creation", async () => {
@@ -102,26 +101,23 @@ describe("a new canvas", () => {
     finish();
     await settle();
     expect(operations.create).toHaveBeenCalledTimes(1);
-    expect(operations.save.mock.lastCall?.slice(0, 2)).toEqual(["issued", { title: "ab" }]);
+    expect(operations.save.mock.lastCall).toEqual(["issued", { title: "ab" }]);
   });
 
   it("does not move the address after leaving", async () => {
-    const { store, operations, onCreate, unsubscribe } = await opened();
+    const { store, onCreate, unsubscribe } = await opened();
     store.setTitle("a");
+    const saving = store.save();
     unsubscribe();
-    await settle();
-    expect(operations.create).toHaveBeenCalledTimes(1);
+    await saving;
     expect(onCreate).not.toHaveBeenCalled();
   });
 
-  it("starts from a template, saved on the first edit", async () => {
-    const { store, operations } = await opened({ kind: "template", id: "shop" });
-    expect(store.getSnapshot().canvas?.frame).toBe("gold");
-    await vi.runAllTimersAsync();
-    expect(operations.create).not.toHaveBeenCalled();
+  it("starts from a template, unsaved only once edited", async () => {
+    const { store } = await opened({ kind: "template", id: "shop" });
+    expect(store.getSnapshot()).toMatchObject({ saveStatus: "idle", canvas: { frame: "gold" } });
     store.setFrame("oak");
-    await vi.runAllTimersAsync();
-    expect(operations.create).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot().saveStatus).toBe("unsaved");
   });
 
   it("is missing for an unknown template", async () => {
@@ -179,34 +175,16 @@ describe("a saved canvas", () => {
     expect(operations.save).not.toHaveBeenCalled();
   });
 
-  it("saves once, after input stops for a while", async () => {
-    const { store, operations } = await opened();
-    store.setTitle("a");
-    vi.advanceTimersByTime(SAVE_DELAY_MS - 1);
-    store.setTitle("ab");
-    vi.advanceTimersByTime(SAVE_DELAY_MS - 1);
-    expect(operations.save).not.toHaveBeenCalled();
-    expect(store.getSnapshot().saveStatus).toBe("unsaved");
-    await vi.advanceTimersByTimeAsync(1);
-    expect(operations.save).toHaveBeenCalledTimes(1);
-    expect(store.getSnapshot().saveStatus).toBe("saved");
-  });
-
-  it("saves at once on request, and only when something changed", async () => {
-    const { store, operations } = await opened();
-    await store.save();
-    expect(operations.save).not.toHaveBeenCalled();
-    store.setTitle("a");
-    await store.save();
-    await vi.runAllTimersAsync();
-    expect(operations.save).toHaveBeenCalledTimes(1);
-  });
-
-  it("saves pending changes on leave", async () => {
+  it("saves only on request, and only when something changed", async () => {
     const { store, operations, unsubscribe } = await opened();
+    await store.save();
     store.setTitle("a");
+    await vi.runAllTimersAsync();
     unsubscribe();
-    expect(operations.save).toHaveBeenCalledExactlyOnceWith(saved.id, { title: "a" }, { leaving: true });
+    expect(operations.save).not.toHaveBeenCalled();
+    await store.save();
+    expect(operations.save).toHaveBeenCalledExactlyOnceWith(saved.id, { title: "a" });
+    expect(store.getSnapshot().saveStatus).toBe("saved");
   });
 
   it("shows changes made elsewhere when it is shown again", async () => {
@@ -222,9 +200,9 @@ describe("a saved canvas", () => {
     const { store, operations, unsubscribe } = await opened();
     operations.save.mockResolvedValue("requestFailed");
     store.setTitle("未保存");
-    unsubscribe();
-    await settle();
+    await store.save();
     expect(getToasts()).toMatchObject([{ kind: "error" }]);
+    unsubscribe();
     store.subscribe(() => {});
     await settle();
     expect(store.getSnapshot()).toMatchObject({ saveStatus: "unsaved", canvas: { title: "未保存" } });
@@ -303,13 +281,121 @@ describe("closing the tab", () => {
     expect(warns()).toBe(false);
   });
 
-  it("still warns after leaving the page when the save failed", async () => {
-    const { store, operations, unsubscribe, warns } = await opened();
-    operations.save.mockResolvedValue("requestFailed");
+  it("still warns after the editor is hidden", async () => {
+    const { store, unsubscribe, warns } = await opened();
     store.setTitle("a");
     unsubscribe();
-    await settle();
     expect(warns()).toBe(true);
+  });
+});
+
+describe("leaving with unsaved input", () => {
+  async function opened() {
+    const navigation = Object.assign(new EventTarget(), { traverseTo: vi.fn() });
+    const link = {
+      target: "",
+      origin: "http://app",
+      pathname: "/canvases",
+      search: "",
+      hash: "",
+      hasAttribute: (name: string) => name === "download" && downloads,
+    };
+    let downloads = false;
+    const page = Object.assign(new EventTarget(), {
+      navigation,
+      location: { origin: "http://app" },
+      closest: () => link,
+    });
+    vi.stubGlobal("window", page);
+    const context = setup({ kind: "saved", id: saved.id }, saved);
+    const unsubscribe = context.store.subscribe(() => {});
+    await settle();
+    const click = () => {
+      const keys = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false };
+      const event = Object.assign(new Event("click", { cancelable: true }), keys);
+      page.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const goBack = () => {
+      const traversal = { navigationType: "traverse", destination: { key: "previous" } };
+      const event = Object.assign(new Event("navigate", { cancelable: true }), traversal);
+      navigation.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const makeDownload = () => (downloads = true);
+    return { ...context, unsubscribe, click, goBack, navigation, makeDownload };
+  }
+
+  it("does not ask when everything is saved", async () => {
+    const { confirm, click, goBack } = await opened();
+    expect(click()).toBe(false);
+    expect(goBack()).toBe(false);
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it("does not ask for a download", async () => {
+    const { store, click, makeDownload } = await opened();
+    store.setTitle("a");
+    makeDownload();
+    expect(click()).toBe(false);
+  });
+
+  it("stays with the input when refused", async () => {
+    const { store, confirm, navigate, click } = await opened();
+    store.setTitle("a");
+    expect(click()).toBe(true);
+    await settle();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(store.getSnapshot()).toMatchObject({ saveStatus: "unsaved", canvas: { title: "a" } });
+  });
+
+  it("drops the input and moves on when agreed", async () => {
+    const { store, operations, confirm, navigate, click, unsubscribe } = await opened();
+    confirm.mockResolvedValue(true);
+    store.setTitle("a");
+    click();
+    await settle();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith("/canvases");
+    unsubscribe();
+    store.subscribe(() => {});
+    await settle();
+    expect(operations.save).not.toHaveBeenCalled();
+    expect(store.getSnapshot()).toMatchObject({ saveStatus: "saved", canvas: { title: saved.title } });
+  });
+
+  it("does not write what was dropped while an earlier save was running", async () => {
+    const { store, operations, confirm, click } = await opened();
+    confirm.mockResolvedValue(true);
+    let finish: (failure: null) => void = () => {};
+    operations.save.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+    store.setTitle("a");
+    void store.save();
+    store.setTitle("dropped");
+    void store.save();
+    click();
+    await settle();
+    finish(null);
+    await settle();
+    expect(operations.save).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks on going back, and goes back afterwards", async () => {
+    const { store, confirm, navigation, goBack } = await opened();
+    confirm.mockResolvedValue(true);
+    store.setTitle("a");
+    expect(goBack()).toBe(true);
+    await settle();
+    expect(navigation.traverseTo).toHaveBeenCalledExactlyOnceWith("previous");
+  });
+
+  it("withdraws the question when the editor is left", async () => {
+    const { store, confirm, click, unsubscribe } = await opened();
+    confirm.mockImplementation(() => new Promise(() => {}));
+    store.setTitle("a");
+    click();
+    unsubscribe();
+    expect(confirm.mock.lastCall?.[1].signal.aborted).toBe(true);
   });
 });
 
@@ -321,20 +407,22 @@ describe("sharing", () => {
     return context;
   }
 
-  it("saves what is on screen before issuing the link", async () => {
+  it("issues the link of a saved canvas", async () => {
     const { store, operations } = await opened({ kind: "blank" });
     store.setTitle("a");
+    await store.save();
     await store.share();
-    expect(operations.create).toHaveBeenCalledTimes(1);
     expect(operations.share).toHaveBeenCalledExactlyOnceWith("issued");
     expect(store.getSnapshot().canvas?.shareToken).toBe("token");
   });
 
-  it("does not share a canvas with nothing written", async () => {
+  it("asks to save first, without saving by itself", async () => {
     const { store, operations } = await opened({ kind: "blank" });
+    store.setTitle("a");
     await store.share();
+    expect(operations.create).not.toHaveBeenCalled();
     expect(operations.share).not.toHaveBeenCalled();
-    expect(getToasts().at(-1)?.message).toBe("何か書くと共有できます");
+    expect(getToasts().at(-1)?.message).toBe("保存すると共有できます");
   });
 
   it("drops the token when sharing is stopped", async () => {
@@ -392,27 +480,27 @@ describe("writing without an account", () => {
   it("stays on the editor and does not try to store", async () => {
     const { store, operations, onUnauthorized } = await guest();
     store.setTitle("a");
-    await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
+    await vi.runAllTimersAsync();
     expect(onUnauthorized).not.toHaveBeenCalled();
     expect(operations.create).not.toHaveBeenCalled();
     expect(store.getSnapshot()).toMatchObject({ saveStatus: "unsaved" });
     expect(store.getSnapshot().signInNeeded).toBeFalsy();
   });
 
-  it("asks to sign in on save and on share", async () => {
+  it("asks to sign in on save, and does not share", async () => {
     const { store, operations } = await guest();
     store.setTitle("a");
     await store.save();
     expect(store.getSnapshot().signInNeeded).toBe(true);
     store.dismissSignIn();
     await store.share();
-    expect(store.getSnapshot().signInNeeded).toBe(true);
     expect(operations.share).not.toHaveBeenCalled();
   });
 
   it("stores the input once signed in, even in a new editor", async () => {
     const before = await guest();
     before.store.setTitle("kept");
+    await before.store.save();
     before.store.prepareSignIn();
     before.unsubscribe();
     expect(takeReturnPath()).toBe("/canvases/new");
@@ -428,11 +516,24 @@ describe("writing without an account", () => {
   it("stores the input when the same editor is shown again", async () => {
     const { store, operations, unsubscribe } = await guest();
     store.setTitle("kept");
+    store.prepareSignIn();
     unsubscribe();
     operations.checkSignedIn.mockResolvedValue(null);
     store.subscribe(() => {});
     await settle();
     expect(operations.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not save a restored draft that was never asked to be saved", async () => {
+    const before = await guest();
+    before.store.setTitle("kept");
+    before.unsubscribe();
+
+    const { store, operations } = setup({ kind: "blank" });
+    store.subscribe(() => {});
+    await settle();
+    expect(store.getSnapshot()).toMatchObject({ saveStatus: "unsaved", canvas: { title: "kept" } });
+    expect(operations.create).not.toHaveBeenCalled();
   });
 
   it("does not put a draft into another template", async () => {
