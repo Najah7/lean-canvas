@@ -36,29 +36,39 @@ export function Toolbar({ progress, saveStatus, title, sheet, canvasId, shareTok
       </p>
       <div className={styles.actions}>
         {store && saveStatus && (
-          <>
-            <p aria-live="polite" className={styles.saveStatus}>
-              {i18n("canvas.toolbar.saveStatus", "ja")[saveStatus]}
-            </p>
-            <button type="button" className={styles.button} onClick={() => void store.save()} disabled={saveStatus !== "unsaved"}>
-              {i18n("canvas.toolbar.save", "ja")}
-            </button>
-          </>
+          <p aria-live="polite" className={styles.saveStatus}>
+            {i18n("canvas.toolbar.saveStatus", "ja")[saveStatus]}
+          </p>
         )}
+        <ExportButtons title={title} sheet={sheet} />
         {/* Wraps as one, so that these stay on one line on a narrow screen. */}
         <div className={styles.group}>
-          <button type="button" className={styles.button} onClick={() => void store?.openHistory()} disabled={!store}>
-            {i18n("canvas.history.open", "ja")}
-          </button>
-          <ExportButtons title={title} sheet={sheet} />
           <button
             type="button"
-            className={`${styles.button} ${styles.share} cta`}
+            className={`${styles.button} ${styles.primary} ${styles.onLight} brush blue`}
             popoverTarget={shareId}
             disabled={!store || !canvasId}
           >
             {i18n("canvas.share", "ja")}
           </button>
+          <button
+            type="button"
+            className={`${styles.button} ${styles.primary} ${styles.onLight} brush mint`}
+            onClick={() => void store?.openHistory()}
+            disabled={!store}
+          >
+            {i18n("canvas.history.open", "ja")}
+          </button>
+          {store && saveStatus && (
+            <button
+              type="button"
+              className={`${styles.button} ${styles.primary} cta`}
+              onClick={() => void store.save()}
+              disabled={saveStatus !== "unsaved"}
+            >
+              {i18n("canvas.toolbar.save", "ja")}
+            </button>
+          )}
         </div>
         {store && canvasId && (
           <SharePopover id={shareId} canvasId={canvasId} shareToken={shareToken} store={store} />

@@ -17,7 +17,7 @@ function date2monthDay(value: Date) {
 
 export const canvas = {
   untitled: "無題のキャンバス",
-  share: "共有する",
+  share: "共有",
   loadFailed: "読み込めませんでした",
   toList: "一覧へ",
   list: {
