@@ -1,6 +1,9 @@
-# リーンキャンバス（仮）
+# リーンキャンバス
 
 [English](README.md) | 日本語
+
+- サイト: https://lean-canvas.najahmatsuo7.workers.dev
+- API ドキュメント: https://lean-canvas.najahmatsuo7.workers.dev/docs
 
 ## プロジェクト概要
 
@@ -9,21 +12,42 @@
   - 頭の中の事業アイデアを1枚に整理し、考えを見える形にする
   - 共有することで、アイデアを相手に短時間で伝える
 
+## サポートしている言語
+
+- 日本語
+
+※今後、英語をサポート予定。
+
+## 画面
+
+### トップページ
+
+![トップページ。「リーンキャンバスでビジネスを設計しよう」の見出しと、描きはじめるボタン](docs/images/top-page.png)
+
+### キャンバスの編集
+
+![編集画面。左の下描きノートに書くと、右の9つの枠に反映される](docs/images/lean-canvas.png)
+
+### キャンバスの一覧
+
+![一覧画面。記入例からの作成と、最近のキャンバス](docs/images/lean-canvases.png)
+
 ## 機能
 
-- **生成**：9つの項目を入力して、1枚のキャンバスを作る
-- **ユーザ管理**：ユーザーの登録やログインなどの管理
-- **共有機能**：生成したキャンバスを他のユーザーと共有する
+- サインアップ / ログイン / ログアウト
+- リーンキャンバスの作成
+- リーンキャンバスの管理
+- リーンキャンバスの出力（PDF、PNG）
+- リーンキャンバスの共有（読み込み専用リンク）
 
 ## ユースケース
 
 1. 自分のビジネスを考えるために、キャンバスを生成する
 2. キャンバスを共有し、共有された人が見る
 
-## 競合
+## インフラストラクチャ
 
-- [Lean Canvas AI](https://leancanvasai.com/)
-- [SFIMA CANVAS](https://sfima.jp/app/lean-canvas/)
+![ブラウザから Cloudflare Workers、Cloud Run、Neon への構成図](infra/docs/architecture.png)
 
 ## クレジット
 
