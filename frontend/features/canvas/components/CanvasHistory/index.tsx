@@ -12,6 +12,7 @@ import {
   HistoryPanel,
   VersionList,
   VersionPreview,
+  VersionPreviewPlaceholder,
 } from "./parts";
 import { INITIAL, type HistoryOperations } from "./store";
 import styles from "./index.module.css";
@@ -28,7 +29,7 @@ type Props = {
   /** Null until the history has been read. */
   history: { canvas: CurrentCanvas; revisions: readonly Revision[]; now: Date } | null;
   operations: HistoryOperations;
-  /** Shown while there is no history. */
+  /** Shown instead of the history when it cannot be read. */
   children?: ReactNode;
 };
 
@@ -42,29 +43,37 @@ export function CanvasHistory({ backHref, history, operations, children }: Props
   return (
     <div className={styles.page}>
       <CanvasHistoryHeader backHref={backHref} version={version} reverting={state.reverting} tab={state.tab} store={store} />
-      {history ? (
+      {children ? (
+        <main className={styles.message}>{children}</main>
+      ) : (
         <>
           <ViewTabs tabs={TABS} value={state.tab} onChange={store.setTab} />
           <main className={`${styles.split} ${state.tab === "pick" ? styles.showPick : styles.showLook}`}>
             <div className={styles.preview}>
-              {version && <VersionPreview version={version} showDiff={state.showDiff} now={history.now} />}
+              {history && version ? (
+                <VersionPreview version={version} showDiff={state.showDiff} now={history.now} />
+              ) : (
+                <VersionPreviewPlaceholder />
+              )}
             </div>
             <div className={styles.side}>
               <HistoryPanel>
-                <VersionList
-                  versions={versions}
-                  selected={version?.key ?? ""}
-                  state={state}
-                  now={history.now}
-                  store={store}
-                />
-                <DiffToggle checked={state.showDiff} onChange={store.setShowDiff} />
+                {history && (
+                  <>
+                    <VersionList
+                      versions={versions}
+                      selected={version?.key ?? ""}
+                      state={state}
+                      now={history.now}
+                      store={store}
+                    />
+                    <DiffToggle checked={state.showDiff} onChange={store.setShowDiff} />
+                  </>
+                )}
               </HistoryPanel>
             </div>
           </main>
         </>
-      ) : (
-        <main className={styles.message}>{children}</main>
       )}
       <Footer />
       <div role="status" className={styles.status}>

@@ -1,0 +1,8 @@
+/* As tall as the heading of a version, so that the sheet does not move when it is read. */
+.loading {
+  margin: 0 0 16px;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: clamp(20px, 1.8vw, 25px);
+  line-height: 1.4;
+}

@@ -4,11 +4,15 @@ import { redirect, useParams } from "next/navigation";
 import { Suspense } from "react";
 import { CanvasNotFound } from "@/features/canvas/components/CanvasNotFound";
 import { CanvasHistory } from "@/features/canvas/components/CanvasHistory";
+import type { HistoryOperations } from "@/features/canvas/components/CanvasHistory/store";
 import { i18n } from "@/i18n";
 import { useCopyCanvas } from "./api/useCopyCanvas";
 import { useHistory } from "./api/useHistory";
 import { useRevertCanvas } from "./api/useRevertCanvas";
 import styles from "./index.module.css";
+
+// Nothing can be reverted before the history is on the screen.
+const NOT_YET: HistoryOperations = { revert: async () => "requestFailed" };
 
 function HistoryOf({ canvasId }: { canvasId: string }) {
   const { history, failure, reload } = useHistory(canvasId);
@@ -19,15 +23,13 @@ function HistoryOf({ canvasId }: { canvasId: string }) {
 
   return (
     <CanvasHistory backHref={`/canvases/${encodeURIComponent(canvasId)}`} history={history} operations={operations}>
-      {failure ? (
+      {failure && (
         <>
           <p role="alert">{i18n("canvas.history.loadFailed", "ja")}</p>
           <button type="button" className={styles.retry} onClick={reload}>
             {i18n("canvas.history.retry", "ja")}
           </button>
         </>
-      ) : (
-        <p>{i18n("canvas.history.loading", "ja")}</p>
       )}
     </CanvasHistory>
   );
@@ -41,7 +43,7 @@ function HistoryByUrl() {
 
 export function SavedCanvasHistory() {
   return (
-    <Suspense>
+    <Suspense fallback={<CanvasHistory backHref="/canvases" history={null} operations={NOT_YET} />}>
       <HistoryByUrl />
     </Suspense>
   );
