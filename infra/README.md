@@ -5,6 +5,8 @@ Browser -> Cloudflare Workers -> Cloud Run -> Neon
            Next.js              Go API       PostgreSQL
 ```
 
+The API sends mail through Resend, from `lean-canvas.jp`.
+
 Cloud Run requires an ID token, so users reach the API only through the Worker. The Worker is served only at `lean-canvas.jp`, behind the WAF of its zone; `workers.dev` is disabled because the WAF does not cover it.
 
 ## Stacks
@@ -15,7 +17,7 @@ Apply in this order. Merging to `main` [applies](#cicd) all but `gcp/cicd`.
 |---|---|
 | [neon/database](neon/database) | Neon project |
 | [grafana/cloud](grafana/cloud) | Grafana Cloud stack |
-| [cloudflare/web](cloudflare/web) | Worker, custom domain, WAF rules, Turnstile widget |
+| [cloudflare/web](cloudflare/web) | Worker, custom domain, WAF rules, Turnstile widget, DNS records for mail |
 | [gcp/api](gcp/api) | Cloud Run, Artifact Registry, Secret Manager, service accounts, alert policies |
 | [gcp/cicd](gcp/cicd) | Identities of GitHub Actions. Applied by hand only. |
 
@@ -24,9 +26,9 @@ Apply in this order. Merging to `main` [applies](#cicd) all but `gcp/cicd`.
 Run every command in this file in the repository root.
 
 1. Create a private, versioned GCS bucket `lean-canvas-terraform-state`. The state holds secrets.
-2. Replace every `CHANGE_ME` in the `vars/default.tfvars` files.
+2. Replace every `CHANGE_ME` in the `vars/default.tfvars` files. [Set up mail](#set-up-mail) says where the one of Resend comes from.
 3. Add the domain to Cloudflare, and give the Cloudflare API token these permissions: Workers Scripts Edit for the account, and Zone Read, Workers Routes Edit, DNS Edit, Zone WAF Edit and Zone Settings Edit for the zone. It also needs Turnstile Edit for the account.
-4. Copy `.env.example` to `.env` in `neon/`, `cloudflare/` and `grafana/`, fill them in and run `direnv allow`.
+4. Copy `.env.example` to `.env` in `neon/`, `cloudflare/`, `grafana/` and `gcp/`, fill them in and run `direnv allow`.
 5. Run `gcloud auth application-default login`.
 6. In the Grafana Cloud portal, create an access policy token with `stacks:read`, `stacks:write`, `stacks:delete`, `accesspolicies:read`, `accesspolicies:write` and `accesspolicies:delete` for `grafana/.env`. Set `region_slug` to one of the slugs of `curl -H "Authorization: Bearer $GRAFANA_CLOUD_ACCESS_POLICY_TOKEN" https://grafana.com/api/stack-regions`.
 
@@ -35,6 +37,16 @@ An organization on the free plan has room for one stack, and signing up may have
 ```sh
 terraform -chdir=infra/grafana/cloud import -var-file=vars/default.tfvars grafana_cloud_stack.main <slug>
 ```
+
+## Set up mail
+
+1. Create a [Resend](https://resend.com) account.
+2. Add the domain `lean-canvas.jp` with the region Tokyo (`ap-northeast-1`), which the target of `rsend` in [main_mail.tf](cloudflare/web/main_mail.tf) is for, and the return path `send`. Do not add the records by hand or with the Cloudflare integration of Resend, since Terraform creates them.
+3. Set `resend_dkim_record` to the value of the TXT record `resend._domainkey` that the domain page shows, which starts with `p=`. Check that the other records it asks for match [main_mail.tf](cloudflare/web/main_mail.tf).
+4. [Apply](#apply) `cloudflare/web`, or release it, then verify the domain in Resend.
+5. Create an API key with the permission "Sending access", limited to `lean-canvas.jp`. Put it in `gcp/.env` and in the [repository secret](#set-up-cicd) `RESEND_API_KEY`.
+
+Keep click tracking of the domain off: it would rewrite the links in the mail, which carry a token.
 
 ## Apply
 
@@ -90,6 +102,7 @@ Once, after the other stacks are applied.
    | `NEON_API_KEY` | `production` | A Neon API key |
    | `GRAFANA_CLOUD_ACCESS_POLICY_TOKEN` | Repository, so that pull requests can plan with it | As in [Setup](#setup) |
    | `CLOUDFLARE_API_TOKEN` | Repository, so that pull requests can plan with it. The frontend CD deploys with it too. | As in [Setup](#setup) |
+   | `RESEND_API_KEY` | Repository, so that pull requests can plan with it | As in [Set up mail](#set-up-mail) |
 
 5. Create `develop` and make it the default branch.
 6. Protect `main` and `develop`, naming both rather than the default branch: forbid deletion and force pushes, and require a pull request and the checks `backend result`, `frontend result` and `infra result`. Do not require `main` to be up to date with its base, which the merge commit of each release would break.
