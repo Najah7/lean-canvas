@@ -1,8 +1,9 @@
 package conf
 
 type ApplicationConf struct {
-	Server   ServerConfig
-	Database DatabaseConfig
+	Server    ServerConfig
+	Database  DatabaseConfig
+	Telemetry TelemetryConfig
 }
 
 func Load() (ApplicationConf, error) {
@@ -10,5 +11,5 @@ func Load() (ApplicationConf, error) {
 	if err != nil {
 		return ApplicationConf{}, err
 	}
-	return ApplicationConf{Server: loadServer(), Database: database}, nil
+	return ApplicationConf{Server: loadServer(), Database: database, Telemetry: loadTelemetry()}, nil
 }

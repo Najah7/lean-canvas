@@ -5,7 +5,7 @@ import (
 )
 
 func TestLoad(t *testing.T) {
-	type env struct{ databaseURL, port string }
+	type env struct{ databaseURL, port, otlpEndpoint string }
 	tests := []struct {
 		name      string
 		input     env
@@ -29,6 +29,15 @@ func TestLoad(t *testing.T) {
 			},
 		},
 		{
+			name:  "OTLP endpoint",
+			input: env{databaseURL: "postgres://example", port: "8080", otlpEndpoint: "http://localhost:4318"},
+			output: ApplicationConf{
+				Server:    ServerConfig{Port: "8080"},
+				Database:  DatabaseConfig{URL: "postgres://example"},
+				Telemetry: TelemetryConfig{OTLPEnabled: true},
+			},
+		},
+		{
 			name:      "no database URL",
 			input:     env{databaseURL: "", port: "8080"},
 			output:    ApplicationConf{},
@@ -41,6 +50,7 @@ func TestLoad(t *testing.T) {
 			// Arrange
 			t.Setenv("DATABASE_URL", tt.input.databaseURL)
 			t.Setenv("PORT", tt.input.port)
+			t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", tt.input.otlpEndpoint)
 			sut := Load
 
 			// Act
