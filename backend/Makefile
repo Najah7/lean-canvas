@@ -1,8 +1,5 @@
 .PHONY: dev fmt gen/doc test/unit test/feature image/push
 
-DATABASE_URL ?= postgres://lean_canvas:lean_canvas@localhost:5432/lean_canvas?sslmode=disable
-export DATABASE_URL
-
 dev:
 	go tool air
 
