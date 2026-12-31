@@ -10,10 +10,10 @@ import (
 func TestSignupCreatesUserAndSession(t *testing.T) {
 	// Arrange
 	store := &fakeStore{}
-	sut := NewSignupUseCase(store, &fakeIDGenerator{}, fakeHasher{})
+	sut := NewSignupUseCase(store, &fakeIDGenerator{}, fakeHasher{}, fakeHumanVerifier{})
 
 	// Act
-	got, err := sut.Execute(context.Background(), "a@example.com", "password123", "Alice")
+	got, err := sut.Execute(context.Background(), "a@example.com", "password123", "Alice", "token")
 
 	// Assert
 	if err != nil {
@@ -38,6 +38,7 @@ func TestSignupFailures(t *testing.T) {
 		name        string
 		input       signupInput
 		hasher      fakeHasher
+		verifier    fakeHumanVerifier
 		store       fakeStore
 		outputErr   error
 		outputUsers []User
@@ -46,6 +47,12 @@ func TestSignupFailures(t *testing.T) {
 			name:      "invalid input",
 			input:     signupInput{email: "a@example.com", password: "short"},
 			outputErr: ErrShortPassword,
+		},
+		{
+			name:      "not a person",
+			input:     signupInput{email: "a@example.com", password: "password123"},
+			verifier:  fakeHumanVerifier{err: ErrNotHuman},
+			outputErr: ErrNotHuman,
 		},
 		{
 			name:      "hasher failure",
@@ -72,10 +79,10 @@ func TestSignupFailures(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			// Arrange
 			store := tt.store
-			sut := NewSignupUseCase(&store, &fakeIDGenerator{}, tt.hasher)
+			sut := NewSignupUseCase(&store, &fakeIDGenerator{}, tt.hasher, tt.verifier)
 
 			// Act
-			got, err := sut.Execute(context.Background(), tt.input.email, tt.input.password, "Alice")
+			got, err := sut.Execute(context.Background(), tt.input.email, tt.input.password, "Alice", "token")
 
 			// Assert
 			if !errors.Is(err, tt.outputErr) || !got.IsZero() {

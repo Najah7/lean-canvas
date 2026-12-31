@@ -22,6 +22,11 @@ type SessionRepository interface {
 	Delete(ctx context.Context, sessionID string) error
 }
 
+type HumanVerifier interface {
+	// Verify returns ErrNotHuman for a token that does not prove a person sent the request.
+	Verify(ctx context.Context, token string) error
+}
+
 type IDGenerator interface {
 	NewID() string
 }

@@ -6,13 +6,19 @@ type SignupUseCase struct {
 	store       Store
 	idGenerator IDGenerator
 	hasher      PasswordHasher
+	verifier    HumanVerifier
 }
 
-func NewSignupUseCase(store Store, idGenerator IDGenerator, hasher PasswordHasher) *SignupUseCase {
-	return &SignupUseCase{store: store, idGenerator: idGenerator, hasher: hasher}
+func NewSignupUseCase(store Store, idGenerator IDGenerator, hasher PasswordHasher, verifier HumanVerifier) *SignupUseCase {
+	return &SignupUseCase{store: store, idGenerator: idGenerator, hasher: hasher, verifier: verifier}
 }
 
-func (uc *SignupUseCase) Execute(ctx context.Context, email, password, displayName string) (newSession Session, err error) {
+func (uc *SignupUseCase) Execute(ctx context.Context, email, password, displayName, humanToken string) (newSession Session, err error) {
+	// Verified first, so that a bot cannot make the server spend time and memory on hashing.
+	if err := uc.verifier.Verify(ctx, humanToken); err != nil {
+		return NewEmptySession(), err
+	}
+
 	user, err := NewUser(uc.idGenerator.NewID(), email, password, displayName, uc.hasher)
 	if err != nil {
 		return NewEmptySession(), err
