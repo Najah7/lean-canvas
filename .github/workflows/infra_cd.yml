@@ -1,0 +1,62 @@
+name: infra CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - infra/**
+      - "!infra/docs/**"
+      - "!infra/grafana/dashboards/**"
+      - "!infra/grafana/provisioning/**"
+      - "!infra/**/*.md"
+      - .github/workflows/infra_cd.yml
+      - .github/scripts/**
+  workflow_dispatch:
+    inputs:
+      allow_destroy:
+        description: Apply even if resources are deleted or replaced.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-cd
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ALLOW_DESTROY: ${{ inputs.allow_destroy || false }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_APPLY_SERVICE_ACCOUNT }}
+      - id: version
+        run: echo "terraform=$(cat infra/.terraform-version)" >> "$GITHUB_OUTPUT"
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ steps.version.outputs.terraform }}
+          terraform_wrapper: false
+      - run: .github/scripts/terraform_apply.sh neon/database
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      - run: .github/scripts/terraform_apply.sh grafana/cloud
+        env:
+          GRAFANA_CLOUD_ACCESS_POLICY_TOKEN: ${{ secrets.GRAFANA_CLOUD_ACCESS_POLICY_TOKEN }}
+      - run: .github/scripts/terraform_apply.sh gcp/api
+      - run: .github/scripts/terraform_apply.sh cloudflare/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
