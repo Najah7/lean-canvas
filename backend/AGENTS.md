@@ -120,6 +120,19 @@ For example, the handlers of `/canvases/{canvasID}@{revisionID}` are in `canvase
 
 Do not import another context's packages. Define an interface in your own context instead.
 
+## Logging
+
+Log these. For how, see [internal/AGENTS.md](internal/AGENTS.md#logs).
+
+| Target | `event.name` | Level |
+|---|---|---|
+| Requests received and responses sent | `http.request`, `http.response` | `INFO` |
+| Errors of the server | `exception` | `ERROR` |
+| Authentication | `auth.<action>`, such as `auth.login` | `INFO` |
+| Authorization rejections | `authz.<check>`, such as `authz.rate_limit` | `INFO` |
+| Requests to and responses from external services, before and after each call | `http.client.request`, `http.client.response` | `INFO` |
+| Start and stop of the server | `app.start`, `app.stop` | `INFO` |
+
 ## Configuration
 
 Only `conf/` reads environment variables. Add one file per concern (`database.go`, `server.go`), add it to `ApplicationConf` in `application.go` and load it in `conf.Load`.

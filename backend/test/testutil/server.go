@@ -25,8 +25,8 @@ func NewServer(t *testing.T) *Server {
 	port := freePort(t)
 	var output bytes.Buffer
 	cmd := exec.Command(binaryPath)
-	// The endpoint is emptied, so that a server under test does not export when the shell has one set.
-	cmd.Env = append(os.Environ(), "DATABASE_URL="+serverDatabaseURL, "PORT="+port, "OTEL_EXPORTER_OTLP_ENDPOINT=")
+	// Emptied, so that a server under test neither exports nor verifies signups when the shell has these set.
+	cmd.Env = append(os.Environ(), "DATABASE_URL="+serverDatabaseURL, "PORT="+port, "OTEL_EXPORTER_OTLP_ENDPOINT=", "TURNSTILE_SECRET_KEY=")
 	cmd.Stdout, cmd.Stderr = &output, &output
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
