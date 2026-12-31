@@ -90,6 +90,27 @@ resource "google_secret_manager_secret_iam_member" "turnstile_secret_key" {
   member    = google_service_account.api.member
 }
 
+resource "google_secret_manager_secret" "resend_api_key" {
+  secret_id = "lean-canvas-resend-api-key"
+
+  replication {
+    auto {}
+  }
+
+  depends_on = [google_project_service.main]
+}
+
+resource "google_secret_manager_secret_version" "resend_api_key" {
+  secret      = google_secret_manager_secret.resend_api_key.id
+  secret_data = var.resend_api_key
+}
+
+resource "google_secret_manager_secret_iam_member" "resend_api_key" {
+  secret_id = google_secret_manager_secret.resend_api_key.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = google_service_account.api.member
+}
+
 moved {
   from = google_secret_manager_secret.main
   to   = google_secret_manager_secret.database_url

@@ -17,7 +17,7 @@ Follow Google's [best practices for general style and structure](https://docs.cl
 ```
 infra/
   <provider>/          cloudflare/, gcp/, neon/
-    .env               Credentials of the provider. Not committed.
+    .env               Credentials of the provider, and secrets its modules take as variables. Not committed.
     <context>/         One root module with its own state, such as web/, api/ or database/
       terraform.tf
       main.tf
@@ -71,7 +71,7 @@ The workflows `.github/workflows/infra_ci.yml` and `infra_cd.yml` plan and apply
 
 - `backend "gcs"` uses the bucket `lean-canvas-terraform-state` and `<context>` as its `prefix`. `web` still uses `frontend`, which needs a state migration to change.
 - Read another stack through `terraform_remote_state`, and only its outputs. Update the apply order in [README.md](README.md#stacks).
-- Credentials come from environment variables, which `.envrc` in the repository root loads from `infra/<provider>/.env`.
+- Credentials and secrets come from environment variables, which `.envrc` in the repository root loads from `infra/<provider>/.env`.
 - Label every resource with `app`, `managed_by` and `purpose`, where `purpose` is `<context>`. Google resources get them from `default_labels` of the provider. Cloudflare has no default, so set `tags` on each resource as `key=value`. The Neon provider has neither.
 - Name a resource `main` when it is the only one of its type in the module. Otherwise name it after its role. Use underscores, and do not repeat the type.
 - Give no default to a variable whose value depends on the environment.
