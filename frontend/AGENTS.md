@@ -6,7 +6,7 @@ Read [features/AGENTS.md](features/AGENTS.md) before writing components, in `fea
 
 ## Commands
 
-`pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm test` · `pnpm build` · `pnpm gen:api`
+`pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm format` · `pnpm format:check` · `pnpm test` · `pnpm build` · `pnpm gen:api`
 
 ## Repo layout
 
