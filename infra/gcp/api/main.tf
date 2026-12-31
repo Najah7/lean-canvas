@@ -2,14 +2,16 @@ provider "google" {
   project = var.project_id
   region  = var.region
 
-  default_labels = {
+  default_labels = local.labels
+}
+
+locals {
+  labels = {
     app        = "lean-canvas"
     managed_by = "terraform"
     purpose    = "api"
   }
-}
 
-locals {
   image = "${google_artifact_registry_repository.main.registry_uri}/api:${var.image_tag}"
 
   # Q: Why 20
@@ -35,12 +37,31 @@ locals {
   # Q: Why 512Mi
   # A: 20 concurrent password hashes take 380 MiB, which leaves room for the rest of the process.
   memory_limit = "512Mi"
+
+  metric_filter = "resource.type = \"cloud_run_revision\" AND resource.labels.service_name = \"${google_cloud_run_v2_service.main.name}\""
+
+  # Q: Why 300s
+  # A: A single slow request or spike passes within it, while an outage is still noticed in minutes.
+  alert_window = "300s"
+
+  # Q: Why 5
+  # A: The traffic is too low for an error ratio, which one failure out of a few requests would trip.
+  max_server_errors = 5
+
+  # Q: Why 2000
+  # A: Password hashing is the slowest work of the API and takes well under this.
+  max_latency_ms = 2000
+
+  # Q: Why 0.8
+  # A: It warns while there is still room before the instance is killed for running out of memory.
+  max_memory_utilization = 0.8
 }
 
 resource "google_project_service" "main" {
   for_each = toset([
     "artifactregistry.googleapis.com",
     "iam.googleapis.com",
+    "monitoring.googleapis.com",
     "run.googleapis.com",
     "secretmanager.googleapis.com",
   ])

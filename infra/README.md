@@ -15,7 +15,7 @@ Apply in this order.
 |---|---|
 | [neon/database](neon/database) | Neon project |
 | [grafana/cloud](grafana/cloud) | Grafana Cloud stack |
-| [gcp/api](gcp/api) | Cloud Run, Artifact Registry, Secret Manager, service accounts |
+| [gcp/api](gcp/api) | Cloud Run, Artifact Registry, Secret Manager, service accounts, alert policies |
 | [cloudflare/web](cloudflare/web) | Worker, custom domain, WAF rules |
 
 ## Setup
