@@ -29,7 +29,7 @@ func TestOpenCanvas(t *testing.T) {
 			if !errors.Is(err, tt.outputErr) {
 				t.Errorf("got %v, want %v", err, tt.outputErr)
 			}
-			if opened := store.canvases.canvases["canvas-id"].LastOpenedAt == fakeOpenedAt; opened != (tt.outputErr == nil) {
+			if opened := store.canvases.canvases["canvas-id"].LastOpenedAt.Equal(fakeOpenedAt); opened != (tt.outputErr == nil) {
 				t.Errorf("left %+v", store.canvases.canvases)
 			}
 		})

@@ -55,7 +55,7 @@ func freePort(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer listener.Close()
+	defer func() { _ = listener.Close() }()
 	_, port, err := net.SplitHostPort(listener.Addr().String())
 	if err != nil {
 		t.Fatal(err)
@@ -69,7 +69,7 @@ func waitUntilReady(t *testing.T, server *Server, exited <-chan struct{}) {
 	for {
 		res, err := http.Get(server.URL + "/api/v1/monitor/health/www")
 		if err == nil {
-			res.Body.Close()
+			_ = res.Body.Close()
 			return
 		}
 		select {

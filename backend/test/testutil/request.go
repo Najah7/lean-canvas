@@ -24,7 +24,7 @@ func Send(t *testing.T, server *Server, method, path, body string, cookies ...*h
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	got, err := io.ReadAll(res.Body)
 	if err != nil {
 		t.Fatal(err)
