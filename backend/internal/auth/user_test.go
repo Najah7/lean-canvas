@@ -2,6 +2,7 @@ package auth
 
 import (
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -62,6 +63,11 @@ func TestNewEmail(t *testing.T) {
 			input:     " a@example.com ",
 			outputErr: ErrEmailContainsDisplayName,
 		},
+		{
+			name:      "too long",
+			input:     strings.Repeat("a", 243) + "@example.com",
+			outputErr: ErrEmailTooLong,
+		},
 	}
 
 	for _, tt := range tests {
@@ -118,6 +124,17 @@ func TestNewUser(t *testing.T) {
 			input:     newUserInput{email: "a@example.com", password: "password123", displayName: "  "},
 			output:    NewEmptyUser(),
 			outputErr: ErrEmptyDisplayName,
+		},
+		{
+			name:   "longest display name, counted in characters",
+			input:  newUserInput{email: "a@example.com", password: "password123", displayName: strings.Repeat("あ", 50)},
+			output: User{ID: "id", Email: "a@example.com", PasswordHash: "hashed:password123", DisplayName: DisplayName(strings.Repeat("あ", 50))},
+		},
+		{
+			name:      "display name too long",
+			input:     newUserInput{email: "a@example.com", password: "password123", displayName: strings.Repeat("a", 51)},
+			output:    NewEmptyUser(),
+			outputErr: ErrDisplayNameTooLong,
 		},
 		{
 			name:      "hasher failure",

@@ -46,7 +46,9 @@ func (h *SignupHandler) Handle(w http.ResponseWriter, r *http.Request) {
 		errors.Is(err, auth.ErrEmailContainsDisplayName),
 		errors.Is(err, auth.ErrEmptyPassword),
 		errors.Is(err, auth.ErrShortPassword),
-		errors.Is(err, auth.ErrEmptyDisplayName):
+		errors.Is(err, auth.ErrEmptyDisplayName),
+		errors.Is(err, auth.ErrEmailTooLong),
+		errors.Is(err, auth.ErrDisplayNameTooLong):
 		middleware.LogAuthFailure(r.Context(), "auth.signup", "", err)
 		WriteErrorMessage(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, auth.ErrEmailAlreadyExists):

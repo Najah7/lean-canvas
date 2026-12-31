@@ -1,6 +1,15 @@
 package canvas
 
-import "time"
+import (
+	"fmt"
+	"time"
+	"unicode/utf8"
+)
+
+// The columns of the titles check the same length.
+const MaxTitleLength = 100
+
+var ErrTitleTooLong = fmt.Errorf("title must be at most %d characters long", MaxTitleLength)
 
 type Canvas struct {
 	ID        string
@@ -29,6 +38,12 @@ func NewCanvas(id, ownerID, title, frame string, blocks Blocks) (Canvas, error) 
 	if err != nil {
 		return Canvas{}, err
 	}
+	if err := validateTitle(title); err != nil {
+		return Canvas{}, err
+	}
+	if err := blocks.validate(); err != nil {
+		return Canvas{}, err
+	}
 	return Canvas{ID: id, OwnerID: ownerID, Title: title, Frame: canvasFrame, Blocks: blocks}, nil
 }
 
@@ -53,12 +68,25 @@ func (c Canvas) Patch(p CanvasPatch) (Canvas, error) {
 	patch(&c.Blocks.ExistingAlternatives, p.Blocks.ExistingAlternatives)
 	patch(&c.Blocks.EarlyAdopters, p.Blocks.EarlyAdopters)
 	patch(&c.Blocks.HighLevelConcept, p.Blocks.HighLevelConcept)
+	if err := validateTitle(c.Title); err != nil {
+		return Canvas{}, err
+	}
+	if err := c.Blocks.validate(); err != nil {
+		return Canvas{}, err
+	}
 	return c, nil
 }
 
 func (c Canvas) RevertTo(r Revision) Canvas {
 	c.Title, c.Frame, c.Blocks = r.Title, r.Frame, r.Blocks
 	return c
+}
+
+func validateTitle(title string) error {
+	if utf8.RuneCountInString(title) > MaxTitleLength {
+		return ErrTitleTooLong
+	}
+	return nil
 }
 
 func patch(field, to *string) {

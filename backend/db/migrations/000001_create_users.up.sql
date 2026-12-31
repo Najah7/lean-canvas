@@ -13,9 +13,9 @@ $$;
 
 CREATE TABLE users (
     id            text        PRIMARY KEY,
-    email         citext      NOT NULL UNIQUE,
+    email         citext      NOT NULL UNIQUE CHECK (char_length(email) <= 254),
     password_hash text        NOT NULL,
-    display_name  text        NOT NULL,
+    display_name  text        NOT NULL CHECK (char_length(display_name) <= 50),
     created_at    timestamptz NOT NULL DEFAULT now(),
     updated_at    timestamptz NOT NULL DEFAULT now()
 );
