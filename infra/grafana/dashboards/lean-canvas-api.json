@@ -17,6 +17,7 @@
         "label": "Logs",
         "type": "datasource",
         "query": "loki",
+        "regex": "/^(Loki|grafanacloud-.+-logs)$/",
         "current": {}
       }
     ]
