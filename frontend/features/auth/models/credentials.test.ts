@@ -32,6 +32,13 @@ describe("signupSchema", () => {
     expect(invalidFields(signupSchema.safeParse({ ...signup, displayName }))).toEqual(["displayName"]);
   });
 
+  it("limits the lengths of the display name and the email address", () => {
+    expect(invalidFields(signupSchema.safeParse({ ...signup, displayName: "😀".repeat(50) }))).toEqual([]);
+    expect(invalidFields(signupSchema.safeParse({ ...signup, displayName: "a".repeat(51) }))).toEqual(["displayName"]);
+    const email = `${"a".repeat(243)}@example.com`;
+    expect(invalidFields(signupSchema.safeParse({ ...signup, email }))).toEqual(["email"]);
+  });
+
   it("requires at least 8 characters in the password", () => {
     expect(invalidFields(signupSchema.safeParse({ ...signup, password: "1234567" }))).toEqual(["password"]);
     expect(invalidFields(signupSchema.safeParse({ ...signup, password: "12345678" }))).toEqual([]);

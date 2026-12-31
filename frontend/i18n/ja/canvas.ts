@@ -32,6 +32,7 @@ export const canvas = {
     metaTitle: "キャンバス一覧",
     metaDescription: "描いたリーンキャンバスをさがして、ひらいて、整理できます。",
     requestFailed: "通信できませんでした",
+    titleTooLong: (max: number) => `名前は${max}文字以内にしてください`,
     none: "最初の一枚を描いてみましょう。",
     noMatch: "あてはまるキャンバスは、まだありません。",
     search: "キャンバスをさがす",
@@ -86,6 +87,7 @@ export const canvas = {
   },
   editor: {
     saveFailed: "保存できませんでした",
+    tooLong: (name: string, max: number) => `保存できません。「${name}」を${max}文字以内にしてください`,
     signInAgain: "保存するには、ログインし直してください",
     shareFailed: "共有の設定を変更できませんでした",
     saveBeforeSharing: "保存すると共有できます",
@@ -178,6 +180,7 @@ export const canvas = {
     heading: "下描きノート",
     lead: "書いたことが、そのまま絵になります。",
     titleLabel: "ビジネスの名前",
+    tooLong: (count: number, max: number) => `${count} / ${max}文字。このままでは保存できません`,
   },
   layout: {
     previewLabel: "キャンバス",

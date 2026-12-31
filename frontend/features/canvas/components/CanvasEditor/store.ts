@@ -11,6 +11,7 @@ import {
   type LeanCanvas,
 } from "@/features/canvas/models/canvas";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
+import { findTooLongField } from "@/features/canvas/models/limits";
 import type { SaveStatus } from "@/features/canvas/models/save";
 import { showRateLimited } from "@/shared/rateLimit/showRateLimited";
 import type { ConfirmOptions } from "@/shared/confirm";
@@ -130,6 +131,13 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     if (savedId === null && guest) return;
     // Choosing a frame alone must not leave an empty canvas in the list.
     if (savedId === null && !hasText(canvas)) return;
+    const tooLong = findTooLongField(canvas);
+    if (tooLong) {
+      const name = tooLong.name ?? i18n("canvas.form.titleLabel", "ja");
+      setSaveStatus("unsaved");
+      toast.error(i18n("canvas.editor.tooLong", "ja")(name, tooLong.max));
+      return;
+    }
     setSaveStatus("saving");
     let failure: CanvasFailure | null = null;
     if (savedId === null) {

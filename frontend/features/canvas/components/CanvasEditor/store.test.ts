@@ -89,6 +89,19 @@ describe("a new canvas", () => {
     expect(store.getSnapshot()).toMatchObject({ saveStatus: "saved", canvas: { id: "issued" } });
   });
 
+  it("is not sent while a field is too long, and says which one", async () => {
+    const { store, operations } = await opened();
+    store.setBlock("problem", "a".repeat(501));
+
+    await store.save();
+
+    expect(operations.create).not.toHaveBeenCalled();
+    expect(store.getSnapshot().saveStatus).toBe("unsaved");
+    expect(getToasts()).toContainEqual(expect.objectContaining({ message: expect.stringContaining("課題") }));
+    // The toasts are shared by every test, so this one is left to expire.
+    await vi.runAllTimersAsync();
+  });
+
   it("is not created twice when saved again during the creation", async () => {
     const { store, operations } = await opened();
     let finish: () => void = () => {};

@@ -2,7 +2,10 @@ import { useForm } from "react-hook-form";
 import type { BlockKey, SubFieldKey } from "@/shared/models/block";
 import { BLOCKS } from "@/shared/data/blocks";
 import type { CanvasContent } from "@/features/canvas/models/canvas";
+import { MAX_BLOCK_LENGTH, MAX_SUB_FIELD_LENGTH, MAX_TITLE_LENGTH } from "@/features/canvas/models/limits";
+import { isTooLong } from "@/shared/models/textLength";
 import { i18n } from "@/i18n";
+import { LengthNotice } from "./parts";
 import styles from "./index.module.css";
 
 type Store = {
@@ -36,7 +39,10 @@ export function CanvasForm({ canvas, ready, store, onActiveChange }: Props) {
           onChange: (event) => store?.setTitle(event.target.value),
         })}
         readOnly={!ready}
+        aria-invalid={isTooLong(canvas.title, MAX_TITLE_LENGTH) || undefined}
+        aria-describedby={isTooLong(canvas.title, MAX_TITLE_LENGTH) ? "f-title-length" : undefined}
       />
+      <LengthNotice id="f-title-length" value={canvas.title} max={MAX_TITLE_LENGTH} />
 
       <div className={styles.blocks}>
         {BLOCKS.map(({ key, number, color, name, prompt, rows, sub }) => (
@@ -53,7 +59,10 @@ export function CanvasForm({ canvas, ready, store, onActiveChange }: Props) {
                 onChange: (event) => store?.setBlock(key, event.target.value),
               })}
               readOnly={!ready}
+              aria-invalid={isTooLong(canvas.blocks[key], MAX_BLOCK_LENGTH) || undefined}
+              aria-describedby={isTooLong(canvas.blocks[key], MAX_BLOCK_LENGTH) ? `f-${key}-length` : undefined}
             />
+            <LengthNotice id={`f-${key}-length`} value={canvas.blocks[key]} max={MAX_BLOCK_LENGTH} />
             {sub && (
               <div className={styles.sub}>
                 <label htmlFor={`f-${sub.key}`}>{sub.label}</label>
@@ -69,10 +78,17 @@ export function CanvasForm({ canvas, ready, store, onActiveChange }: Props) {
                         onChange: (event) => store?.setBlock(sub.key, event.target.value),
                       })}
                       readOnly={!ready}
+                      aria-invalid={isTooLong(canvas.blocks[sub.key], MAX_SUB_FIELD_LENGTH) || undefined}
+                      aria-describedby={
+                        isTooLong(canvas.blocks[sub.key], MAX_SUB_FIELD_LENGTH) ? `f-${sub.key}-length` : undefined
+                      }
                     />
                   );
                 })()}
               </div>
+            )}
+            {sub && (
+              <LengthNotice id={`f-${sub.key}-length`} value={canvas.blocks[sub.key]} max={MAX_SUB_FIELD_LENGTH} />
             )}
           </div>
         ))}
