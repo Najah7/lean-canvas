@@ -1,0 +1,67 @@
+name: backend CD
+
+# Releasing the API is left to a pull request that changes its image_tag, which the infra CD applies.
+on:
+  push:
+    branches: [main]
+    paths:
+      - backend/**
+      - "!backend/**/*_test.go"
+      - "!backend/test/**"
+      - "!backend/**/*.md"
+      - .github/workflows/backend_cd.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-cd
+  cancel-in-progress: false
+
+jobs:
+  push:
+    name: migrate and push
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        # Naming the shell turns pipefail on.
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_BACKEND_SERVICE_ACCOUNT }}
+      - id: version
+        run: echo "terraform=$(cat infra/.terraform-version)" >> "$GITHUB_OUTPUT"
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ steps.version.outputs.terraform }}
+          # The wrapper adds to the output that scripts/migrate.sh captures.
+          terraform_wrapper: false
+      - run: terraform -chdir=infra/neon/database init -input=false -lockfile=readonly
+      # Also when the merge adds no migration, so that one that failed before is retried.
+      - run: make migrate/up db=neon
+      - name: Push the image
+        env:
+          IMAGE_REPOSITORY: ${{ vars.GCP_IMAGE_REPOSITORY }}
+        run: |
+          log=$RUNNER_TEMP/image_push.log
+          make -C backend image/push repository="${IMAGE_REPOSITORY:?}" | tee "$log"
+          image_tag=$(grep '^image_tag = ' "$log")
+          {
+            echo 'To release the API, open a pull request that sets this line in infra/gcp/api/vars/default.tfvars:'
+            echo
+            echo '```hcl'
+            echo "$image_tag"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

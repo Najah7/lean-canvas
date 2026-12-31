@@ -8,6 +8,8 @@ Go API. Read [internal/AGENTS.md](internal/AGENTS.md) before changing code under
 |---|---|---|
 | `backend/` | `make dev` | Run the API with live reload |
 | `backend/` | `make fmt` | Format |
+| `backend/` | `make fmt/check` | List the files that are not formatted, and fail when there are any |
+| `backend/` | `make lint` | Lint with golangci-lint |
 | `backend/` | `go test ./...` | Run all tests. They need the database, as the feature tests do. |
 | `backend/` | `make test/unit` | Run the unit tests. They need no database. |
 | `backend/` | `make test/feature` | Run the feature tests. They need the database (`make db/up`); set `TEST_DATABASE_URL` if it is not on the default URL. |
