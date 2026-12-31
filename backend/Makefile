@@ -6,6 +6,9 @@ dev:
 fmt:
 	go fmt ./...
 
+lint:
+	go tool -modfile=golangci-lint.mod golangci-lint run
+
 test/unit:
 	go test ./internal/...
 
