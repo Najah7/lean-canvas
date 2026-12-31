@@ -50,7 +50,7 @@ func NewListRevisionsHandler(useCase *canvas.ListRevisionsUseCase, params URLPar
 func (h *ListRevisionsHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	revisions, err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID"))
 	if err != nil {
-		writeCanvasError(w, err)
+		writeCanvasError(w, r, err)
 		return
 	}
 

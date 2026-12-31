@@ -40,7 +40,7 @@ func decodeCanvas(w http.ResponseWriter, r *http.Request) (CanvasRequest, bool) 
 	var req CanvasRequest
 	// A request without blocks is more likely a mistake than an empty canvas.
 	if err := decodeCanvasBody(w, r, &req); err != nil || req.Blocks == nil {
-		WriteError(w, http.StatusBadRequest, "invalid request body")
+		WriteErrorMessage(w, http.StatusBadRequest, "invalid request body")
 		return CanvasRequest{}, false
 	}
 	return req, true
@@ -59,17 +59,17 @@ func writeCanvas(w http.ResponseWriter, status int, c canvas.Canvas) {
 	})
 }
 
-func writeCanvasError(w http.ResponseWriter, err error) {
+func writeCanvasError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, canvas.ErrInvalidFrame),
 		errors.Is(err, canvas.ErrInvalidSort),
 		errors.Is(err, canvas.ErrInvalidPageSize),
 		errors.Is(err, canvas.ErrInvalidPageToken):
-		WriteError(w, http.StatusBadRequest, err.Error())
+		WriteErrorMessage(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, canvas.ErrCanvasNotFound),
 		errors.Is(err, canvas.ErrRevisionNotFound):
-		WriteError(w, http.StatusNotFound, err.Error())
+		WriteErrorMessage(w, http.StatusNotFound, err.Error())
 	default:
-		WriteInternalError(w, err)
+		WriteInternalError(w, r, err)
 	}
 }

@@ -31,7 +31,7 @@ func NewRevertCanvasHandler(useCase *canvas.RevertCanvasUseCase, params URLParam
 func (h *RevertCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID"), h.params.Get(r, "revisionID"))
 	if err != nil {
-		writeCanvasError(w, err)
+		writeCanvasError(w, r, err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)

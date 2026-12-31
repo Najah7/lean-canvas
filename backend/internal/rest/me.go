@@ -32,7 +32,7 @@ func NewGetMeHandler(useCase *auth.GetUserUseCase) *GetMeHandler {
 func (h *GetMeHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	user, err := h.useCase.Execute(r.Context(), middleware.UserID(r))
 	if err != nil {
-		WriteInternalError(w, err)
+		WriteInternalError(w, r, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, MeResponse{

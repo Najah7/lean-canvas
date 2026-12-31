@@ -2,7 +2,7 @@ package rest
 
 import (
 	"context"
-	"log"
+	"log/slog"
 	"net/http"
 	"time"
 )
@@ -34,8 +34,8 @@ func (h *MonitorDatabaseHandler) Handle(w http.ResponseWriter, r *http.Request) 
 	defer cancel()
 
 	if err := h.database.Ping(ctx); err != nil {
-		log.Printf("rest: ping database: %v", err)
-		WriteError(w, http.StatusServiceUnavailable, "database unavailable")
+		slog.ErrorContext(r.Context(), "database ping failed", slog.String("event.name", "exception"), slog.String("exception.message", err.Error()))
+		WriteErrorMessage(w, http.StatusServiceUnavailable, "database unavailable")
 		return
 	}
 	writeJSON(w, http.StatusOK, HealthResponse{Status: "ok"})

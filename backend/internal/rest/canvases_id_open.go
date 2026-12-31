@@ -29,7 +29,7 @@ func NewOpenCanvasHandler(useCase *canvas.OpenCanvasUseCase, params URLParams) *
 func (h *OpenCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	opened, err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID"))
 	if err != nil {
-		writeCanvasError(w, err)
+		writeCanvasError(w, r, err)
 		return
 	}
 	writeCanvas(w, http.StatusOK, opened)

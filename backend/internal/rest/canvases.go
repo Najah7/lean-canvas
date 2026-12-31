@@ -38,7 +38,7 @@ func (h *CreateCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {
 
 	created, err := h.useCase.Execute(r.Context(), middleware.UserID(r), req.Title, req.Frame, canvas.Blocks(*req.Blocks))
 	if err != nil {
-		writeCanvasError(w, err)
+		writeCanvasError(w, r, err)
 		return
 	}
 	writeCanvas(w, http.StatusCreated, created)
@@ -85,13 +85,13 @@ func NewListCanvasesHandler(useCase *canvas.ListCanvasesUseCase) *ListCanvasesHa
 func (h *ListCanvasesHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	query, err := listQuery(r.URL.Query())
 	if err != nil {
-		writeCanvasError(w, err)
+		writeCanvasError(w, r, err)
 		return
 	}
 
 	page, err := h.useCase.Execute(r.Context(), middleware.UserID(r), query)
 	if err != nil {
-		writeCanvasError(w, err)
+		writeCanvasError(w, r, err)
 		return
 	}
 

@@ -36,7 +36,7 @@ func NewGetSharedCanvasHandler(useCase *canvas.GetSharedCanvasUseCase) *GetShare
 func (h *GetSharedCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	found, err := h.useCase.Execute(r.Context(), r.URL.Query().Get("token"))
 	if err != nil {
-		writeCanvasError(w, err)
+		writeCanvasError(w, r, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, SharedCanvasResponse{

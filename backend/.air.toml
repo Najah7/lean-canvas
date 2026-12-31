@@ -7,3 +7,6 @@ cmd = "go build -o ./tmp/main ./cmd/api"
 entrypoint = ["./tmp/main"]
 include_ext = ["go"]
 exclude_dir = ["tmp", "docs"]
+# Without it air kills the process, which then neither logs that it stops nor sends what is buffered.
+send_interrupt = true
+kill_delay = "10s"

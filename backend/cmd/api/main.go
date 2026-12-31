@@ -2,12 +2,18 @@ package main
 
 import (
 	"context"
-	"log"
+	"fmt"
+	"log/slog"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	_ "github.com/Najah7/lean-canvas/backend/docs"
 	"github.com/Najah7/lean-canvas/backend/internal/adapter/argon2id"
 	"github.com/Najah7/lean-canvas/backend/internal/adapter/chi"
+	"github.com/Najah7/lean-canvas/backend/internal/adapter/otel"
 	"github.com/Najah7/lean-canvas/backend/internal/adapter/postgres"
 	"github.com/Najah7/lean-canvas/backend/internal/adapter/swagger"
 	"github.com/Najah7/lean-canvas/backend/internal/adapter/ulid"
@@ -24,30 +30,96 @@ import (
 // @description     Lean Canvas backend API
 // @BasePath        /api/v1
 func main() {
+	slog.SetDefault(otel.NewStdoutLogger())
 	conf, err := conf.Load()
 	if err != nil {
-		log.Fatalf("load config: %v", err)
+		logFailure("load config failed", err)
+		os.Exit(1)
 	}
-	pool, err := postgres.NewPool(context.Background(), conf.Database.URL)
+	shutdownTelemetry, err := otel.Setup(context.Background(), serviceName, conf.Telemetry.OTLPEnabled)
 	if err != nil {
-		log.Fatalf("connect to database: %v", err)
+		logFailure("set up telemetry failed", err)
+		os.Exit(1)
+	}
+
+	err = serve(conf)
+	if err != nil {
+		logFailure("server failed", err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), telemetryShutdownTimeout)
+	defer cancel()
+	if shutdownErr := shutdownTelemetry(ctx); shutdownErr != nil {
+		logFailure("shut down telemetry failed", shutdownErr)
+	}
+	if err != nil {
+		os.Exit(1)
+	}
+}
+
+// Together within the 10 seconds Cloud Run waits between SIGTERM and SIGKILL.
+const (
+	serverShutdownTimeout    = 7 * time.Second
+	telemetryShutdownTimeout = 2 * time.Second
+)
+
+// Returns once the server has stopped, either on a signal or on a failure.
+func serve(conf conf.ApplicationConf) error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	pool, err := postgres.NewPool(ctx, conf.Database.URL)
+	if err != nil {
+		return fmt.Errorf("connect to database: %w", err)
 	}
 	defer pool.Close()
 
+	requestLogger := middleware.NewRequestLogger(chi.RoutePattern{}.Get)
+	recoverer := middleware.NewRecoverer(rest.WriteErrorMessage)
+
 	r := chi.NewRouter()
-	r.Use(chi.RequestLogger)
+	r.Use(chi.Tracing(serviceName), requestLogger.Middleware, recoverer.Middleware)
 	r.Get("/docs/*", swagger.UI())
 	r.Mount("/", newRouter(postgres.NewAuthStore(pool), postgres.NewCanvasStore(pool), postgres.NewRatelimitStore(pool), ulid.Generator{}, argon2id.Hasher{}, chi.URLParams{}, pool))
 
-	log.Print(http.ListenAndServe(":"+conf.Server.Port, r))
+	server := &http.Server{
+		Addr:     ":" + conf.Server.Port,
+		Handler:  r,
+		ErrorLog: slog.NewLogLogger(slog.Default().Handler(), slog.LevelError),
+	}
+	failed := make(chan error, 1)
+	go func() { failed <- server.ListenAndServe() }()
+	slog.Info("server started", slog.String("event.name", "app.start"), slog.String("server.port", conf.Server.Port))
+
+	select {
+	case err := <-failed:
+		return err
+	case <-ctx.Done():
+	}
+
+	slog.Info("server stopping", slog.String("event.name", "app.stop"))
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), serverShutdownTimeout)
+	defer cancel()
+	if err := server.Shutdown(shutdownCtx); err != nil {
+		return fmt.Errorf("shut down server: %w", err)
+	}
+	slog.Info("server stopped", slog.String("event.name", "app.stop"))
+	return nil
 }
 
-const basePath = "/api/v1"
+func logFailure(message string, err error) {
+	slog.Error(message, slog.String("event.name", "exception"), slog.String("exception.message", err.Error()))
+}
+
+const (
+	serviceName = "lean-canvas-api"
+	basePath    = "/api/v1"
+)
 
 func newRouter(authStore auth.Store, canvasStore canvas.Store, ratelimitStore ratelimit.Store, idGenerator auth.IDGenerator, hasher auth.PasswordHasher, params rest.URLParams, database rest.Pinger) http.Handler {
-	authenticate := middleware.NewAuthenticator(auth.NewVerifySessionUseCase(authStore), rest.WriteError, rest.WriteInternalError)
+	authenticate := middleware.NewAuthenticator(auth.NewVerifySessionUseCase(authStore), rest.WriteErrorMessage, rest.WriteInternalError)
 	routePattern := chi.RoutePattern{BasePath: basePath}
-	userRateLimiter := middleware.NewRateLimiter(ratelimit.NewConsumeByUserUseCase(ratelimitStore), middleware.UserID, routePattern.Get, rest.WriteError, rest.WriteInternalError)
+	userRateLimiter := middleware.NewRateLimiter(ratelimit.NewConsumeByUserUseCase(ratelimitStore), middleware.UserID, routePattern.Get, rest.WriteErrorMessage, rest.WriteInternalError)
 
 	signup := rest.NewSignupHandler(auth.NewSignupUseCase(authStore, idGenerator, hasher))
 	login := rest.NewLoginHandler(auth.NewLoginUseCase(authStore, idGenerator, hasher))

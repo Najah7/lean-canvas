@@ -29,7 +29,7 @@ func NewShareCanvasHandler(useCase *canvas.ShareCanvasUseCase, params URLParams)
 func (h *ShareCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	shared, err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID"))
 	if err != nil {
-		writeCanvasError(w, err)
+		writeCanvasError(w, r, err)
 		return
 	}
 	writeCanvas(w, http.StatusOK, shared)

@@ -64,6 +64,15 @@ Handlers live in `rest/`, not in the context.
 - Context packages do not import `net/http`.
 - `response.go` holds nothing specific to a context.
 
+## Logs
+
+Log with `log/slog`, which `main` sets up from `adapter/otel/`. Pass the context (`slog.InfoContext`), so that the record carries the trace ID.
+
+- Give every record an `event.name`, and name the other attributes after the [semantic conventions](https://opentelemetry.io/docs/specs/semconv/) where one exists.
+- `ERROR` is for failures of the server, with the cause in `exception.message`. Everything else, client errors included, is `INFO`.
+- Never log bodies, cookies, query strings, emails or passwords.
+- Requests and responses are logged by `middleware.RequestLogger`, and signup, login, logout and authorization rejections with `middleware.LogAuthSuccess` and `middleware.LogAuthFailure`. Session checks on each request are not logged.
+
 ## Rate limits
 
 An endpoint that adds rows is limited by `middleware.RateLimiter`, for each user. One that is called without a user is left to the WAF in [infra/cloudflare/web](../../infra/cloudflare/web), which limits by client IP address. Give `Limit` to `With` on its route in `newRouter`, and add the method and path of the route to `ratelimits` in a migration, leaving `/api/v1` off the path. A limited endpoint without a row answers with an error.

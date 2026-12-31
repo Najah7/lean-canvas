@@ -30,7 +30,7 @@ func NewGetRevisionHandler(useCase *canvas.GetRevisionUseCase, params URLParams)
 func (h *GetRevisionHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	revision, err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID"), h.params.Get(r, "revisionID"))
 	if err != nil {
-		writeCanvasError(w, err)
+		writeCanvasError(w, r, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, RevisionResponse{

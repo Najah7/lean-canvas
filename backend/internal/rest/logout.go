@@ -26,9 +26,14 @@ func NewLogoutHandler(useCase *auth.LogoutUseCase) *LogoutHandler {
 func (h *LogoutHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	if cookie, err := r.Cookie(middleware.SessionCookieName); err == nil {
 		// An unknown session is already logged out, so it is not an error.
-		if err := h.useCase.Execute(r.Context(), cookie.Value); err != nil && !errors.Is(err, auth.ErrSessionNotFound) {
-			WriteInternalError(w, err)
+		err := h.useCase.Execute(r.Context(), cookie.Value)
+		switch {
+		case errors.Is(err, auth.ErrSessionNotFound):
+		case err != nil:
+			WriteInternalError(w, r, err)
 			return
+		default:
+			middleware.LogAuthSuccess(r.Context(), "auth.logout", "")
 		}
 	}
 

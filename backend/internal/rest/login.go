@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/Najah7/lean-canvas/backend/internal/auth"
+	"github.com/Najah7/lean-canvas/backend/internal/rest/middleware"
 )
 
 type LoginHandler struct {
@@ -36,10 +37,12 @@ func (h *LoginHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	session, err := h.useCase.Execute(r.Context(), req.Email, req.Password)
 	switch {
 	case errors.Is(err, auth.ErrInvalidCredentials):
-		WriteError(w, http.StatusUnauthorized, err.Error())
+		middleware.LogAuthFailure(r.Context(), "auth.login", "", err)
+		WriteErrorMessage(w, http.StatusUnauthorized, err.Error())
 	case err != nil:
-		WriteInternalError(w, err)
+		WriteInternalError(w, r, err)
 	default:
+		middleware.LogAuthSuccess(r.Context(), "auth.login", session.UserID)
 		writeSession(w, http.StatusOK, session)
 	}
 }

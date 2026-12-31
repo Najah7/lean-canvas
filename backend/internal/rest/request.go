@@ -9,7 +9,7 @@ const maxBodyBytes = 4 << 10
 
 func decodeBody(w http.ResponseWriter, r *http.Request, dst any) bool {
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes)).Decode(dst); err != nil {
-		WriteError(w, http.StatusBadRequest, "invalid request body")
+		WriteErrorMessage(w, http.StatusBadRequest, "invalid request body")
 		return false
 	}
 	return true

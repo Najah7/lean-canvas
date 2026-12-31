@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/Najah7/lean-canvas/backend/internal/auth"
+	"github.com/Najah7/lean-canvas/backend/internal/rest/middleware"
 )
 
 type SignupRequest struct {
@@ -46,12 +47,15 @@ func (h *SignupHandler) Handle(w http.ResponseWriter, r *http.Request) {
 		errors.Is(err, auth.ErrEmptyPassword),
 		errors.Is(err, auth.ErrShortPassword),
 		errors.Is(err, auth.ErrEmptyDisplayName):
-		WriteError(w, http.StatusBadRequest, err.Error())
+		middleware.LogAuthFailure(r.Context(), "auth.signup", "", err)
+		WriteErrorMessage(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, auth.ErrEmailAlreadyExists):
-		WriteError(w, http.StatusConflict, err.Error())
+		middleware.LogAuthFailure(r.Context(), "auth.signup", "", err)
+		WriteErrorMessage(w, http.StatusConflict, err.Error())
 	case err != nil:
-		WriteInternalError(w, err)
+		WriteInternalError(w, r, err)
 	default:
+		middleware.LogAuthSuccess(r.Context(), "auth.signup", session.UserID)
 		writeSession(w, http.StatusCreated, session)
 	}
 }

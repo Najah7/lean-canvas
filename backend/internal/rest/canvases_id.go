@@ -30,7 +30,7 @@ func NewGetCanvasHandler(useCase *canvas.GetCanvasUseCase, params URLParams) *Ge
 func (h *GetCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	found, err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID"))
 	if err != nil {
-		writeCanvasError(w, err)
+		writeCanvasError(w, r, err)
 		return
 	}
 	writeCanvas(w, http.StatusOK, found)
@@ -69,7 +69,7 @@ func NewUpdateCanvasHandler(useCase *canvas.UpdateCanvasUseCase, params URLParam
 func (h *UpdateCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	var req CanvasPatchRequest
 	if err := decodeCanvasBody(w, r, &req); err != nil {
-		WriteError(w, http.StatusBadRequest, "invalid request body")
+		WriteErrorMessage(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
 	patch := canvas.CanvasPatch{Title: req.Title, Frame: req.Frame}
@@ -79,7 +79,7 @@ func (h *UpdateCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {
 
 	updated, err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID"), patch)
 	if err != nil {
-		writeCanvasError(w, err)
+		writeCanvasError(w, r, err)
 		return
 	}
 	writeCanvas(w, http.StatusOK, updated)
@@ -107,7 +107,7 @@ func NewDeleteCanvasHandler(useCase *canvas.DeleteCanvasUseCase, params URLParam
 // @Router       /canvases/{canvas_id} [delete]
 func (h *DeleteCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	if err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID")); err != nil {
-		writeCanvasError(w, err)
+		writeCanvasError(w, r, err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)

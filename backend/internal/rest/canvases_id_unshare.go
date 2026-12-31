@@ -28,7 +28,7 @@ func NewUnshareCanvasHandler(useCase *canvas.UnshareCanvasUseCase, params URLPar
 // @Router       /canvases/{canvas_id}:unshare [post]
 func (h *UnshareCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	if err := h.useCase.Execute(r.Context(), middleware.UserID(r), h.params.Get(r, "canvasID")); err != nil {
-		writeCanvasError(w, err)
+		writeCanvasError(w, r, err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
