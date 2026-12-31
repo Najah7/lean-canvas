@@ -1,0 +1,30 @@
+name: Detect changes
+description: Tells whether a pull request changes any of the given paths.
+
+# Used instead of the paths filter of the workflow, because a required check of a workflow that is
+# filtered out stays pending and blocks the merge, while a skipped job counts as passed.
+# The caller checks out with fetch-depth 2, so that the base is there as the first parent of the merge commit.
+
+inputs:
+  paths:
+    description: Git pathspecs, one per line.
+    required: true
+
+outputs:
+  changed:
+    description: Either true or false.
+    value: ${{ steps.diff.outputs.changed }}
+
+runs:
+  using: composite
+  steps:
+    - id: diff
+      shell: bash
+      env:
+        PATHS: ${{ inputs.paths }}
+      run: |
+        mapfile -t paths < <(grep -v '^[[:space:]]*$' <<< "$PATHS")
+        files=$(git diff --name-only HEAD^1 HEAD -- "${paths[@]}")
+        echo "$files"
+        if [[ -n $files ]]; then changed=true; else changed=false; fi
+        echo "changed=$changed" >> "$GITHUB_OUTPUT"

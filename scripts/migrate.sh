@@ -16,6 +16,12 @@ case $db in
     url=$(terraform -chdir=infra/neon/database output -raw database_url_direct)
     # An empty URL would make compose fall back to the local database.
     : "${url:?no database URL in the state of the database stack}"
+    # GitHub Actions hides these in the log, should any command print them.
+    if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+      password=${url#*://*:}
+      echo "::add-mask::$url"
+      echo "::add-mask::${password%%@*}"
+    fi
 
     # Everything but these can lose data.
     if [[ $1 != up && $1 != version ]]; then
