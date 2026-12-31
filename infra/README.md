@@ -9,7 +9,7 @@ Cloud Run requires an ID token, so users reach the API only through the Worker. 
 
 ## Stacks
 
-Apply in this order.
+Apply in this order. Merging to `main` [applies](#cicd) all but `gcp/cicd`.
 
 | Stack | Manages |
 |---|---|
@@ -17,6 +17,7 @@ Apply in this order.
 | [grafana/cloud](grafana/cloud) | Grafana Cloud stack |
 | [gcp/api](gcp/api) | Cloud Run, Artifact Registry, Secret Manager, service accounts, alert policies |
 | [cloudflare/web](cloudflare/web) | Worker, custom domain, WAF rules |
+| [gcp/cicd](gcp/cicd) | Identities of GitHub Actions. Applied by hand only. |
 
 ## Setup
 
@@ -37,13 +38,60 @@ terraform -chdir=infra/grafana/cloud import -var-file=vars/default.tfvars grafan
 
 ## Apply
 
+By hand, when CI/CD cannot be used:
+
 ```sh
 terraform -chdir=infra/<provider>/<context> init
 terraform -chdir=infra/<provider>/<context> plan -var-file=vars/default.tfvars
 terraform -chdir=infra/<provider>/<context> apply -var-file=vars/default.tfvars
 ```
 
+## CI/CD
+
+A pull request checks the format and validity of the modules and comments the plans of `grafana/cloud`, `gcp/api` and `cloudflare/web`. `neon/database` is not planned: Neon has no read-only API key.
+
+Merging applies, without another approval. A plan that deletes or replaces anything stops the run. If that is intended, run the workflow "infra CD" on `main` with `allow_destroy` checked.
+
+### Release the API
+
+1. Merge the change of `backend/`. It migrates Neon and pushes the image, without releasing it.
+2. Merge a pull request that sets the printed `image_tag` in [gcp/api/vars/default.tfvars](gcp/api/vars/default.tfvars).
+
+Migrations reach production before the API that needs them, so each must work with the API that is running. Drop or rename only what the released API no longer uses.
+
+### Set up CI/CD
+
+Once, after the other stacks are applied.
+
+1. Apply `gcp/api` by hand, so that its state has the outputs that `gcp/cicd` reads, then apply `gcp/cicd`.
+2. In the settings of the repository, create the environment `production` and limit its deployment branches to `main`.
+3. Add the repository variables. `terraform -chdir=infra/gcp/cicd output` prints the values of the first five.
+
+   | Variable | Value |
+   |---|---|
+   | `GCP_WORKLOAD_IDENTITY_PROVIDER` | `workload_identity_provider` |
+   | `GCP_PLAN_SERVICE_ACCOUNT` | `plan_service_account` |
+   | `GCP_APPLY_SERVICE_ACCOUNT` | `apply_service_account` |
+   | `GCP_BACKEND_SERVICE_ACCOUNT` | `backend_service_account` |
+   | `GCP_IMAGE_REPOSITORY` | `image_repository` |
+   | `CLOUDFLARE_ACCOUNT_ID` | `account_id` of [cloudflare/web](cloudflare/web/vars/default.tfvars) |
+
+4. Add the secrets, each with its own token.
+
+   | Secret | Of | Permissions |
+   |---|---|---|
+   | `CLOUDFLARE_READ_API_TOKEN` | Repository | Read of Workers Scripts for the account, and of Zone, Workers Routes, DNS, Zone WAF and Zone Settings for the zone |
+   | `GRAFANA_CLOUD_READ_ACCESS_POLICY_TOKEN` | Repository | `stacks:read`, `accesspolicies:read` |
+   | `NEON_API_KEY` | `production` | A Neon API key |
+   | `GRAFANA_CLOUD_ACCESS_POLICY_TOKEN` | `production` | As in [Setup](#setup) |
+   | `CLOUDFLARE_API_TOKEN` | `production` | As in [Setup](#setup) |
+   | `CLOUDFLARE_WORKERS_API_TOKEN` | `production` | Workers Scripts Edit for the account |
+
+5. Protect `main`: require a pull request and the checks `backend result`, `frontend result` and `infra result`.
+
 ## Deploy the API
+
+By hand, when CI/CD cannot be used:
 
 ```sh
 make migrate/up db=neon
@@ -65,6 +113,8 @@ gcloud run services proxy lean-canvas-api --region <region> --project <project i
 ```
 
 ## Deploy the web app
+
+Merging to `main` deploys it. By hand:
 
 ```sh
 (cd frontend && pnpm cf:build && pnpm cf:deploy)
