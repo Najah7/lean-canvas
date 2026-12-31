@@ -45,6 +45,28 @@ English support is planned.
 1. Create a canvas to think through your own business
 2. Share the canvas so the recipient can view it
 
+## Development
+
+You need Docker, Go, pnpm and [direnv](https://direnv.net). direnv loads `backend/.env` through `.envrc`, so [set up its shell hook](https://direnv.net/docs/hook.html) first.
+
+```sh
+# Environment variables, once
+cp backend/.env.example backend/.env
+direnv allow
+
+# Database
+make db/up migrate/up
+
+# Grafana for logs and traces, at http://localhost:3001
+make otel/up
+
+# API, in its own terminal
+cd backend && make dev
+
+# Web app at http://localhost:3000, in its own terminal
+cd frontend && pnpm install && pnpm dev
+```
+
 ## Infrastructure
 
 ![Browser to Cloudflare Workers to Cloud Run to Neon](infra/docs/architecture.png)

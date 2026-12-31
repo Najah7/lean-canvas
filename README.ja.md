@@ -45,6 +45,28 @@
 1. 自分のビジネスを考えるために、キャンバスを生成する
 2. キャンバスを共有し、共有された人が見る
 
+## 開発環境
+
+Docker、Go、pnpm、[direnv](https://direnv.net) が必要です。`backend/.env` は `.envrc` 経由で direnv が読み込むので、先に[シェルのフックを設定](https://direnv.net/docs/hook.html)してください。
+
+```sh
+# 環境変数の設定（初回のみ）
+cp backend/.env.example backend/.env
+direnv allow
+
+# データベース
+make db/up migrate/up
+
+# ログとトレースを見る Grafana（http://localhost:3001）
+make otel/up
+
+# API（別のターミナルで）
+cd backend && make dev
+
+# Web アプリ（http://localhost:3000、別のターミナルで）
+cd frontend && pnpm install && pnpm dev
+```
+
 ## インフラストラクチャ
 
 ![ブラウザから Cloudflare Workers、Cloud Run、Neon への構成図](infra/docs/architecture.png)
