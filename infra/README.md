@@ -91,7 +91,7 @@ Once, after the other stacks are applied.
 
 ## Deploy the API
 
-By hand, when CI/CD cannot be used:
+By hand, when CI/CD cannot be used, with `IMAGE_REPOSITORY` set as in [backend/.env.example](../backend/.env.example):
 
 ```sh
 make migrate/up db=neon
