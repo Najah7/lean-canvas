@@ -3,6 +3,7 @@ module github.com/Najah7/lean-canvas/backend
 go 1.27.5
 
 require (
+	github.com/exaring/otelpgx v0.14.0
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/jackc/pgx/v5 v5.14.0
 	github.com/oklog/ulid/v2 v2.1.2

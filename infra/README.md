@@ -48,14 +48,18 @@ terraform -chdir=infra/<provider>/<context> apply -var-file=vars/default.tfvars
 
 ## CI/CD
 
-A pull request checks the format and validity of the modules and comments the plans of `grafana/cloud`, `gcp/api` and `cloudflare/web`. `neon/database` is not planned: Neon has no read-only API key.
+Branch off `develop`, and merge back into it with a pull request. To release, open a pull request from `develop` into `main` and merge it with a merge commit, so that the two branches keep a common history.
 
-Merging applies, without another approval. A plan that deletes or replaces anything stops the run. If that is intended, run the workflow "infra CD" on `main` with `allow_destroy` checked.
+A pull request into `develop` or `main` checks the format and validity of the modules and comments the plans of `grafana/cloud`, `gcp/api` and `cloudflare/web`. `neon/database` is not planned: Neon has no read-only API key.
+
+Merging into `main` applies, without another approval. A plan that deletes or replaces anything stops the run. If that is intended, run the workflow "infra CD" on `main` with `allow_destroy` checked.
 
 ### Release the API
 
-1. Merge the change of `backend/`. It migrates Neon and pushes the image, without releasing it.
-2. Merge a pull request that sets the printed `image_tag` in [gcp/api/vars/default.tfvars](gcp/api/vars/default.tfvars).
+1. Release the change of `backend/` to `main`. It migrates Neon and pushes the image, without releasing it.
+2. Set the printed `image_tag` in [gcp/api/vars/default.tfvars](gcp/api/vars/default.tfvars), and release that change too.
+
+The web app is deployed at step 1, while the old API still runs. Release a change of `frontend/` that needs the new API after step 2.
 
 Migrations reach production before the API that needs them, so each must work with the API that is running. Drop or rename only what the released API no longer uses.
 
@@ -84,7 +88,8 @@ Once, after the other stacks are applied.
    | `GRAFANA_CLOUD_ACCESS_POLICY_TOKEN` | Repository, so that pull requests can plan with it | As in [Setup](#setup) |
    | `CLOUDFLARE_API_TOKEN` | Repository, so that pull requests can plan with it. The frontend CD deploys with it too. | As in [Setup](#setup) |
 
-5. Protect `main`: require a pull request and the checks `backend result`, `frontend result` and `infra result`.
+5. Create `develop` and make it the default branch.
+6. Protect `main` and `develop`, naming both rather than the default branch: forbid deletion and force pushes, and require a pull request and the checks `backend result`, `frontend result` and `infra result`. Do not require `main` to be up to date with its base, which the merge commit of each release would break.
 
 ## Deploy the API
 
