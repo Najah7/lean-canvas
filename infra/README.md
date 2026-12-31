@@ -50,7 +50,7 @@ terraform -chdir=infra/<provider>/<context> apply -var-file=vars/default.tfvars
 
 Branch off `develop`, and merge back into it with a pull request. To release, open a pull request from `develop` into `main` and merge it with a merge commit, so that the two branches keep a common history.
 
-A pull request into `develop` or `main` checks the format and validity of the modules and comments the plans of `grafana/cloud`, `gcp/api` and `cloudflare/web`. `neon/database` is not planned: Neon has no read-only API key.
+A pull request into `develop` or `main` checks the format and validity of the modules and plans `grafana/cloud`, `gcp/api` and `cloudflare/web`, commenting those that have changes or fail. `neon/database` is not planned: Neon has no read-only API key.
 
 Merging into `develop` pushes the image of a changed `backend/`. Merging into `main` runs the workflow "release", without another approval: it migrates Neon, applies the stacks and deploys the web app, in this order, and stops at the first failure.
 
