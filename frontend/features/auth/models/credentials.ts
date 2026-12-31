@@ -1,6 +1,10 @@
 import { z } from "zod";
+import { isTooLong } from "@/shared/models/textLength";
 
 export const PASSWORD_MIN_LENGTH = 8;
+// The backend rejects what is longer, so these must match its limits.
+export const DISPLAY_NAME_MAX_LENGTH = 50;
+export const EMAIL_MAX_LENGTH = 254;
 
 // Deliberately loose: only a real mail server can tell whether an address exists.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -13,8 +17,12 @@ export const loginSchema = z.object({
 });
 
 export const signupSchema = z.object({
-  displayName: z.string().trim().min(1),
-  email,
+  displayName: z
+    .string()
+    .trim()
+    .min(1)
+    .refine((value) => !isTooLong(value, DISPLAY_NAME_MAX_LENGTH)),
+  email: email.refine((value) => !isTooLong(value, EMAIL_MAX_LENGTH)),
   password: z.string().min(PASSWORD_MIN_LENGTH),
 });
 

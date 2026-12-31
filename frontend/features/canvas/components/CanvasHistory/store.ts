@@ -1,3 +1,4 @@
+import { title2fittingTitle } from "@/features/canvas/models/limits";
 import type { CanvasContent } from "@/features/canvas/models/canvas";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
 import type { Version } from "@/features/canvas/models/revision";
@@ -112,7 +113,7 @@ export function createHistoryStore({ operations, confirm, report, navigate }: Op
     if (!operations.copy) return report("exampleCopy");
     if (copying) return;
     copying = true;
-    const result = await operations.copy(content);
+    const result = await operations.copy({ ...content, title: title2fittingTitle(content.title) });
     copying = false;
     if ("failure" in result) reportFailure(result.failure, "copyFailed");
     else navigate(`/canvases/${encodeURIComponent(result.id)}`);
