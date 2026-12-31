@@ -1,16 +1,16 @@
 # Infrastructure Guide
 
-Terraform, except for `grafana/`. See [README.md](README.md) for the architecture, the stacks and how to apply them.
+Terraform, except for the dashboards in `grafana/`. See [README.md](README.md) for the architecture, the stacks and how to apply them.
+
+Follow Google's [best practices for general style and structure](https://docs.cloud.google.com/docs/terraform/best-practices/general-style-structure), for every provider. Where this guide differs, this guide wins.
 
 ## Grafana
 
-`grafana/` holds the dashboards, which `compose.yaml` loads into the local Grafana.
+`grafana/cloud/` is the module of the Grafana Cloud stack. The rest of `grafana/` is what `compose.yaml` loads into the local Grafana.
 
 - `dashboards/`: one JSON file per dashboard. Changes made in the UI cannot be saved there, so export the JSON over the file.
 - `provisioning/`: how Grafana finds them.
 - Pick the data source with a variable, so that a dashboard can be imported into another Grafana.
-
-Follow Google's [best practices for general style and structure](https://docs.cloud.google.com/docs/terraform/best-practices/general-style-structure), for every provider. Where this guide differs, this guide wins.
 
 ## Layout
 

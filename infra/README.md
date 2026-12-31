@@ -14,6 +14,7 @@ Apply in this order.
 | Stack | Manages |
 |---|---|
 | [neon/database](neon/database) | Neon project |
+| [grafana/cloud](grafana/cloud) | Grafana Cloud stack |
 | [gcp/api](gcp/api) | Cloud Run, Artifact Registry, Secret Manager, service accounts |
 | [cloudflare/web](cloudflare/web) | Worker, custom domain, WAF rules |
 
@@ -24,8 +25,15 @@ Run every command in this file in the repository root.
 1. Create a private, versioned GCS bucket `lean-canvas-terraform-state`. The state holds secrets.
 2. Replace every `CHANGE_ME` in the `vars/default.tfvars` files.
 3. Add the domain to Cloudflare, and give the Cloudflare API token these permissions: Workers Scripts Edit for the account, and Zone Read, Workers Routes Edit, DNS Edit, Zone WAF Edit and Zone Settings Edit for the zone.
-4. Copy `.env.example` to `.env` in `neon/` and `cloudflare/`, fill them in and run `direnv allow`.
+4. Copy `.env.example` to `.env` in `neon/`, `cloudflare/` and `grafana/`, fill them in and run `direnv allow`.
 5. Run `gcloud auth application-default login`.
+6. In the Grafana Cloud portal, create an access policy token with `stacks:read`, `stacks:write` and `stacks:delete` for `grafana/.env`. Set `region_slug` to one of the slugs of `curl -H "Authorization: Bearer $GRAFANA_CLOUD_ACCESS_POLICY_TOKEN" https://grafana.com/api/stack-regions`.
+
+An organization on the free plan has room for one stack, and signing up may have created it already. Import it instead of creating another, with `stack_slug` set to its slug:
+
+```sh
+terraform -chdir=infra/grafana/cloud import -var-file=vars/default.tfvars grafana_cloud_stack.main <slug>
+```
 
 ## Apply
 
