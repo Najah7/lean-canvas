@@ -65,6 +65,9 @@ direnv allow
 # Database
 make db/up migrate/up
 
+# Mailpit, which catches the signup mails, at http://localhost:8025
+make mail/up
+
 # Grafana for logs and traces, at http://localhost:3001
 make otel/up
 
