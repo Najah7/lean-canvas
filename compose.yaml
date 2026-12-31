@@ -1,3 +1,6 @@
+# Fixed, because the reset targets of the Makefile remove volumes by their full names.
+name: lean-canvas
+
 services:
   db:
     image: postgres:19-alpine
@@ -15,6 +18,17 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+
+  # Collector, Loki, Tempo, Prometheus and Grafana in one, for development only.
+  lgtm:
+    image: grafana/otel-lgtm:0.44.0
+    ports:
+      # Not 3000, which the Next.js dev server uses.
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+    volumes:
+      - lgtm-data:/data
 
   migrate:
     image: migrate/migrate:v4.19.1
@@ -38,3 +52,4 @@ services:
 
 volumes:
   db-data:
+  lgtm-data:

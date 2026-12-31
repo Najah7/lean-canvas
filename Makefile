@@ -4,7 +4,18 @@ db ?= local
 MIGRATE := scripts/migrate.sh $(db)
 SQLC := $(COMPOSE) run --rm --user "$$(id -u):$$(id -g)" sqlc
 
-.PHONY: db/up db/down db/logs db/psql db/reset migrate/create migrate/up migrate/down migrate/version migrate/force sqlc/generate sqlc/compile
+.PHONY: otel/up otel/logs otel/reset db/up db/down db/logs db/psql db/reset migrate/create migrate/up migrate/down migrate/version migrate/force sqlc/generate sqlc/compile
+
+otel/up:
+	$(COMPOSE) up -d --wait lgtm
+
+otel/logs:
+	$(COMPOSE) logs -f lgtm
+
+otel/reset:
+	$(COMPOSE) rm --stop --force lgtm
+	docker volume rm --force lean-canvas_lgtm-data
+	$(MAKE) otel/up
 
 db/up:
 	$(COMPOSE) up -d --wait db
@@ -19,7 +30,8 @@ db/psql: db/up
 	$(COMPOSE) exec db sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
 
 db/reset:
-	$(COMPOSE) down --volumes
+	$(COMPOSE) rm --stop --force db
+	docker volume rm --force lean-canvas_db-data
 	$(MAKE) db/up migrate/up db=local
 
 migrate/create:
