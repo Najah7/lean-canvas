@@ -1,0 +1,119 @@
+name: infra CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: changes
+        uses: ./.github/actions/changes
+        with:
+          paths: |
+            infra
+            :(exclude)infra/docs
+            :(exclude)infra/grafana/dashboards
+            :(exclude)infra/grafana/provisioning
+            :(exclude)infra/*.md
+            .github/workflows/infra_ci.yml
+            .github/workflows/infra_cd.yml
+            .github/scripts
+            .github/actions
+
+  check:
+    needs: changes
+    if: needs.changes.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: version
+        run: echo "terraform=$(cat infra/.terraform-version)" >> "$GITHUB_OUTPUT"
+      - id: setup
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ steps.version.outputs.terraform }}
+          terraform_wrapper: false
+      # The checks share one setup, and each runs even after another failed so that one push shows every failure.
+      - run: terraform fmt -check -recursive -diff infra
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+      - name: terraform validate
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          for file in infra/*/*/terraform.tf; do
+            dir=${file%/terraform.tf}
+            echo "== $dir"
+            terraform -chdir="$dir" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="$dir" validate
+          done
+
+  plan:
+    name: plan ${{ matrix.module }}
+    needs: [changes, check]
+    if: needs.changes.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # gcp/cicd is applied by hand, and neon/database has no read-only API key.
+        module: [grafana/cloud, gcp/api, cloudflare/web]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_PLAN_SERVICE_ACCOUNT }}
+      - id: version
+        run: echo "terraform=$(cat infra/.terraform-version)" >> "$GITHUB_OUTPUT"
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ steps.version.outputs.terraform }}
+          terraform_wrapper: false
+      - id: plan
+        env:
+          MODULE: ${{ matrix.module }}
+          CLOUDFLARE_API_TOKEN: ${{ matrix.module == 'cloudflare/web' && secrets.CLOUDFLARE_API_TOKEN || '' }}
+          GRAFANA_CLOUD_ACCESS_POLICY_TOKEN: ${{ matrix.module == 'grafana/cloud' && secrets.GRAFANA_CLOUD_ACCESS_POLICY_TOKEN || '' }}
+        run: .github/scripts/terraform_plan.sh "$MODULE" "$RUNNER_TEMP/plan.txt"
+      - if: ${{ !cancelled() && steps.plan.outcome != 'skipped' }}
+        env:
+          MODULE: ${{ matrix.module }}
+          OUTCOME: ${{ steps.plan.outcome }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/post_plan_comment.sh "$MODULE" "$RUNNER_TEMP/plan.txt" "$OUTCOME"
+
+  result:
+    name: infra result
+    needs: [changes, check, plan]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

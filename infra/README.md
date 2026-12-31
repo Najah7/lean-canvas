@@ -76,22 +76,19 @@ Once, after the other stacks are applied.
    | `GCP_IMAGE_REPOSITORY` | `image_repository` |
    | `CLOUDFLARE_ACCOUNT_ID` | `account_id` of [cloudflare/web](cloudflare/web/vars/default.tfvars) |
 
-4. Add the secrets, each with its own token.
+4. Add the secrets.
 
    | Secret | Of | Permissions |
    |---|---|---|
-   | `CLOUDFLARE_READ_API_TOKEN` | Repository | Read of Workers Scripts for the account, and of Zone, Workers Routes, DNS, Zone WAF and Zone Settings for the zone |
-   | `GRAFANA_CLOUD_READ_ACCESS_POLICY_TOKEN` | Repository | `stacks:read`, `accesspolicies:read` |
    | `NEON_API_KEY` | `production` | A Neon API key |
-   | `GRAFANA_CLOUD_ACCESS_POLICY_TOKEN` | `production` | As in [Setup](#setup) |
-   | `CLOUDFLARE_API_TOKEN` | `production` | As in [Setup](#setup) |
-   | `CLOUDFLARE_WORKERS_API_TOKEN` | `production` | Workers Scripts Edit for the account |
+   | `GRAFANA_CLOUD_ACCESS_POLICY_TOKEN` | Repository, so that pull requests can plan with it | As in [Setup](#setup) |
+   | `CLOUDFLARE_API_TOKEN` | Repository, so that pull requests can plan with it. The frontend CD deploys with it too. | As in [Setup](#setup) |
 
 5. Protect `main`: require a pull request and the checks `backend result`, `frontend result` and `infra result`.
 
 ## Deploy the API
 
-By hand, when CI/CD cannot be used, with `IMAGE_REPOSITORY` set as in [backend/.env.example](../backend/.env.example):
+By hand, when CI/CD cannot be used, with `GCP_IMAGE_REPOSITORY` set as in [backend/.env.example](../backend/.env.example):
 
 ```sh
 make migrate/up db=neon
