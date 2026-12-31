@@ -13,7 +13,7 @@ func TestMonitorDatabase(t *testing.T) {
 	output := testutil.Response{Status: http.StatusOK, Body: `{"status":"ok"}`}
 
 	// Act
-	res, body := testutil.Send(t, sut, http.MethodGet, "/api/v1/monitor/database", "")
+	res, body := testutil.Send(t, sut, http.MethodGet, "/api/v1/monitor/health/database", "")
 
 	// Assert
 	testutil.AssertResponse(t, res, body, output)

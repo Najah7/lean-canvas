@@ -13,7 +13,7 @@ func TestMonitorWWW(t *testing.T) {
 	output := testutil.Response{Status: http.StatusOK, Body: `{"status":"ok"}`}
 
 	// Act
-	res, body := testutil.Send(t, sut, http.MethodGet, "/api/v1/monitor/www", "")
+	res, body := testutil.Send(t, sut, http.MethodGet, "/api/v1/monitor/health/www", "")
 
 	// Assert
 	testutil.AssertResponse(t, res, body, output)
