@@ -13,4 +13,5 @@ var (
 	// One error for both an unknown email and a wrong password, so that registered emails cannot be discovered.
 	ErrInvalidCredentials = errors.New("invalid email or password")
 	ErrInvalidSession     = errors.New("invalid session")
+	ErrNotHuman           = errors.New("human verification failed")
 )

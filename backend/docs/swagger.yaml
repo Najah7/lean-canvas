@@ -358,6 +358,10 @@ definitions:
       password:
         example: password123
         type: string
+      turnstileToken:
+        description: The token of the Turnstile widget. Required where the server
+          verifies it.
+        type: string
     required:
     - displayName
     - email
@@ -918,6 +922,10 @@ paths:
             $ref: '#/definitions/SessionResponse'
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/ErrorResponse'
         "409":
