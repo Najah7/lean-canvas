@@ -5,7 +5,7 @@ import (
 )
 
 func TestLoad(t *testing.T) {
-	type env struct{ databaseURL, port, otlpEndpoint string }
+	type env struct{ databaseURL, port, otlpEndpoint, smtpHost, smtpPort, mailFrom, appOrigin string }
 	tests := []struct {
 		name      string
 		input     env
@@ -18,6 +18,8 @@ func TestLoad(t *testing.T) {
 			output: ApplicationConf{
 				Server:   ServerConfig{Port: "8080"},
 				Database: DatabaseConfig{URL: "postgres://example"},
+				Mail:     MailConfig{Port: "587", From: "Lean Canvas <no-reply@lean-canvas.jp>"},
+				App:      AppConfig{Origin: "http://localhost:3000"},
 			},
 		},
 		{
@@ -26,6 +28,8 @@ func TestLoad(t *testing.T) {
 			output: ApplicationConf{
 				Server:   ServerConfig{Port: "9000"},
 				Database: DatabaseConfig{URL: "postgres://example"},
+				Mail:     MailConfig{Port: "587", From: "Lean Canvas <no-reply@lean-canvas.jp>"},
+				App:      AppConfig{Origin: "http://localhost:3000"},
 			},
 		},
 		{
@@ -35,6 +39,18 @@ func TestLoad(t *testing.T) {
 				Server:    ServerConfig{Port: "8080"},
 				Database:  DatabaseConfig{URL: "postgres://example"},
 				Telemetry: TelemetryConfig{OTLPEnabled: true},
+				Mail:      MailConfig{Port: "587", From: "Lean Canvas <no-reply@lean-canvas.jp>"},
+				App:       AppConfig{Origin: "http://localhost:3000"},
+			},
+		},
+		{
+			name:  "configured mail",
+			input: env{databaseURL: "postgres://example", smtpHost: "localhost", smtpPort: "1025", mailFrom: "Example <a@example.com>", appOrigin: "https://example.com/"},
+			output: ApplicationConf{
+				Server:   ServerConfig{Port: "8080"},
+				Database: DatabaseConfig{URL: "postgres://example"},
+				Mail:     MailConfig{Host: "localhost", Port: "1025", From: "Example <a@example.com>"},
+				App:      AppConfig{Origin: "https://example.com"},
 			},
 		},
 		{
@@ -51,6 +67,13 @@ func TestLoad(t *testing.T) {
 			t.Setenv("DATABASE_URL", tt.input.databaseURL)
 			t.Setenv("PORT", tt.input.port)
 			t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", tt.input.otlpEndpoint)
+			t.Setenv("TURNSTILE_SECRET_KEY", "")
+			t.Setenv("SMTP_HOST", tt.input.smtpHost)
+			t.Setenv("SMTP_PORT", tt.input.smtpPort)
+			t.Setenv("SMTP_USERNAME", "")
+			t.Setenv("SMTP_PASSWORD", "")
+			t.Setenv("MAIL_FROM", tt.input.mailFrom)
+			t.Setenv("APP_ORIGIN", tt.input.appOrigin)
 			sut := Load
 
 			// Act
