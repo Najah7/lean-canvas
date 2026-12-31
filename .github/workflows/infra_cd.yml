@@ -51,3 +51,5 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - run: .github/scripts/terraform_apply.sh gcp/api
+        env:
+          TF_VAR_resend_api_key: ${{ secrets.RESEND_API_KEY }}

@@ -99,6 +99,7 @@ jobs:
           MODULE: ${{ matrix.module }}
           CLOUDFLARE_API_TOKEN: ${{ matrix.module == 'cloudflare/web' && secrets.CLOUDFLARE_API_TOKEN || '' }}
           GRAFANA_CLOUD_ACCESS_POLICY_TOKEN: ${{ matrix.module == 'grafana/cloud' && secrets.GRAFANA_CLOUD_ACCESS_POLICY_TOKEN || '' }}
+          TF_VAR_resend_api_key: ${{ matrix.module == 'gcp/api' && secrets.RESEND_API_KEY || '' }}
         run: .github/scripts/terraform_plan.sh "$MODULE" "$RUNNER_TEMP/plan.txt"
       - if: ${{ !cancelled() && steps.plan.outcome != 'skipped' }}
         env:
