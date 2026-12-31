@@ -32,11 +32,19 @@ English support is planned.
 
 ![Canvas list with the examples and the recent canvases](docs/images/lean-canvases.png)
 
+### Change history
+
+![Change history with a past version of the canvas on the left and the list of versions on the right](docs/images/lean-canvas-history.png)
+
 ## Features
 
 - Sign up / Log in / Log out
 - Create Lean Canvases
 - Manage Lean Canvases
+- Manage the change history of Lean Canvases
+  - Look back at past versions and see which blocks each one changed
+  - Compare a version with the one before it
+  - Restore a past version, or copy it as a new canvas
 - Export Lean Canvases (PDF, PNG)
 - Share Lean Canvases (read-only link)
 
