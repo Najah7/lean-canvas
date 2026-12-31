@@ -53,7 +53,7 @@ jobs:
       - run: make migrate/up db=neon
       - name: Push the image
         env:
-          IMAGE_REPOSITORY: ${{ vars.GCP_IMAGE_REPOSITORY }}
+          GCP_IMAGE_REPOSITORY: ${{ vars.GCP_IMAGE_REPOSITORY }}
         run: |
           log=$RUNNER_TEMP/image_push.log
           make -C backend image/push | tee "$log"

@@ -23,10 +23,10 @@ gen/doc:
 
 # Tagged with the time, so that every push has a new tag and Terraform sees the image change.
 image/push:
-	@test -n "$(IMAGE_REPOSITORY)" || { echo "set IMAGE_REPOSITORY, see .env.example"; exit 1; }
+	@test -n "$(GCP_IMAGE_REPOSITORY)" || { echo "set GCP_IMAGE_REPOSITORY, see .env.example"; exit 1; }
 	tag="$$(date +%Y%m%d-%H%M%S)" && \
-	image="$(IMAGE_REPOSITORY)/api:$$tag" && \
-	gcloud auth configure-docker "$(firstword $(subst /, ,$(IMAGE_REPOSITORY)))" --quiet && \
+	image="$(GCP_IMAGE_REPOSITORY)/api:$$tag" && \
+	gcloud auth configure-docker "$(firstword $(subst /, ,$(GCP_IMAGE_REPOSITORY)))" --quiet && \
 	docker build --platform linux/amd64 -t "$$image" . && \
 	docker push "$$image" && \
 	echo "image_tag = \"$$tag\""
