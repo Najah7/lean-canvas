@@ -15,8 +15,8 @@ Apply in this order. Merging to `main` [applies](#cicd) all but `gcp/cicd`.
 |---|---|
 | [neon/database](neon/database) | Neon project |
 | [grafana/cloud](grafana/cloud) | Grafana Cloud stack |
+| [cloudflare/web](cloudflare/web) | Worker, custom domain, WAF rules, Turnstile widget |
 | [gcp/api](gcp/api) | Cloud Run, Artifact Registry, Secret Manager, service accounts, alert policies |
-| [cloudflare/web](cloudflare/web) | Worker, custom domain, WAF rules |
 | [gcp/cicd](gcp/cicd) | Identities of GitHub Actions. Applied by hand only. |
 
 ## Setup
@@ -25,7 +25,7 @@ Run every command in this file in the repository root.
 
 1. Create a private, versioned GCS bucket `lean-canvas-terraform-state`. The state holds secrets.
 2. Replace every `CHANGE_ME` in the `vars/default.tfvars` files.
-3. Add the domain to Cloudflare, and give the Cloudflare API token these permissions: Workers Scripts Edit for the account, and Zone Read, Workers Routes Edit, DNS Edit, Zone WAF Edit and Zone Settings Edit for the zone.
+3. Add the domain to Cloudflare, and give the Cloudflare API token these permissions: Workers Scripts Edit for the account, and Zone Read, Workers Routes Edit, DNS Edit, Zone WAF Edit and Zone Settings Edit for the zone. It also needs Turnstile Edit for the account.
 4. Copy `.env.example` to `.env` in `neon/`, `cloudflare/` and `grafana/`, fill them in and run `direnv allow`.
 5. Run `gcloud auth application-default login`.
 6. In the Grafana Cloud portal, create an access policy token with `stacks:read`, `stacks:write`, `stacks:delete`, `accesspolicies:read`, `accesspolicies:write` and `accesspolicies:delete` for `grafana/.env`. Set `region_slug` to one of the slugs of `curl -H "Authorization: Bearer $GRAFANA_CLOUD_ACCESS_POLICY_TOKEN" https://grafana.com/api/stack-regions`.
@@ -81,6 +81,7 @@ Once, after the other stacks are applied.
    | `GCP_IMAGE_SERVICE_ACCOUNT` | `image_service_account` |
    | `GCP_IMAGE_REPOSITORY` | `image_repository` |
    | `CLOUDFLARE_ACCOUNT_ID` | `account_id` of [cloudflare/web](cloudflare/web/vars/default.tfvars) |
+   | `TURNSTILE_SITE_KEY` | `terraform -chdir=infra/cloudflare/web output -raw turnstile_site_key` |
 
 4. Add the secrets.
 
