@@ -16,6 +16,15 @@ data "terraform_remote_state" "cloud" {
   }
 }
 
+data "terraform_remote_state" "web" {
+  backend = "gcs"
+
+  config = {
+    bucket = "lean-canvas-terraform-state"
+    prefix = "frontend"
+  }
+}
+
 resource "google_secret_manager_secret" "database_url" {
   secret_id = "lean-canvas-database-url"
 
@@ -56,6 +65,27 @@ resource "google_secret_manager_secret_version" "otlp_headers" {
 
 resource "google_secret_manager_secret_iam_member" "otlp_headers" {
   secret_id = google_secret_manager_secret.otlp_headers.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = google_service_account.api.member
+}
+
+resource "google_secret_manager_secret" "turnstile_secret_key" {
+  secret_id = "lean-canvas-turnstile-secret-key"
+
+  replication {
+    auto {}
+  }
+
+  depends_on = [google_project_service.main]
+}
+
+resource "google_secret_manager_secret_version" "turnstile_secret_key" {
+  secret      = google_secret_manager_secret.turnstile_secret_key.id
+  secret_data = data.terraform_remote_state.web.outputs.turnstile_secret_key
+}
+
+resource "google_secret_manager_secret_iam_member" "turnstile_secret_key" {
+  secret_id = google_secret_manager_secret.turnstile_secret_key.secret_id
   role      = "roles/secretmanager.secretAccessor"
   member    = google_service_account.api.member
 }

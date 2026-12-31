@@ -168,6 +168,17 @@ resource "google_cloud_run_v2_service" "main" {
           }
         }
       }
+
+      env {
+        name = "TURNSTILE_SECRET_KEY"
+
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.turnstile_secret_key.secret_id
+            version = google_secret_manager_secret_version.turnstile_secret_key.version
+          }
+        }
+      }
     }
   }
 
@@ -175,6 +186,7 @@ resource "google_cloud_run_v2_service" "main" {
     google_project_service.main,
     google_secret_manager_secret_iam_member.database_url,
     google_secret_manager_secret_iam_member.otlp_headers,
+    google_secret_manager_secret_iam_member.turnstile_secret_key,
   ]
 }
 
