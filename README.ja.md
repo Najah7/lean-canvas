@@ -69,7 +69,7 @@ cd frontend && pnpm install && pnpm dev
 
 ## インフラストラクチャ
 
-![ブラウザから Cloudflare Workers、Cloud Run、Neon への構成図](infra/docs/architecture.png)
+![ブラウザから Cloudflare Workers、Cloud Run、Neon への構成図。ログとトレースは Grafana Cloud に送る](infra/docs/architecture.png)
 
 ## クレジット
 

@@ -69,7 +69,7 @@ cd frontend && pnpm install && pnpm dev
 
 ## Infrastructure
 
-![Browser to Cloudflare Workers to Cloud Run to Neon](infra/docs/architecture.png)
+![Browser to Cloudflare Workers to Cloud Run to Neon, with logs and traces sent to Grafana Cloud](infra/docs/architecture.png)
 
 ## Credits
 
