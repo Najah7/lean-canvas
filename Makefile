@@ -4,7 +4,7 @@ db ?= local
 MIGRATE := scripts/migrate.sh $(db)
 SQLC := $(COMPOSE) run --rm --user "$$(id -u):$$(id -g)" sqlc
 
-.PHONY: otel/up otel/logs otel/reset db/up db/down db/logs db/psql db/reset migrate/create migrate/up migrate/down migrate/version migrate/force sqlc/generate sqlc/compile
+.PHONY: mail/up mail/logs otel/up otel/logs otel/reset db/up db/down db/logs db/psql db/reset migrate/create migrate/up migrate/down migrate/version migrate/force sqlc/generate sqlc/compile
 
 otel/up:
 	$(COMPOSE) up -d --wait lgtm
@@ -16,6 +16,12 @@ otel/reset:
 	$(COMPOSE) rm --stop --force lgtm
 	docker volume rm --force lean-canvas_lgtm-data
 	$(MAKE) otel/up
+
+mail/up:
+	$(COMPOSE) up -d --wait mailpit
+
+mail/logs:
+	$(COMPOSE) logs -f mailpit
 
 db/up:
 	$(COMPOSE) up -d --wait db

@@ -65,6 +65,9 @@ direnv allow
 # データベース
 make db/up migrate/up
 
+# メール (http://localhost:8025)
+make mail/up
+
 # ログとトレースを見る Grafana（http://localhost:3001）
 make otel/up
 
