@@ -7,7 +7,16 @@ data "terraform_remote_state" "database" {
   }
 }
 
-resource "google_secret_manager_secret" "main" {
+data "terraform_remote_state" "cloud" {
+  backend = "gcs"
+
+  config = {
+    bucket = "lean-canvas-terraform-state"
+    prefix = "cloud"
+  }
+}
+
+resource "google_secret_manager_secret" "database_url" {
   secret_id = "lean-canvas-database-url"
 
   replication {
@@ -17,15 +26,51 @@ resource "google_secret_manager_secret" "main" {
   depends_on = [google_project_service.main]
 }
 
-resource "google_secret_manager_secret_version" "main" {
-  secret = google_secret_manager_secret.main.id
+resource "google_secret_manager_secret_version" "database_url" {
+  secret = google_secret_manager_secret.database_url.id
 
   # Cloud Run instances scale out and each opens its own pool, so go through Neon's pooler.
   secret_data = data.terraform_remote_state.database.outputs.database_url_pooled
 }
 
-resource "google_secret_manager_secret_iam_member" "main" {
-  secret_id = google_secret_manager_secret.main.secret_id
+resource "google_secret_manager_secret_iam_member" "database_url" {
+  secret_id = google_secret_manager_secret.database_url.secret_id
   role      = "roles/secretmanager.secretAccessor"
   member    = google_service_account.api.member
+}
+
+resource "google_secret_manager_secret" "otlp_headers" {
+  secret_id = "lean-canvas-otlp-headers"
+
+  replication {
+    auto {}
+  }
+
+  depends_on = [google_project_service.main]
+}
+
+resource "google_secret_manager_secret_version" "otlp_headers" {
+  secret      = google_secret_manager_secret.otlp_headers.id
+  secret_data = data.terraform_remote_state.cloud.outputs.otlp_headers
+}
+
+resource "google_secret_manager_secret_iam_member" "otlp_headers" {
+  secret_id = google_secret_manager_secret.otlp_headers.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = google_service_account.api.member
+}
+
+moved {
+  from = google_secret_manager_secret.main
+  to   = google_secret_manager_secret.database_url
+}
+
+moved {
+  from = google_secret_manager_secret_version.main
+  to   = google_secret_manager_secret_version.database_url
+}
+
+moved {
+  from = google_secret_manager_secret_iam_member.main
+  to   = google_secret_manager_secret_iam_member.database_url
 }

@@ -115,9 +115,25 @@ resource "google_cloud_run_v2_service" "main" {
 
         value_source {
           secret_key_ref {
-            secret = google_secret_manager_secret.main.secret_id
+            secret = google_secret_manager_secret.database_url.secret_id
             # Pinned so that a new secret version rolls out a new revision.
-            version = google_secret_manager_secret_version.main.version
+            version = google_secret_manager_secret_version.database_url.version
+          }
+        }
+      }
+
+      env {
+        name  = "OTEL_EXPORTER_OTLP_ENDPOINT"
+        value = data.terraform_remote_state.cloud.outputs.otlp_endpoint
+      }
+
+      env {
+        name = "OTEL_EXPORTER_OTLP_HEADERS"
+
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.otlp_headers.secret_id
+            version = google_secret_manager_secret_version.otlp_headers.version
           }
         }
       }
@@ -126,7 +142,8 @@ resource "google_cloud_run_v2_service" "main" {
 
   depends_on = [
     google_project_service.main,
-    google_secret_manager_secret_iam_member.main,
+    google_secret_manager_secret_iam_member.database_url,
+    google_secret_manager_secret_iam_member.otlp_headers,
   ]
 }
 
