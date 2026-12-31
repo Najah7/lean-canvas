@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { usePostSignup } from "@/generated/orval/endpoints/auth/auth";
 import type { SignupValues } from "@/features/auth/models/credentials";
 
-export type SignupFailure = "emailTaken" | "rateLimited" | "requestFailed";
+export type SignupFailure = "emailTaken" | "notHuman" | "rateLimited" | "requestFailed";
 
 type Options = {
   onSuccess: () => void;
@@ -20,9 +20,11 @@ export function useSignup({ onSuccess, onFailure }: Options) {
       },
       onError: (error) => {
         if (error.status === 429) onFailure("rateLimited");
+        else if (error.status === 403) onFailure("notHuman");
         else onFailure(error.status === 409 ? "emailTaken" : "requestFailed");
       },
     },
   });
-  return ({ email, password, displayName }: SignupValues) => mutateAsync({ data: { email, password, displayName } });
+  return ({ email, password, displayName }: SignupValues, turnstileToken: string) =>
+    mutateAsync({ data: { email, password, displayName, turnstileToken } });
 }
