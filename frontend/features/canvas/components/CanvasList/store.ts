@@ -1,5 +1,9 @@
 import type { ListedCanvas, ListView, SortKey } from "@/features/canvas/models/canvasList";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
+import { MAX_TITLE_LENGTH } from "@/features/canvas/models/limits";
+import { i18n } from "@/i18n";
+import { toast } from "@/shared/notification/toast";
+import { isTooLong } from "@/shared/models/textLength";
 import { localViewStorage, type ViewStorage } from "./viewStorage";
 
 /** Each resolves after the list shows the result. */
@@ -85,6 +89,10 @@ export function createCanvasListStore({ operations, onFailure, viewStorage = loc
     if (next === canvas.title.trim()) return;
     dismissUndo();
     if (next === "") return;
+    if (isTooLong(next, MAX_TITLE_LENGTH)) {
+      toast.error(i18n("canvas.list.titleTooLong", "ja")(MAX_TITLE_LENGTH));
+      return;
+    }
     const failure = await operations.rename(canvas.id, next);
     if (failure) onFailure(failure);
   }
