@@ -2,7 +2,7 @@ name: infra CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -104,9 +104,10 @@ jobs:
         env:
           MODULE: ${{ matrix.module }}
           OUTCOME: ${{ steps.plan.outcome }}
+          CHANGED: ${{ steps.plan.outputs.changed }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/post_plan_comment.sh "$MODULE" "$RUNNER_TEMP/plan.txt" "$OUTCOME"
+        run: .github/scripts/post_plan_comment.sh "$MODULE" "$RUNNER_TEMP/plan.txt" "$OUTCOME" "$CHANGED"
 
   result:
     name: infra result

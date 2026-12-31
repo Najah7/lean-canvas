@@ -20,6 +20,8 @@ export const auth = {
     lead: "最初の一枚を、ここから。",
     displayNameLabel: "表示名",
     displayNameError: "表示名を入力してください。",
+    displayNameTooLongError: "表示名は50文字以内で入力してください。",
+    emailTooLongError: "メールアドレスは254文字以内で入力してください。",
     passwordRule: "8文字以上で入力してください。",
     emailTakenError: "このメールアドレスは登録されています。",
     termsBefore: "登録すると、",

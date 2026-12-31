@@ -48,14 +48,19 @@ terraform -chdir=infra/<provider>/<context> apply -var-file=vars/default.tfvars
 
 ## CI/CD
 
-A pull request checks the format and validity of the modules and comments the plans of `grafana/cloud`, `gcp/api` and `cloudflare/web`. `neon/database` is not planned: Neon has no read-only API key.
+Branch off `develop`, and merge back into it with a pull request. To release, open a pull request from `develop` into `main` and merge it with a merge commit, so that the two branches keep a common history.
 
-Merging applies, without another approval. A plan that deletes or replaces anything stops the run. If that is intended, run the workflow "infra CD" on `main` with `allow_destroy` checked.
+A pull request into `develop` or `main` checks the format and validity of the modules and plans `grafana/cloud`, `gcp/api` and `cloudflare/web`, commenting those that have changes or fail. `neon/database` is not planned: Neon has no read-only API key.
+
+Merging into `develop` pushes the image of a changed `backend/`. Merging into `main` runs the workflow "release", without another approval: it migrates Neon, applies the stacks and deploys the web app, in this order, and stops at the first failure.
+
+A plan that deletes or replaces anything stops the release. If that is intended, run the workflow "infra CD" on `main` with `allow_destroy` checked, then "release" again.
 
 ### Release the API
 
-1. Merge the change of `backend/`. It migrates Neon and pushes the image, without releasing it.
-2. Merge a pull request that sets the printed `image_tag` in [gcp/api/vars/default.tfvars](gcp/api/vars/default.tfvars).
+1. Merge the change of `backend/` into `develop`. It pushes the image, without releasing it.
+2. Merge a pull request into `develop` that sets the printed `image_tag` in [gcp/api/vars/default.tfvars](gcp/api/vars/default.tfvars).
+3. Release `develop`.
 
 Migrations reach production before the API that needs them, so each must work with the API that is running. Drop or rename only what the released API no longer uses.
 
@@ -64,8 +69,8 @@ Migrations reach production before the API that needs them, so each must work wi
 Once, after the other stacks are applied.
 
 1. Apply `gcp/api` by hand, so that its state has the outputs that `gcp/cicd` reads, then apply `gcp/cicd`.
-2. In the settings of the repository, create the environment `production` and limit its deployment branches to `main`.
-3. Add the repository variables. `terraform -chdir=infra/gcp/cicd output` prints the values of the first five.
+2. In the settings of the repository, create the environments `production` and `build`, and limit their deployment branches to `main` and `develop` respectively.
+3. Add the repository variables. `terraform -chdir=infra/gcp/cicd output` prints the values of the first six.
 
    | Variable | Value |
    |---|---|
@@ -73,6 +78,7 @@ Once, after the other stacks are applied.
    | `GCP_PLAN_SERVICE_ACCOUNT` | `plan_service_account` |
    | `GCP_APPLY_SERVICE_ACCOUNT` | `apply_service_account` |
    | `GCP_BACKEND_SERVICE_ACCOUNT` | `backend_service_account` |
+   | `GCP_IMAGE_SERVICE_ACCOUNT` | `image_service_account` |
    | `GCP_IMAGE_REPOSITORY` | `image_repository` |
    | `CLOUDFLARE_ACCOUNT_ID` | `account_id` of [cloudflare/web](cloudflare/web/vars/default.tfvars) |
 
@@ -84,7 +90,8 @@ Once, after the other stacks are applied.
    | `GRAFANA_CLOUD_ACCESS_POLICY_TOKEN` | Repository, so that pull requests can plan with it | As in [Setup](#setup) |
    | `CLOUDFLARE_API_TOKEN` | Repository, so that pull requests can plan with it. The frontend CD deploys with it too. | As in [Setup](#setup) |
 
-5. Protect `main`: require a pull request and the checks `backend result`, `frontend result` and `infra result`.
+5. Create `develop` and make it the default branch.
+6. Protect `main` and `develop`, naming both rather than the default branch: forbid deletion and force pushes, and require a pull request and the checks `backend result`, `frontend result` and `infra result`. Do not require `main` to be up to date with its base, which the merge commit of each release would break.
 
 ## Deploy the API
 
@@ -111,7 +118,7 @@ gcloud run services proxy lean-canvas-api --region <region> --project <project i
 
 ## Deploy the web app
 
-Merging to `main` deploys it. By hand:
+The workflow "release" deploys it. By hand:
 
 ```sh
 (cd frontend && pnpm cf:build && pnpm cf:deploy)

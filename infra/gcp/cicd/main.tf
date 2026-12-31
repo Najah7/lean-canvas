@@ -53,7 +53,7 @@ resource "google_iam_workload_identity_pool_provider" "main" {
   # environment is missing from the token of a job without one, which has() tolerates.
   attribute_mapping = {
     "google.subject"   = "assertion.sub"
-    "attribute.access" = "has(assertion.environment) && assertion.environment == 'production' && assertion.ref == 'refs/heads/main' ? 'production' : assertion.event_name == 'pull_request' ? 'pull_request' : 'none'"
+    "attribute.access" = "has(assertion.environment) && assertion.environment == 'production' && assertion.ref == 'refs/heads/main' ? 'production' : has(assertion.environment) && assertion.environment == 'build' && assertion.ref == 'refs/heads/develop' ? 'build' : assertion.event_name == 'pull_request' ? 'pull_request' : 'none'"
   }
 
   # Numeric IDs, because a deleted name can be claimed by someone else.

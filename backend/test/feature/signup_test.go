@@ -2,6 +2,7 @@ package feature_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/Najah7/lean-canvas/backend/test/testutil"
@@ -44,6 +45,14 @@ func TestSignup(t *testing.T) {
 			output: testutil.Response{
 				Status: http.StatusBadRequest,
 				Body:   `{"error":"password must be at least 8 characters long"}`,
+			},
+		},
+		{
+			name:  "display name too long",
+			input: `{"email":"new@example.com","password":"password123","displayName":"` + strings.Repeat("a", 51) + `"}`,
+			output: testutil.Response{
+				Status: http.StatusBadRequest,
+				Body:   `{"error":"display name must be at most 50 characters long"}`,
 			},
 		},
 		{

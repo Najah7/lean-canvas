@@ -37,6 +37,11 @@ resource "google_service_account" "backend" {
   display_name = "Lean Canvas backend CD"
 }
 
+resource "google_service_account" "image" {
+  account_id   = "lean-canvas-image-push"
+  display_name = "Lean Canvas image push"
+}
+
 resource "google_service_account_iam_member" "terraform_plan" {
   service_account_id = google_service_account.terraform_plan.name
   role               = "roles/iam.workloadIdentityUser"
@@ -53,6 +58,13 @@ resource "google_service_account_iam_member" "backend" {
   service_account_id = google_service_account.backend.name
   role               = "roles/iam.workloadIdentityUser"
   member             = "${local.principal_prefix}/production"
+}
+
+# Its own identity, so that what runs from develop can reach neither the state nor the production database.
+resource "google_service_account_iam_member" "image" {
+  service_account_id = google_service_account.image.name
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "${local.principal_prefix}/build"
 }
 
 resource "google_project_iam_member" "terraform_plan" {
@@ -90,10 +102,10 @@ resource "google_storage_bucket_iam_member" "terraform_apply" {
   member = google_service_account.terraform_apply.member
 }
 
-resource "google_artifact_registry_repository_iam_member" "backend" {
+resource "google_artifact_registry_repository_iam_member" "image" {
   repository = data.terraform_remote_state.api.outputs.repository_id
   role       = "roles/artifactregistry.writer"
-  member     = google_service_account.backend.member
+  member     = google_service_account.image.member
 }
 
 # Migrations read the database URL from the state of neon/database.

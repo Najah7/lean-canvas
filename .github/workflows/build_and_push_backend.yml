@@ -1,0 +1,57 @@
+name: build and push backend
+
+# Releasing the image is left to a pull request that changes its image_tag, which the release applies.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - backend/**
+      - "!backend/**/*_test.go"
+      - "!backend/test/**"
+      - "!backend/**/*.md"
+      - .github/workflows/build_and_push_backend.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-and-push-backend
+  cancel-in-progress: false
+
+jobs:
+  push:
+    name: build and push
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: build
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        # Naming the shell turns pipefail on.
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_IMAGE_SERVICE_ACCOUNT }}
+      - name: Push the image
+        env:
+          GCP_IMAGE_REPOSITORY: ${{ vars.GCP_IMAGE_REPOSITORY }}
+        run: |
+          log=$RUNNER_TEMP/image_push.log
+          make -C backend image/push | tee "$log"
+          image_tag=$(grep '^image_tag = ' "$log")
+          {
+            echo 'To release the API, set this line in infra/gcp/api/vars/default.tfvars with a pull request into develop, then release develop:'
+            echo
+            echo '```hcl'
+            echo "$image_tag"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

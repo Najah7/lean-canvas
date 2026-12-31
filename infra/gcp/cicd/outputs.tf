@@ -18,6 +18,11 @@ output "backend_service_account" {
   value       = google_service_account.backend.email
 }
 
+output "image_service_account" {
+  description = "Value of the repository variable GCP_IMAGE_SERVICE_ACCOUNT."
+  value       = google_service_account.image.email
+}
+
 output "image_repository" {
   description = "Value of the repository variable GCP_IMAGE_REPOSITORY."
   value       = data.terraform_remote_state.api.outputs.image_repository

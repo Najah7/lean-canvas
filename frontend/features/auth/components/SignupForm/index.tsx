@@ -49,7 +49,15 @@ export function SignupForm() {
           type="text"
           autoComplete="nickname"
           label={i18n("auth.signup.displayNameLabel", "ja")}
-          error={errors.displayName && i18n("auth.signup.displayNameError", "ja")}
+          error={
+            errors.displayName &&
+            i18n(
+              errors.displayName.type === "custom"
+                ? "auth.signup.displayNameTooLongError"
+                : "auth.signup.displayNameError",
+              "ja",
+            )
+          }
         />
         <TextField
           {...register("email")}
@@ -57,7 +65,10 @@ export function SignupForm() {
           autoComplete="email"
           label={i18n("auth.emailLabel", "ja")}
           placeholder={i18n("auth.emailPlaceholder", "ja")}
-          error={errors.email && i18n("auth.emailError", "ja")}
+          error={
+            errors.email &&
+            i18n(errors.email.type === "custom" ? "auth.signup.emailTooLongError" : "auth.emailError", "ja")
+          }
         />
         <PasswordField
           {...register("password")}

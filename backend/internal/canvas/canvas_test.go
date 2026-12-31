@@ -2,6 +2,7 @@ package canvas
 
 import (
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -34,6 +35,7 @@ func TestNewCanvas(t *testing.T) {
 
 func TestCanvasPatch(t *testing.T) {
 	title, empty, frame, unknown := "new", "", "gold", "steel"
+	longTitle, longBlock := strings.Repeat("a", 101), strings.Repeat("a", 501)
 	tests := []struct {
 		name      string
 		input     CanvasPatch
@@ -60,6 +62,16 @@ func TestCanvasPatch(t *testing.T) {
 			input:     CanvasPatch{Frame: &unknown},
 			outputErr: ErrInvalidFrame,
 		},
+		{
+			name:      "title too long",
+			input:     CanvasPatch{Title: &longTitle},
+			outputErr: ErrTitleTooLong,
+		},
+		{
+			name:      "block too long",
+			input:     CanvasPatch{Blocks: BlocksPatch{Solution: &longBlock}},
+			outputErr: ErrBlockTooLong,
+		},
 	}
 
 	for _, tt := range tests {
@@ -76,6 +88,53 @@ func TestCanvasPatch(t *testing.T) {
 			}
 			if got != tt.output {
 				t.Errorf("got %+v, want %+v", got, tt.output)
+			}
+		})
+	}
+}
+
+func TestNewCanvasLength(t *testing.T) {
+	type newCanvasInput struct {
+		title  string
+		blocks Blocks
+	}
+	tests := []struct {
+		name      string
+		input     newCanvasInput
+		outputErr error
+	}{
+		{
+			name:  "longest title, block and sub field, counted in characters",
+			input: newCanvasInput{title: strings.Repeat("あ", 100), blocks: Blocks{Problem: strings.Repeat("あ", 500), HighLevelConcept: strings.Repeat("あ", 150)}},
+		},
+		{
+			name:      "title too long",
+			input:     newCanvasInput{title: strings.Repeat("a", 101)},
+			outputErr: ErrTitleTooLong,
+		},
+		{
+			name:      "block too long",
+			input:     newCanvasInput{blocks: Blocks{Problem: strings.Repeat("a", 501)}},
+			outputErr: ErrBlockTooLong,
+		},
+		{
+			name:      "sub field too long",
+			input:     newCanvasInput{blocks: Blocks{HighLevelConcept: strings.Repeat("a", 151)}},
+			outputErr: ErrSubFieldTooLong,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Arrange
+			sut := NewCanvas
+
+			// Act
+			_, err := sut("canvas-id", "user-id", tt.input.title, "oak", tt.input.blocks)
+
+			// Assert
+			if !errors.Is(err, tt.outputErr) {
+				t.Errorf("got %v, want %v", err, tt.outputErr)
 			}
 		})
 	}
