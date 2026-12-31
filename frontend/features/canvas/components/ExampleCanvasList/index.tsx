@@ -7,7 +7,12 @@ import { ViewToggle } from "@/features/canvas/components/ViewToggle";
 import { i18n } from "@/i18n";
 import { CanvasListLayout } from "@/features/canvas/layout/CanvasListLayout";
 import { CanvasSection } from "@/features/canvas/layout/CanvasSection";
-import { canvas2listed, canvases2sections, type ListedCanvas, type ListView } from "@/features/canvas/models/canvasList";
+import {
+  canvas2listed,
+  canvases2sections,
+  type ListedCanvas,
+  type ListView,
+} from "@/features/canvas/models/canvasList";
 import { Header } from "@/shared/components";
 import { EXAMPLE_ENTRIES } from "./data";
 import { entry2canvas } from "./models";
@@ -21,7 +26,9 @@ function createSnapshot() {
   let snapshot: { canvases: ListedCanvas[]; now: Date } | null = null;
   return () =>
     (snapshot ??= {
-      canvases: EXAMPLE_ENTRIES.map((entry, index) => canvas2listed(entry2canvas(entry, index), i18n("canvas.untitled", "ja"))),
+      canvases: EXAMPLE_ENTRIES.map((entry, index) =>
+        canvas2listed(entry2canvas(entry, index), i18n("canvas.untitled", "ja")),
+      ),
       now: new Date(),
     });
 }

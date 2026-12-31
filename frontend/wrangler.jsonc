@@ -10,5 +10,5 @@
   // Keep these equal to infra/cloudflare/web, because a deploy overwrites what Terraform set.
   "observability": { "enabled": true },
   "workers_dev": false,
-  "preview_urls": false
+  "preview_urls": false,
 }

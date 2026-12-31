@@ -20,7 +20,10 @@ export function LoginForm() {
     onSuccess: () => router.push(takeReturnPath() ?? "/canvases"),
     onFailure: (failure) => {
       if (failure === "rateLimited") showRateLimited();
-      else toast.error(failure === "wrongCredentials" ? i18n("auth.login.credentialsError", "ja") : i18n("auth.requestFailed", "ja"));
+      else
+        toast.error(
+          failure === "wrongCredentials" ? i18n("auth.login.credentialsError", "ja") : i18n("auth.requestFailed", "ja"),
+        );
     },
   });
   const { register, errors, locked, onSubmit } = useZodForm(loginSchema, DEFAULT_VALUES);
@@ -34,12 +37,7 @@ export function LoginForm() {
       switchLink={{ href: "/signup", text: i18n("common.signup", "ja") }}
     >
       {/* "post" keeps the credentials out of the URL if the form is submitted before hydration. */}
-      <form
-        noValidate
-        method="post"
-        className={styles.form}
-        onSubmit={onSubmit(login)}
-      >
+      <form noValidate method="post" className={styles.form} onSubmit={onSubmit(login)}>
         <TextField
           {...register("email")}
           type="email"

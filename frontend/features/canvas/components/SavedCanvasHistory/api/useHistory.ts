@@ -4,7 +4,10 @@ import type { CurrentCanvas, Revision } from "@/features/canvas/models/revision"
 import { useGetCanvasesCanvasId, useGetCanvasesCanvasIdRevisions } from "@/generated/orval/endpoints/canvas/canvas";
 import type { RevisionListItemResponse } from "@/generated/orval/model";
 
-function response2revision(canvasId: string, { id, createdAt, restoredFrom, title, frame, blocks }: RevisionListItemResponse): Revision {
+function response2revision(
+  canvasId: string,
+  { id, createdAt, restoredFrom, title, frame, blocks }: RevisionListItemResponse,
+): Revision {
   return { id, canvasId, createdAt, restoredFrom, content: { title, frame, blocks } };
 }
 

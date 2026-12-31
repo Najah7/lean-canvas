@@ -94,8 +94,16 @@ describe("revert", () => {
 describe("copy", () => {
   it.each([
     { name: "moves to the copy", input: {}, output: { paths: [["/canvases/copied"]], messages: [] } },
-    { name: "tells that it failed", input: { failure: "requestFailed" as const }, output: { paths: [], messages: [["copyFailed"]] } },
-    { name: "stores nothing for the example", input: { copies: false }, output: { paths: [], messages: [["exampleCopy"]] } },
+    {
+      name: "tells that it failed",
+      input: { failure: "requestFailed" as const },
+      output: { paths: [], messages: [["copyFailed"]] },
+    },
+    {
+      name: "stores nothing for the example",
+      input: { copies: false },
+      output: { paths: [], messages: [["exampleCopy"]] },
+    },
   ])("$name", async ({ input, output }) => {
     // Arrange
     const { sut, navigate, report } = setup(input);

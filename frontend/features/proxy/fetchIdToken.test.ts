@@ -21,7 +21,9 @@ it("exchanges an assertion signed with the key for an ID token", async () => {
   await expect(fetchIdToken(credentials, "https://api.example")).resolves.toBe("id-token");
 
   const [header, payload, signature] = sent.get("assertion")!.split(".");
-  expect(verify("RSA-SHA256", Buffer.from(`${header}.${payload}`), publicKey, Buffer.from(signature, "base64url"))).toBe(true);
+  expect(
+    verify("RSA-SHA256", Buffer.from(`${header}.${payload}`), publicKey, Buffer.from(signature, "base64url")),
+  ).toBe(true);
   expect(JSON.parse(Buffer.from(payload, "base64url").toString())).toMatchObject({
     iss: credentials.client_email,
     aud: credentials.token_uri,

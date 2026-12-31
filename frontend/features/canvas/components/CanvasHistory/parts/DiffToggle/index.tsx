@@ -10,7 +10,12 @@ export function DiffToggle({ checked, onChange }: Props) {
   return (
     <div className={styles.toggle}>
       <label className={styles.label}>
-        <input type="checkbox" className={styles.checkbox} checked={checked} onChange={(event) => onChange(event.target.checked)} />
+        <input
+          type="checkbox"
+          className={styles.checkbox}
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
+        />
         {i18n("canvas.history.showDiff", "ja")}
       </label>
       <p className={styles.legend}>

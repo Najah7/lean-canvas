@@ -37,10 +37,22 @@ export function ExportButtons({ title, sheet }: Props) {
 
   return (
     <div className={styles.buttons}>
-      <button type="button" className={styles.button} onClick={() => void exportAs("png")} disabled={!sheet} aria-disabled={exporting}>
+      <button
+        type="button"
+        className={styles.button}
+        onClick={() => void exportAs("png")}
+        disabled={!sheet}
+        aria-disabled={exporting}
+      >
         {i18n("canvas.export.png", "ja")}
       </button>
-      <button type="button" className={styles.button} onClick={() => void exportAs("pdf")} disabled={!sheet} aria-disabled={exporting}>
+      <button
+        type="button"
+        className={styles.button}
+        onClick={() => void exportAs("pdf")}
+        disabled={!sheet}
+        aria-disabled={exporting}
+      >
         {i18n("canvas.export.pdf", "ja")}
       </button>
       <p aria-live="polite" className={styles.status}>

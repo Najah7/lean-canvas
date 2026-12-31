@@ -18,7 +18,13 @@ export type CanvasListState = {
   deleted: ListedCanvas | null;
 };
 
-export const LOADING: CanvasListState = { view: "picture", search: "", appliedSearch: "", sort: "opened", deleted: null };
+export const LOADING: CanvasListState = {
+  view: "picture",
+  search: "",
+  appliedSearch: "",
+  sort: "opened",
+  deleted: null,
+};
 
 // Every applied search is a request.
 export const SEARCH_DELAY_MS = 300;
@@ -29,11 +35,7 @@ type Options = {
   viewStorage?: ViewStorage;
 };
 
-export function createCanvasListStore({
-  operations,
-  onFailure,
-  viewStorage = localViewStorage,
-}: Options) {
+export function createCanvasListStore({ operations, onFailure, viewStorage = localViewStorage }: Options) {
   let state = LOADING;
   // Advances when the undo bar is dismissed, so that a slow delete cannot bring it back.
   let undoEpoch = 0;

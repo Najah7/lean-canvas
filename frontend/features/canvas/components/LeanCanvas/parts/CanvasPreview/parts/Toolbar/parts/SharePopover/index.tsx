@@ -69,12 +69,22 @@ export function SharePopover({ id, canvasId, shareToken, store }: Props) {
           <p aria-live="polite" className={styles.status}>
             {copy === "idle" ? "" : i18n(`canvas.sharePopover.${copy}`, "ja")}
           </p>
-          <button type="button" className={styles.stop} aria-disabled={pending} onClick={() => void run(() => store.unshare())}>
+          <button
+            type="button"
+            className={styles.stop}
+            aria-disabled={pending}
+            onClick={() => void run(() => store.unshare())}
+          >
             {i18n("canvas.sharePopover.stop", "ja")}
           </button>
         </>
       ) : (
-        <button type="button" className={styles.primary} aria-disabled={pending} onClick={() => void run(() => store.share())}>
+        <button
+          type="button"
+          className={styles.primary}
+          aria-disabled={pending}
+          onClick={() => void run(() => store.share())}
+        >
           {i18n(pending ? "canvas.sharePopover.issuing" : "canvas.sharePopover.issue", "ja")}
         </button>
       )}

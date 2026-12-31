@@ -9,6 +9,13 @@ export async function downloadPdf(image: HTMLCanvasElement, name: string): Promi
   const height = image.height * scale;
   const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   // JPEG, because a PNG of this size makes the file several times larger.
-  pdf.addImage(image.toDataURL("image/jpeg", 0.92), "JPEG", (PAGE.width - width) / 2, (PAGE.height - height) / 2, width, height);
+  pdf.addImage(
+    image.toDataURL("image/jpeg", 0.92),
+    "JPEG",
+    (PAGE.width - width) / 2,
+    (PAGE.height - height) / 2,
+    width,
+    height,
+  );
   pdf.save(name);
 }

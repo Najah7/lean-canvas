@@ -11,7 +11,11 @@ const getServerSnapshot = () => LOADING;
 
 function OpenedCanvas() {
   const store = useCanvasStore();
-  const { status, canvas, saveStatus, signInNeeded } = useSyncExternalStore(store.subscribe, store.getSnapshot, getServerSnapshot);
+  const { status, canvas, saveStatus, signInNeeded } = useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    getServerSnapshot,
+  );
 
   if (status === "missing") return <CanvasNotFound />;
   return (

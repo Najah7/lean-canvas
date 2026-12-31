@@ -1,7 +1,15 @@
 const ID_TOKEN_HEADER = "x-serverless-authorization";
 
 // They describe the connection to this server, not the one to the API.
-const CONNECTION_HEADERS = ["connection", "content-length", "expect", "host", "keep-alive", "transfer-encoding", "upgrade"];
+const CONNECTION_HEADERS = [
+  "connection",
+  "content-length",
+  "expect",
+  "host",
+  "keep-alive",
+  "transfer-encoding",
+  "upgrade",
+];
 
 // fetch has already decoded the body.
 const ENCODING_HEADERS = ["content-encoding", "content-length", "transfer-encoding"];

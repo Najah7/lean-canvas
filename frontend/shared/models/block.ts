@@ -10,21 +10,9 @@ export type BlockKey =
   | "keyMetrics"
   | "unfairAdvantage";
 
-export type SubFieldKey =
-  | "existingAlternatives"
-  | "earlyAdopters"
-  | "highLevelConcept";
+export type SubFieldKey = "existingAlternatives" | "earlyAdopters" | "highLevelConcept";
 
-export type BrushColor =
-  | "coral"
-  | "yellow"
-  | "blue"
-  | "mint"
-  | "pink"
-  | "lime"
-  | "purple"
-  | "cyan"
-  | "orange";
+export type BrushColor = "coral" | "yellow" | "blue" | "mint" | "pink" | "lime" | "purple" | "cyan" | "orange";
 
 export type BlockDefinition = {
   key: BlockKey;

@@ -40,11 +40,7 @@ export function CanvasForm({ canvas, ready, store, onActiveChange }: Props) {
 
       <div className={styles.blocks}>
         {BLOCKS.map(({ key, number, color, name, prompt, rows, sub }) => (
-          <div
-            key={key}
-            onFocus={() => onActiveChange(key)}
-            onBlur={() => onActiveChange(null)}
-          >
+          <div key={key} onFocus={() => onActiveChange(key)} onBlur={() => onActiveChange(null)}>
             <label htmlFor={`f-${key}`} className={`${styles.blockLabel} brush ${color}`}>
               {number}. {name}
             </label>

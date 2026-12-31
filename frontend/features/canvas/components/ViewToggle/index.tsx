@@ -8,7 +8,8 @@ type Props = {
 };
 
 export function ViewToggle({ view, onViewChange }: Props) {
-  const label = view === "picture" ? i18n("canvas.viewToggle.showRows", "ja") : i18n("canvas.viewToggle.showPictures", "ja");
+  const label =
+    view === "picture" ? i18n("canvas.viewToggle.showRows", "ja") : i18n("canvas.viewToggle.showPictures", "ja");
 
   return (
     <button

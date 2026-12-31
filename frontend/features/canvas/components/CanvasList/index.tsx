@@ -31,22 +31,9 @@ export function CanvasList() {
 
   return (
     <CanvasListLayout
-      header={
-        <ListHeader
-          search={search}
-          onSearchChange={store.setSearch}
-          onMenuOpen={store.dismissUndo}
-        />
-      }
+      header={<ListHeader search={search} onSearchChange={store.setSearch} onMenuOpen={store.dismissUndo} />}
       picker={<NewCanvasPicker />}
-      toolbar={
-        <ListToolbar
-          sort={sort}
-          onSortChange={store.setSort}
-          view={view}
-          onViewChange={store.setView}
-        />
-      }
+      toolbar={<ListToolbar sort={sort} onSortChange={store.setSort} view={view} onViewChange={store.setView} />}
     >
       <div ref={listRef}>
         {loadFailure && <p role="alert">{i18n("canvas.list.requestFailed", "ja")}</p>}

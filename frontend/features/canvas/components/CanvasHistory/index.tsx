@@ -42,7 +42,13 @@ export function CanvasHistory({ backHref, history, operations, children }: Props
 
   return (
     <div className={styles.page}>
-      <CanvasHistoryHeader backHref={backHref} version={version} reverting={state.reverting} tab={state.tab} store={store} />
+      <CanvasHistoryHeader
+        backHref={backHref}
+        version={version}
+        reverting={state.reverting}
+        tab={state.tab}
+        store={store}
+      />
       {children ? (
         <main className={styles.message}>{children}</main>
       ) : (
@@ -81,8 +87,14 @@ export function CanvasHistory({ backHref, history, operations, children }: Props
           <p className={`${styles.notice} linen`}>
             {state.notice.kind === "failed"
               ? i18n("canvas.history.revertFailed", "ja")
-              : i18n("canvas.history.reverted", "ja")(
-                  i18n("canvas.history.dateTime", "ja")(new Date(state.notice.at), history?.now ?? new Date(state.notice.at)),
+              : i18n(
+                  "canvas.history.reverted",
+                  "ja",
+                )(
+                  i18n("canvas.history.dateTime", "ja")(
+                    new Date(state.notice.at),
+                    history?.now ?? new Date(state.notice.at),
+                  ),
                 )}
           </p>
         )}

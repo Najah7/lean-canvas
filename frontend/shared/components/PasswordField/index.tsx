@@ -26,7 +26,9 @@ export function PasswordField(props: Props) {
         <button
           type="button"
           className={styles.toggle}
-          aria-label={shown ? i18n("common.passwordField.hideLabel", "ja") : i18n("common.passwordField.showLabel", "ja")}
+          aria-label={
+            shown ? i18n("common.passwordField.hideLabel", "ja") : i18n("common.passwordField.showLabel", "ja")
+          }
           onClick={() => setShown((current) => !current)}
         >
           {shown ? i18n("common.passwordField.hide", "ja") : i18n("common.passwordField.show", "ja")}

@@ -24,6 +24,5 @@ export function useSignup({ onSuccess, onFailure }: Options) {
       },
     },
   });
-  return ({ email, password, displayName }: SignupValues) =>
-    mutateAsync({ data: { email, password, displayName } });
+  return ({ email, password, displayName }: SignupValues) => mutateAsync({ data: { email, password, displayName } });
 }

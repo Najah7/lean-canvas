@@ -30,7 +30,10 @@ function show(kind: Toast["kind"], message: string) {
   const id = current?.id ?? ++lastId;
   if (!current) set([...toasts, { id, kind, message }]);
   clearTimeout(timers.get(id));
-  timers.set(id, setTimeout(() => dismiss(id), TOAST_MS[kind]));
+  timers.set(
+    id,
+    setTimeout(() => dismiss(id), TOAST_MS[kind]),
+  );
 }
 
 export const toast = {

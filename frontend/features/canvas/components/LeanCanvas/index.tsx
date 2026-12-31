@@ -12,9 +12,7 @@ import styles from "./index.module.css";
 // The date depends on the device and would not match the server, so leave it empty.
 const PLACEHOLDER = { ...emptyContent(), updatedAt: "" };
 
-const LINKS = [
-  { href: "/canvases", text: i18n("canvas.toList", "ja") },
-];
+const LINKS = [{ href: "/canvases", text: i18n("canvas.toList", "ja") }];
 
 type Store = {
   setTitle: (title: string) => void;
@@ -43,7 +41,9 @@ export function LeanCanvas({ canvas, store, saveStatus }: Props) {
       <Header homeHref="/canvases" links={LINKS} />
       <CanvasLayout
         form={<CanvasForm canvas={shown} ready={ready} store={store} onActiveChange={setActiveKey} />}
-        viewer={<CanvasPreview canvas={shown} ready={ready} activeKey={activeKey} store={store} saveStatus={saveStatus} />}
+        viewer={
+          <CanvasPreview canvas={shown} ready={ready} activeKey={activeKey} store={store} saveStatus={saveStatus} />
+        }
       />
       <Footer />
     </div>

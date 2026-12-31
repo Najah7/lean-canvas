@@ -21,14 +21,29 @@ export function CanvasHistoryHeader({ backHref, version, reverting, tab, store }
   return (
     <header className={`${styles.header} ${tab === "pick" ? styles.picking : ""}`}>
       <Link href={backHref} className={styles.back}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <path d="M19 12H5M11 6l-6 6 6 6" />
         </svg>
         {i18n("canvas.history.back", "ja")}
       </Link>
       <div className={styles.bar}>
         {version && !version.current && (
-          <button type="button" className={`${styles.revert} cta`} disabled={reverting} onClick={() => void store.revert(version)}>
+          <button
+            type="button"
+            className={`${styles.revert} cta`}
+            disabled={reverting}
+            onClick={() => void store.revert(version)}
+          >
             {i18n("canvas.history.revert", "ja")}
           </button>
         )}

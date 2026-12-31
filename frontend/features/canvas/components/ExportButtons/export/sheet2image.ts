@@ -13,7 +13,9 @@ export async function sheet2image(sheet: HTMLElement): Promise<HTMLCanvasElement
     onclone: (_, clone) => {
       clone.style.width = `${SHEET_WIDTH}px`;
       // Hidden rather than removed, so that the blocks keep their size.
-      clone.querySelectorAll<HTMLElement>("[data-export-omit]").forEach((element) => (element.style.visibility = "hidden"));
+      clone
+        .querySelectorAll<HTMLElement>("[data-export-omit]")
+        .forEach((element) => (element.style.visibility = "hidden"));
       clone.querySelectorAll<HTMLElement>("[data-active]").forEach((element) => (element.style.background = "none"));
     },
   });

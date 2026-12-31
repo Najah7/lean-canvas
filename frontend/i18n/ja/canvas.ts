@@ -47,7 +47,8 @@ export const canvas = {
   },
   listItem: {
     rowDate: date2label,
-    cardDate: (value: Date, kind: DateKind) => (kind === "today" ? `今日 ${date2time(value)}` : date2label(value, kind)),
+    cardDate: (value: Date, kind: DateKind) =>
+      kind === "today" ? `今日 ${date2time(value)}` : date2label(value, kind),
   },
   itemMenu: {
     label: (name: string) => `${name}のメニュー`,
@@ -185,9 +186,7 @@ export const canvas = {
   },
   preview: {
     progress: (emptyCount: number) =>
-      emptyCount === 0
-        ? "一枚、描きあがりました"
-        : `あと${emptyCount}つで、一枚が描きあがります`,
+      emptyCount === 0 ? "一枚、描きあがりました" : `あと${emptyCount}つで、一枚が描きあがります`,
     chooseFrame: "額縁をえらぶ",
   },
   toolbar: {

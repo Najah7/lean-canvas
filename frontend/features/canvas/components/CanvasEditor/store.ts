@@ -24,10 +24,7 @@ export type EditorState = {
   saveStatus: SaveStatus;
   /** Set when something asked for needs an account. */
   signInNeeded?: boolean;
-} & (
-  | { status: "loading" | "missing"; canvas: null }
-  | { status: "ready"; canvas: LeanCanvas }
-);
+} & ({ status: "loading" | "missing"; canvas: null } | { status: "ready"; canvas: LeanCanvas });
 
 export const LOADING: EditorState = { status: "loading", canvas: null, saveStatus: "idle" };
 const MISSING: EditorState = { status: "missing", canvas: null, saveStatus: "idle" };
@@ -159,7 +156,8 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
       // The input stays on screen, so notify instead of leaving the page.
       setSaveStatus("unsaved");
       if (failure === "rateLimited") showRateLimited();
-      else toast.error(i18n(failure === "unauthorized" ? "canvas.editor.signInAgain" : "canvas.editor.saveFailed", "ja"));
+      else
+        toast.error(i18n(failure === "unauthorized" ? "canvas.editor.signInAgain" : "canvas.editor.saveFailed", "ja"));
       return;
     }
     savedVersion = Math.max(savedVersion, sending);
@@ -216,7 +214,8 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     if (!isUnsaved() || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = (event.target as Element).closest?.<HTMLAnchorElement>("a[href]");
     // Leaving the site unloads the page, which the browser warns about by itself.
-    if (!link || link.target === "_blank" || link.hasAttribute("download") || link.origin !== window.location.origin) return;
+    if (!link || link.target === "_blank" || link.hasAttribute("download") || link.origin !== window.location.origin)
+      return;
     if (guest && savedId === null && SIGN_IN_PATHS.includes(link.pathname)) return;
     // Stopped before asking, because the screen cannot be held once the handler returns.
     event.preventDefault();
@@ -359,7 +358,9 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
   function prepareSignIn() {
     saveAfterSignIn = true;
     keepDraft();
-    setReturnPath(source.kind === "template" ? `/canvases/new?template=${encodeURIComponent(source.id)}` : "/canvases/new");
+    setReturnPath(
+      source.kind === "template" ? `/canvases/new?template=${encodeURIComponent(source.id)}` : "/canvases/new",
+    );
     dismissSignIn();
   }
 
@@ -381,5 +382,18 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     };
   }
 
-  return { getSnapshot: () => state, getSavedId: () => savedId, subscribe, setTitle, setBlock, setFrame, save, openHistory, share, unshare, dismissSignIn, prepareSignIn };
+  return {
+    getSnapshot: () => state,
+    getSavedId: () => savedId,
+    subscribe,
+    setTitle,
+    setBlock,
+    setFrame,
+    save,
+    openHistory,
+    share,
+    unshare,
+    dismissSignIn,
+    prepareSignIn,
+  };
 }

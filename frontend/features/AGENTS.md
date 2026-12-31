@@ -6,11 +6,11 @@ How to write components and the code around them. It applies to `features/` and 
 
 Put code as close as possible to where it is used:
 
-| Used by | Location |
-|---|---|
-| One component | Inside that component's directory |
-| Several components in one feature | `features/<feature>/` |
-| Several features, or a generic building block | `shared/` |
+| Used by                                       | Location                          |
+| --------------------------------------------- | --------------------------------- |
+| One component                                 | Inside that component's directory |
+| Several components in one feature             | `features/<feature>/`             |
+| Several features, or a generic building block | `shared/`                         |
 
 A child component used by only one parent goes in the parent's `parts/`.
 
@@ -68,10 +68,10 @@ A component that calls the backend does so through its own `api/`, one hook per 
 
 A form is where the user enters or edits content. Controls that only filter or sort what is shown, such as a search box, are not forms.
 
-| Form | Use |
-|---|---|
-| Sent with a submit button | `useZodForm` from `@/shared/form/useZodForm` |
-| Written to a store while typing, or confirmed in place | `useForm` from React Hook Form |
+| Form                                                   | Use                                          |
+| ------------------------------------------------------ | -------------------------------------------- |
+| Sent with a submit button                              | `useZodForm` from `@/shared/form/useZodForm` |
+| Written to a store while typing, or confirmed in place | `useForm` from React Hook Form               |
 
 For a form with a submit button:
 
@@ -99,16 +99,16 @@ For a form without one:
 
 Create only the files you need.
 
-| File | Responsibility |
-|---|---|
-| `index.tsx` | The component: rendering and UI events |
-| `index.module.css` | Styles for this component only |
-| `data.ts` | Static data |
-| `store.ts` | State and state changes |
-| `api/use<Operation>.ts` | API layer: one backend operation |
-| `hooks/use<Name>.ts` | Hooks of the component, one per concern. API hooks go in `api/` |
-| `models.ts` | Types and pure functions on them |
-| `*.test.ts` | Tests, next to the file under test |
+| File                    | Responsibility                                                  |
+| ----------------------- | --------------------------------------------------------------- |
+| `index.tsx`             | The component: rendering and UI events                          |
+| `index.module.css`      | Styles for this component only                                  |
+| `data.ts`               | Static data                                                     |
+| `store.ts`              | State and state changes                                         |
+| `api/use<Operation>.ts` | API layer: one backend operation                                |
+| `hooks/use<Name>.ts`    | Hooks of the component, one per concern. API hooks go in `api/` |
+| `models.ts`             | Types and pure functions on them                                |
+| `*.test.ts`             | Tests, next to the file under test                              |
 
 - One component, one responsibility. A distinct piece of UI (tabs, a picker, a card) goes in its own part, even if only one parent uses it.
 - To split a file by concern ([one file, one responsibility](../../AGENTS.md#one-file-one-responsibility)), turn it into a directory (`data.ts` → `data/blocks.ts`, `data/frames.ts`).

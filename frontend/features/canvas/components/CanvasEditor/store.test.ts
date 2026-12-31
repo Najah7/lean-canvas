@@ -427,7 +427,10 @@ describe("sharing", () => {
   });
 
   it("drops the token when sharing is stopped", async () => {
-    const { store, operations } = await opened({ kind: "saved", id: "issued" }, { ...saved, id: "issued", shareToken: "token" });
+    const { store, operations } = await opened(
+      { kind: "saved", id: "issued" },
+      { ...saved, id: "issued", shareToken: "token" },
+    );
     await store.unshare();
     expect(operations.unshare).toHaveBeenCalledExactlyOnceWith("issued");
     expect(store.getSnapshot().canvas?.shareToken).toBeUndefined();

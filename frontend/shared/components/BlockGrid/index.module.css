@@ -19,9 +19,15 @@
   margin: -7px;
   min-width: 0;
 }
-.box.even { border-image: url("/images/box/even.webp") 30 stretch; }
-.box.thickLeft { border-image: url("/images/box/thick-left.webp") 30 stretch; }
-.box.thickBottom { border-image: url("/images/box/thick-bottom.webp") 30 stretch; }
+.box.even {
+  border-image: url("/images/box/even.webp") 30 stretch;
+}
+.box.thickLeft {
+  border-image: url("/images/box/thick-left.webp") 30 stretch;
+}
+.box.thickBottom {
+  border-image: url("/images/box/thick-bottom.webp") 30 stretch;
+}
 
 @media (max-width: 760px) {
   .grid {

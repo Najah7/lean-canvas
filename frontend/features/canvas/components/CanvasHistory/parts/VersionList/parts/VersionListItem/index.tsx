@@ -32,9 +32,10 @@ export function VersionListItem({ version, now, selected, expanded, store }: Pro
   ];
   const restoredFrom =
     version.restoredFrom &&
-    i18n("canvas.history.restoredFrom", "ja")(
-      i18n("canvas.history.dateTime", "ja")(new Date(version.restoredFrom.createdAt), now),
-    );
+    i18n(
+      "canvas.history.restoredFrom",
+      "ja",
+    )(i18n("canvas.history.dateTime", "ja")(new Date(version.restoredFrom.createdAt), now));
   const notes = [version.current && i18n("canvas.history.current", "ja"), restoredFrom].filter(Boolean);
 
   const { title, frame, blocks } = version.content;
@@ -57,7 +58,17 @@ export function VersionListItem({ version, now, selected, expanded, store }: Pro
           aria-controls={expanded ? changesId : undefined}
           onClick={() => store.toggleExpanded(version.key)}
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="M9 6l6 6-6 6" />
           </svg>
         </button>

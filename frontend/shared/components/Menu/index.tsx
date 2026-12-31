@@ -5,8 +5,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import styles from "./index.module.css";
 
 export type MenuItem = { label: string; danger?: boolean } & (
-  | { href: string; onSelect?: never }
-  | { href?: never; onSelect: () => void }
+  { href: string; onSelect?: never } | { href?: never; onSelect: () => void }
 );
 
 type Props = {

@@ -18,6 +18,9 @@ describe("example history", () => {
     const { canvas, revisions } = sut.getSnapshot();
     expect(revisions.slice(2)).toEqual(before);
     expect(canvas.blocks).toEqual(before[0].content.blocks);
-    expect(revisions2versions(revisions, canvas)[0]).toMatchObject({ current: true, restoredFrom: { revisionId: "example-0" } });
+    expect(revisions2versions(revisions, canvas)[0]).toMatchObject({
+      current: true,
+      restoredFrom: { revisionId: "example-0" },
+    });
   });
 });

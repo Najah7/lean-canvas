@@ -19,7 +19,11 @@ const canvas = { ...emptyContent(), id: "canvas-id", updatedAt: "2026-12-30T00:0
 
 describe("revisions2versions", () => {
   it.each([
-    { name: "the newest revision holds the canvas", input: [revision("a", "now"), revision("b", "old")], output: ["a*", "b"] },
+    {
+      name: "the newest revision holds the canvas",
+      input: [revision("a", "now"), revision("b", "old")],
+      output: ["a*", "b"],
+    },
     { name: "only the title differs", input: [revision("a", "before")], output: ["current*", "a"] },
     { name: "no revision", input: [], output: ["current*"] },
   ])("$name", ({ input, output }) => {

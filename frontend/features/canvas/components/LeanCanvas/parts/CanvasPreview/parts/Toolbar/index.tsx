@@ -70,9 +70,7 @@ export function Toolbar({ progress, saveStatus, title, sheet, canvasId, shareTok
             </button>
           )}
         </div>
-        {store && canvasId && (
-          <SharePopover id={shareId} canvasId={canvasId} shareToken={shareToken} store={store} />
-        )}
+        {store && canvasId && <SharePopover id={shareId} canvasId={canvasId} shareToken={shareToken} store={store} />}
       </div>
     </div>
   );

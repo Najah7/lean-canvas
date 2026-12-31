@@ -81,7 +81,11 @@ export function createHistoryStore({ operations, confirm, report, navigate }: Op
   const setTab = (tab: HistoryTab) => act({ tab });
   const showMore = () => act({ shown: state.shown + PAGE_SIZE });
   const toggleExpanded = (key: string) =>
-    act({ expanded: state.expanded.includes(key) ? state.expanded.filter((other) => other !== key) : [...state.expanded, key] });
+    act({
+      expanded: state.expanded.includes(key)
+        ? state.expanded.filter((other) => other !== key)
+        : [...state.expanded, key],
+    });
 
   async function revert(version: Version) {
     if (state.reverting || version.revisionId === null) return;

@@ -19,9 +19,7 @@ export default function HomePage() {
   return (
     <div className={styles.page}>
       <SignedInRedirect />
-      <Header
-        links={links}
-      />
+      <Header links={links} />
       <main>
         <HomeHero />
         <HomeGuide />

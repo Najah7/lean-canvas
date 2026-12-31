@@ -32,11 +32,16 @@ function holds(content: CanvasContent, canvas: CanvasContent) {
   return (
     content.title === canvas.title &&
     content.frame === canvas.frame &&
-    Object.entries(canvas.blocks).every(([key, text]) => sameText(content.blocks[key as keyof CanvasContent["blocks"]], text))
+    Object.entries(canvas.blocks).every(([key, text]) =>
+      sameText(content.blocks[key as keyof CanvasContent["blocks"]], text),
+    )
   );
 }
 
-function revisions2unlinkedVersions(revisions: readonly Revision[], canvas: CurrentCanvas): Omit<Version, "previous">[] {
+function revisions2unlinkedVersions(
+  revisions: readonly Revision[],
+  canvas: CurrentCanvas,
+): Omit<Version, "previous">[] {
   const unlinked = revisions.map(({ id, createdAt, restoredFrom, content }, index) => ({
     key: id,
     revisionId: id,
@@ -48,7 +53,13 @@ function revisions2unlinkedVersions(revisions: readonly Revision[], canvas: Curr
   if (unlinked[0]?.current) return unlinked;
 
   const { title, frame, blocks, updatedAt } = canvas;
-  const unstored = { key: "current", revisionId: null, at: updatedAt, content: { title, frame, blocks }, current: true };
+  const unstored = {
+    key: "current",
+    revisionId: null,
+    at: updatedAt,
+    content: { title, frame, blocks },
+    current: true,
+  };
   return [unstored, ...unlinked];
 }
 
@@ -71,7 +82,9 @@ export type VersionChanges = {
 export function changesBetween(previous: CanvasContent | null, next: CanvasContent): VersionChanges {
   const changed = (key: keyof CanvasContent["blocks"]) => !sameText(previous?.blocks[key] ?? "", next.blocks[key]);
   return {
-    blocks: BLOCKS.filter(({ key, sub }) => changed(key) || (sub !== undefined && changed(sub.key))).map(({ key }) => key),
+    blocks: BLOCKS.filter(({ key, sub }) => changed(key) || (sub !== undefined && changed(sub.key))).map(
+      ({ key }) => key,
+    ),
     title: previous !== null && previous.title !== next.title,
     frame: previous !== null && previous.frame !== next.frame,
   };

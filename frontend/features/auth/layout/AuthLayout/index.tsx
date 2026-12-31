@@ -33,7 +33,11 @@ export function AuthLayout({ heading, color, lead, switchText, switchLink, child
             {GOOGLE_LOGIN_ENABLED && (
               <>
                 <p className={styles.divider}>{i18n("auth.or", "ja")}</p>
-                <button type="button" className={styles.google} onClick={() => toast.info(i18n("common.preparing", "ja"))}>
+                <button
+                  type="button"
+                  className={styles.google}
+                  onClick={() => toast.info(i18n("common.preparing", "ja"))}
+                >
                   {i18n("auth.google", "ja")}
                 </button>
               </>

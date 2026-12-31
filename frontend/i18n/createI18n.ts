@@ -16,5 +16,8 @@ type Value<Node, Path> = Path extends `${infer Head}.${infer Rest}`
 
 export function createI18n<Messages extends Record<Lang, object>>(messages: Messages) {
   return <Path extends Key<Messages[Lang]>>(key: Path, lang: Lang) =>
-    key.split(".").reduce<unknown>((node, name) => (node as Record<string, unknown>)[name], messages[lang]) as Value<Messages[Lang], Path>;
+    key.split(".").reduce<unknown>((node, name) => (node as Record<string, unknown>)[name], messages[lang]) as Value<
+      Messages[Lang],
+      Path
+    >;
 }
