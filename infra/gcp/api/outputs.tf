@@ -18,3 +18,13 @@ output "worker_credentials" {
   value       = base64decode(google_service_account_key.main.private_key)
   sensitive   = true
 }
+
+output "repository_id" {
+  description = "Full ID of the Artifact Registry repository, for gcp/cicd to grant access to it."
+  value       = google_artifact_registry_repository.main.id
+}
+
+output "api_service_account_name" {
+  description = "Full name of the service account of the API, for gcp/cicd to let deployments act as it."
+  value       = google_service_account.api.name
+}

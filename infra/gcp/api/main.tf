@@ -12,7 +12,9 @@ locals {
     purpose    = "api"
   }
 
-  image = "${google_artifact_registry_repository.main.registry_uri}/api:${var.image_tag}"
+  repository_id = "lean-canvas"
+  image_name    = "api"
+  image         = "${google_artifact_registry_repository.main.registry_uri}/${local.image_name}:${var.image_tag}"
 
   # Q: Why 20
   # A: argon2id takes 19 MiB per password hash, so the default of 80 could exhaust the memory.
@@ -71,11 +73,19 @@ resource "google_project_service" "main" {
 }
 
 resource "google_artifact_registry_repository" "main" {
-  repository_id = "lean-canvas"
+  repository_id = local.repository_id
   format        = "DOCKER"
   location      = var.region
 
   depends_on = [google_project_service.main]
+}
+
+# Nothing uses the result: it makes the plan fail when image_tag names an image that was never pushed.
+# It refers to no resource, not even by depends_on, so that it is not deferred to the apply.
+data "google_artifact_registry_docker_image" "api" {
+  location      = var.region
+  repository_id = local.repository_id
+  image_name    = "${local.image_name}:${var.image_tag}"
 }
 
 # The default compute service account has broad permissions, so the API gets its own.

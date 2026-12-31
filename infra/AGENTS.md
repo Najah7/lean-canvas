@@ -57,6 +57,16 @@ This replaces the guide's names such as `network.tf`, so that the files holding 
 - `files/`: static files, used as they are. Terraform reads but does not run them. Load them with `file()`.
 - `templates/`: dynamic files, whose content depends on values Terraform passes in. Load them with `templatefile()` and name them `*.tftpl`.
 
+## CI/CD
+
+The workflows `.github/workflows/infra_ci.yml` and `infra_cd.yml` plan and apply the modules. See [README.md](README.md#cicd).
+
+- Merging to `main` applies to production.
+- `gcp/cicd` holds the rights of the pipeline, so it is applied by hand and never by a workflow.
+- When a module needs a new permission, add it to `gcp/cicd` and have it applied before merging.
+- Add a new module to the plan matrix and to the apply steps in the order of [README.md](README.md#stacks).
+- `.terraform-version` is the Terraform version of the workflows. Lock files need hashes for `linux_amd64` and `darwin_arm64`: `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64`.
+
 ## Writing a module
 
 - `backend "gcs"` uses the bucket `lean-canvas-terraform-state` and `<context>` as its `prefix`. `web` still uses `frontend`, which needs a state migration to change.
