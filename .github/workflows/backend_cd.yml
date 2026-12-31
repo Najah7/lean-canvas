@@ -1,15 +1,7 @@
 name: backend CD
 
-# Releasing the API is left to a pull request that changes its image_tag, which the infra CD applies.
 on:
-  push:
-    branches: [main]
-    paths:
-      - backend/**
-      - "!backend/**/*_test.go"
-      - "!backend/test/**"
-      - "!backend/**/*.md"
-      - .github/workflows/backend_cd.yml
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -20,8 +12,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  push:
-    name: migrate and push
+  migrate:
+    name: migrate
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -29,10 +21,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    defaults:
-      run:
-        # Naming the shell turns pipefail on.
-        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,17 +39,3 @@ jobs:
       - run: terraform -chdir=infra/neon/database init -input=false -lockfile=readonly
       # Also when the merge adds no migration, so that one that failed before is retried.
       - run: make migrate/up db=neon
-      - name: Push the image
-        env:
-          GCP_IMAGE_REPOSITORY: ${{ vars.GCP_IMAGE_REPOSITORY }}
-        run: |
-          log=$RUNNER_TEMP/image_push.log
-          make -C backend image/push | tee "$log"
-          image_tag=$(grep '^image_tag = ' "$log")
-          {
-            echo 'To release the API, open a pull request that sets this line in infra/gcp/api/vars/default.tfvars:'
-            echo
-            echo '```hcl'
-            echo "$image_tag"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
