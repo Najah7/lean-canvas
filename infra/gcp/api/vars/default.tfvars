@@ -3,4 +3,4 @@ project_id = "lean-canvas-519113"
 region = "asia-southeast1"
 
 # To deploy the API, replace it with the tag that make image/push printed.
-image_tag = "20261231-122533"
+image_tag = "20261231-075340"
