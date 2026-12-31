@@ -1,0 +1,38 @@
+name: release
+
+# Each stage relies on the one before: the API on the migrations, and the web app on the API.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - infra/docs/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    uses: ./.github/workflows/backend_cd.yml
+    permissions:
+      contents: read
+      id-token: write
+    secrets: inherit
+
+  infra:
+    needs: migrate
+    uses: ./.github/workflows/infra_cd.yml
+    permissions:
+      contents: read
+      id-token: write
+    secrets: inherit
+
+  frontend:
+    needs: infra
+    uses: ./.github/workflows/frontend_cd.yml
+    secrets: inherit

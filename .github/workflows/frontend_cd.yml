@@ -1,12 +1,7 @@
 name: frontend CD
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - frontend/**
-      - "!frontend/**/*.md"
-      - .github/workflows/frontend_cd.yml
+  workflow_call:
   workflow_dispatch:
 
 concurrency:

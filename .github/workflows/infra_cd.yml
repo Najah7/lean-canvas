@@ -1,16 +1,7 @@
 name: infra CD
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - infra/**
-      - "!infra/docs/**"
-      - "!infra/grafana/dashboards/**"
-      - "!infra/grafana/provisioning/**"
-      - "!infra/**/*.md"
-      - .github/workflows/infra_cd.yml
-      - .github/scripts/**
+  workflow_call:
   workflow_dispatch:
     inputs:
       allow_destroy:
