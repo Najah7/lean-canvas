@@ -21,17 +21,12 @@ test/feature:
 gen/doc:
 	go tool swag init -g cmd/api/main.go -o docs --useStructName
 
-# The CD passes it, because its identity cannot read the state that it is an output of.
-repository ?=
-
 # Tagged with the time, so that every push has a new tag and Terraform sees the image change.
-# In UTC, so that tags made locally and by the CD sort together. The commit tells what a released tag was built from.
 image/push:
-	repository="$(repository)" && \
-	repository="$${repository:-$$(terraform -chdir=../infra/gcp/api output -raw image_repository)}" && \
-	tag="$$(date -u +%Y%m%d-%H%M%S)-$$(git rev-parse --short HEAD)" && \
-	image="$$repository/api:$$tag" && \
-	gcloud auth configure-docker "$${repository%%/*}" --quiet && \
+	@test -n "$(IMAGE_REPOSITORY)" || { echo "set IMAGE_REPOSITORY, see .env.example"; exit 1; }
+	tag="$$(date +%Y%m%d-%H%M%S)" && \
+	image="$(IMAGE_REPOSITORY)/api:$$tag" && \
+	gcloud auth configure-docker "$(firstword $(subst /, ,$(IMAGE_REPOSITORY)))" --quiet && \
 	docker build --platform linux/amd64 -t "$$image" . && \
 	docker push "$$image" && \
 	echo "image_tag = \"$$tag\""

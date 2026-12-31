@@ -56,7 +56,7 @@ jobs:
           IMAGE_REPOSITORY: ${{ vars.GCP_IMAGE_REPOSITORY }}
         run: |
           log=$RUNNER_TEMP/image_push.log
-          make -C backend image/push repository="${IMAGE_REPOSITORY:?}" | tee "$log"
+          make -C backend image/push | tee "$log"
           image_tag=$(grep '^image_tag = ' "$log")
           {
             echo 'To release the API, open a pull request that sets this line in infra/gcp/api/vars/default.tfvars:'
