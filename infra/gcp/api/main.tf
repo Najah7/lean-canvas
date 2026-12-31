@@ -179,6 +179,42 @@ resource "google_cloud_run_v2_service" "main" {
           }
         }
       }
+
+      env {
+        name  = "SMTP_HOST"
+        value = var.smtp_host
+      }
+
+      env {
+        name  = "SMTP_PORT"
+        value = var.smtp_port
+      }
+
+      env {
+        name  = "SMTP_USERNAME"
+        value = var.smtp_username
+      }
+
+      env {
+        name = "SMTP_PASSWORD"
+
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.resend_api_key.secret_id
+            version = google_secret_manager_secret_version.resend_api_key.version
+          }
+        }
+      }
+
+      env {
+        name  = "MAIL_FROM"
+        value = var.mail_from
+      }
+
+      env {
+        name  = "APP_ORIGIN"
+        value = var.app_origin
+      }
     }
   }
 
@@ -187,6 +223,7 @@ resource "google_cloud_run_v2_service" "main" {
     google_secret_manager_secret_iam_member.database_url,
     google_secret_manager_secret_iam_member.otlp_headers,
     google_secret_manager_secret_iam_member.turnstile_secret_key,
+    google_secret_manager_secret_iam_member.resend_api_key,
   ]
 }
 

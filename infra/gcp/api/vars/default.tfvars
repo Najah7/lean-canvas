@@ -4,3 +4,11 @@ region = "asia-southeast1"
 
 # To deploy the API, replace it with the tag that make image/push printed.
 image_tag = "20261231-085333"
+
+# The password is the API key of Resend.
+smtp_host     = "smtp.resend.com"
+smtp_port     = "587"
+smtp_username = "resend"
+
+mail_from  = "Lean Canvas <no-reply@lean-canvas.jp>"
+app_origin = "https://lean-canvas.jp"
