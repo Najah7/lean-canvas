@@ -62,6 +62,9 @@ func writeCanvas(w http.ResponseWriter, status int, c canvas.Canvas) {
 func writeCanvasError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, canvas.ErrInvalidFrame),
+		errors.Is(err, canvas.ErrTitleTooLong),
+		errors.Is(err, canvas.ErrBlockTooLong),
+		errors.Is(err, canvas.ErrSubFieldTooLong),
 		errors.Is(err, canvas.ErrInvalidSort),
 		errors.Is(err, canvas.ErrInvalidPageSize),
 		errors.Is(err, canvas.ErrInvalidPageToken):

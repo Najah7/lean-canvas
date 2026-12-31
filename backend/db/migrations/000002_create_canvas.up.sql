@@ -14,7 +14,7 @@ CREATE TABLE canvas_block_types (
 CREATE TABLE canvases (
     id             text        PRIMARY KEY,
     owner_id       text        NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    title          text        NOT NULL,
+    title          text        NOT NULL CHECK (char_length(title) <= 100),
     frame          text        NOT NULL CHECK (frame IN ('walnut', 'gold', 'oak')),
     created_at     timestamptz NOT NULL DEFAULT now(),
     updated_at     timestamptz NOT NULL DEFAULT now(),
@@ -27,7 +27,11 @@ CREATE TABLE canvases (
 CREATE TABLE canvas_blocks (
     canvas_id      text        NOT NULL REFERENCES canvases (id) ON DELETE CASCADE,
     block_type_key text        NOT NULL REFERENCES canvas_block_types (key),
-    content        text        NOT NULL,
+    -- The keys listed here are the sub fields.
+    content        text        NOT NULL CHECK (char_length(content) <= CASE
+        WHEN block_type_key IN ('existingAlternatives', 'earlyAdopters', 'highLevelConcept') THEN 150
+        ELSE 500
+    END),
     created_at     timestamptz NOT NULL DEFAULT now(),
     updated_at     timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (canvas_id, block_type_key)
@@ -36,7 +40,7 @@ CREATE TABLE canvas_blocks (
 CREATE TABLE canvas_revisions (
     id               text        PRIMARY KEY,
     canvas_id        text        NOT NULL REFERENCES canvases (id) ON DELETE CASCADE,
-    title            text        NOT NULL,
+    title            text        NOT NULL CHECK (char_length(title) <= 100),
     frame            text        NOT NULL CHECK (frame IN ('walnut', 'gold', 'oak')),
     -- Set on the revision a revert made.
     restored_from_id text        REFERENCES canvas_revisions (id) ON DELETE SET NULL,
@@ -47,7 +51,11 @@ CREATE TABLE canvas_revisions (
 CREATE TABLE canvas_revision_blocks (
     revision_id    text        NOT NULL REFERENCES canvas_revisions (id) ON DELETE CASCADE,
     block_type_key text        NOT NULL REFERENCES canvas_block_types (key),
-    content        text        NOT NULL,
+    -- The keys listed here are the sub fields.
+    content        text        NOT NULL CHECK (char_length(content) <= CASE
+        WHEN block_type_key IN ('existingAlternatives', 'earlyAdopters', 'highLevelConcept') THEN 150
+        ELSE 500
+    END),
     created_at     timestamptz NOT NULL DEFAULT now(),
     updated_at     timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (revision_id, block_type_key)

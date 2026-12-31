@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/Najah7/lean-canvas/backend/test/testutil"
@@ -25,6 +26,11 @@ func TestCreateCanvas(t *testing.T) {
 			name:   "unknown block",
 			input:  testutil.Request{Method: http.MethodPost, Path: "/api/v1/canvases", Body: `{"frame": "gold", "blocks": {"unknown": "x"}}`},
 			output: testutil.Response{Status: http.StatusBadRequest, Body: `{"error": "invalid request body"}`},
+		},
+		{
+			name:   "block too long",
+			input:  testutil.Request{Method: http.MethodPost, Path: "/api/v1/canvases", Body: `{"frame": "gold", "blocks": {"problem": "` + strings.Repeat("a", 501) + `"}}`},
+			output: testutil.Response{Status: http.StatusBadRequest, Body: `{"error": "problem: must be at most 500 characters long"}`},
 		},
 	}
 
