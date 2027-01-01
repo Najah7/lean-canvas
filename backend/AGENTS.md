@@ -16,6 +16,7 @@ Go API. Read [internal/AGENTS.md](internal/AGENTS.md) before changing code under
 | `backend/` | `make gen/doc` | Regenerate `docs/` after changing swag annotations |
 | `backend/` | `make image/push` | Build the image and push it to `GCP_IMAGE_REPOSITORY`. To deploy it, see [infra/README.md](../infra/README.md#deploy-the-api). |
 | `backend/` | `cp .env.example .env && direnv allow` | Set up the environment variables of `make dev` and `make image/push`, once. [direnv](https://direnv.net) loads them through [.envrc](../.envrc). |
+| repository root | `make mail/up` | Start Mailpit, which `make dev` sends its mails to. Read them at http://localhost:8025 |
 | repository root | `make otel/up` | Start Grafana at http://localhost:3001, which `make dev` sends its logs and traces to |
 | repository root | `make otel/reset` | Delete the collected logs, traces and metrics, and start Grafana again |
 | repository root | `make db/up`, `make migrate/up` | Start the database and apply migrations |
@@ -131,6 +132,7 @@ Log these. For how, see [internal/AGENTS.md](internal/AGENTS.md#logs).
 | Authentication | `auth.<action>`, such as `auth.login` | `INFO` |
 | Authorization rejections | `authz.<check>`, such as `authz.rate_limit` | `INFO` |
 | Requests to and responses from external services, before and after each call | `http.client.request`, `http.client.response` | `INFO` |
+| Mails handed to the mail server, before and after each one | `smtp.client.request`, `smtp.client.response` | `INFO` |
 | Start and stop of the server | `app.start`, `app.stop` | `INFO` |
 
 ## Configuration

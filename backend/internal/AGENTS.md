@@ -20,7 +20,7 @@ Entities and value objects (`user.go`, `session.go`, `password.go`).
 
 ### usecase
 
-Application logic (`signup.go`, `login.go`).
+Application logic (`request_signup.go`, `login.go`).
 
 - One use case per file: `XxxUseCase` with `NewXxxUseCase`, exposing only `Execute`.
 - Takes input, builds domain values, and returns domain types or read models.

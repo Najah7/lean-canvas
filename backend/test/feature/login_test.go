@@ -52,7 +52,7 @@ func TestLogin(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			// Arrange
 			sut := testutil.NewServer(t)
-			testutil.Send(t, sut, http.MethodPost, "/api/v1/signup", `{"email":"registered@example.com","password":"password123","displayName":"Alice"}`)
+			testutil.SeedRegisteredUserTestData(t)
 
 			// Act
 			res, body := testutil.Send(t, sut, http.MethodPost, "/api/v1/login", tt.input)
