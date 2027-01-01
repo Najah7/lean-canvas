@@ -74,6 +74,8 @@ A plan that deletes or replaces anything stops the release. If that is intended,
 2. Merge a pull request into `develop` that sets the printed `image_tag` in [gcp/api/vars/default.tfvars](gcp/api/vars/default.tfvars).
 3. Release `develop`.
 
+The pull request of a release fails the check `backend result` when it changes what goes into the image but not `image_tag`. It does not tell whether the tag is of the latest image.
+
 Migrations reach production before the API that needs them, so each must work with the API that is running. Drop or rename only what the released API no longer uses.
 
 ### Set up CI/CD
