@@ -13,17 +13,21 @@ type Querier interface {
 	CreateCanvasBlock(ctx context.Context, arg CreateCanvasBlockParams) (CreateCanvasBlockRow, error)
 	CreateCanvasRevision(ctx context.Context, arg CreateCanvasRevisionParams) (CreateCanvasRevisionRow, error)
 	CreateCanvasRevisionBlock(ctx context.Context, arg CreateCanvasRevisionBlockParams) (CreateCanvasRevisionBlockRow, error)
+	CreatePendingSignupIfAbsent(ctx context.Context, arg CreatePendingSignupIfAbsentParams) error
 	CreateRatelimitBucketIfAbsent(ctx context.Context, arg CreateRatelimitBucketIfAbsentParams) error
 	CreateSession(ctx context.Context, arg CreateSessionParams) (CreateSessionRow, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error)
 	DeleteCanvasBlock(ctx context.Context, arg DeleteCanvasBlockParams) (DeleteCanvasBlockRow, error)
 	DeleteCanvasRevision(ctx context.Context, id string) (DeleteCanvasRevisionRow, error)
+	DeletePendingSignup(ctx context.Context, email string) error
 	DeleteSession(ctx context.Context, id string) (DeleteSessionRow, error)
 	GetCanvas(ctx context.Context, arg GetCanvasParams) (GetCanvasRow, error)
 	GetCanvasBlock(ctx context.Context, arg GetCanvasBlockParams) (GetCanvasBlockRow, error)
 	GetCanvasByShareToken(ctx context.Context, shareToken string) (GetCanvasByShareTokenRow, error)
 	GetCanvasRevision(ctx context.Context, id string) (GetCanvasRevisionRow, error)
 	GetDeletedCanvas(ctx context.Context, arg GetDeletedCanvasParams) (GetDeletedCanvasRow, error)
+	GetPendingSignup(ctx context.Context, email string) (GetPendingSignupRow, error)
+	GetPendingSignupByTokenHash(ctx context.Context, tokenHash string) (GetPendingSignupByTokenHashRow, error)
 	GetRatelimit(ctx context.Context, arg GetRatelimitParams) (GetRatelimitRow, error)
 	GetRatelimitBucket(ctx context.Context, arg GetRatelimitBucketParams) (GetRatelimitBucketRow, error)
 	// Expired sessions are returned too, so that the caller can delete them.
@@ -39,6 +43,7 @@ type Querier interface {
 	ListCanvasesByLastOpened(ctx context.Context, arg ListCanvasesByLastOpenedParams) ([]ListCanvasesByLastOpenedRow, error)
 	ListCanvasesByTitle(ctx context.Context, arg ListCanvasesByTitleParams) ([]ListCanvasesByTitleRow, error)
 	LockCanvas(ctx context.Context, id string) (string, error)
+	LockPendingSignup(ctx context.Context, email string) (string, error)
 	LockRatelimitBucket(ctx context.Context, arg LockRatelimitBucketParams) (string, error)
 	MarkCanvasOpened(ctx context.Context, id string) (MarkCanvasOpenedRow, error)
 	RestoreCanvas(ctx context.Context, id string) (RestoreCanvasRow, error)
@@ -46,6 +51,7 @@ type Querier interface {
 	UpdateCanvas(ctx context.Context, arg UpdateCanvasParams) (UpdateCanvasRow, error)
 	UpdateCanvasBlock(ctx context.Context, arg UpdateCanvasBlockParams) (UpdateCanvasBlockRow, error)
 	UpdateCanvasShareToken(ctx context.Context, arg UpdateCanvasShareTokenParams) (string, error)
+	UpdatePendingSignup(ctx context.Context, arg UpdatePendingSignupParams) error
 	UpdateRatelimitBucket(ctx context.Context, arg UpdateRatelimitBucketParams) error
 	UpdateSession(ctx context.Context, arg UpdateSessionParams) (UpdateSessionRow, error)
 }
