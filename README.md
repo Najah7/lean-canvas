@@ -22,11 +22,15 @@ English support is planned.
 
 ### Top page
 
-![Top page with the headline and the button to start a canvas](docs/images/top-page.png)
+![Top page with the headline about designing and analyzing a business with a canvas, and the buttons to start one](docs/images/top-page.png)
 
 ### Editor
 
+#### Lean Canvas
 ![Editor with the draft notes on the left and the nine blocks on the right](docs/images/lean-canvas.png)
+
+#### Business Model Canvas
+![Editor of a Business Model Canvas with the draft notes on the left and blocks such as partners and value proposition on the right](docs/images/business-canvas.png)
 
 ### Canvas list
 
@@ -39,14 +43,14 @@ English support is planned.
 ## Features
 
 - Sign up / Log in / Log out
-- Create Lean Canvases
-- Manage Lean Canvases
-- Manage the change history of Lean Canvases
+- Create Lean Canvases and Business Model Canvases
+- Manage multiple canvases
+- Manage the change history of canvases
   - Look back at past versions and see which blocks each one changed
   - Compare a version with the one before it
   - Restore a past version, or copy it as a new canvas
-- Export Lean Canvases (PDF, PNG)
-- Share Lean Canvases (read-only link)
+- Export canvases (PDF, PNG)
+- Share canvases (read-only link)
 
 ## Use Cases
 
