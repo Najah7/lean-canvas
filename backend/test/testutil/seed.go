@@ -57,3 +57,15 @@ func SeedExpiredRatelimitTestData(t *testing.T) {
 	t.Helper()
 	seed(t, "ratelimit_expired.sql")
 }
+
+// A user who signs in with "registered@example.com" and "password123".
+func SeedRegisteredUserTestData(t *testing.T) {
+	t.Helper()
+	seed(t, "registered_user.sql")
+}
+
+// Signups waiting for their tokens. Call it after SeedRegisteredUserTestData to have one that is registered meanwhile.
+func SeedPendingSignupTestData(t *testing.T) {
+	t.Helper()
+	seed(t, "pending_signup.sql")
+}

@@ -212,6 +212,22 @@ definitions:
     - title
     - updatedAt
     type: object
+  CompleteSignupRequest:
+    properties:
+      displayName:
+        example: Alice
+        type: string
+      password:
+        example: password123
+        type: string
+      token:
+        example: q3J0b2tlbi1mcm9tLXRoZS1tYWlsLWxpbms
+        type: string
+    required:
+    - displayName
+    - password
+    - token
+    type: object
   CredentialsRequest:
     properties:
       email:
@@ -349,23 +365,31 @@ definitions:
     type: object
   SignupRequest:
     properties:
-      displayName:
-        example: Alice
-        type: string
       email:
         example: user@example.com
-        type: string
-      password:
-        example: password123
         type: string
       turnstileToken:
         description: The token of the Turnstile widget. Required where the server
           verifies it.
         type: string
     required:
-    - displayName
     - email
-    - password
+    type: object
+  VerifySignupRequest:
+    properties:
+      token:
+        example: q3J0b2tlbi1mcm9tLXRoZS1tYWlsLWxpbms
+        type: string
+    required:
+    - token
+    type: object
+  VerifySignupResponse:
+    properties:
+      email:
+        example: user@example.com
+        type: string
+    required:
+    - email
     type: object
 info:
   contact: {}
@@ -905,14 +929,51 @@ paths:
     post:
       consumes:
       - application/json
-      description: Creates a user and sets the session cookie
+      description: Mails the link that completes the signup. The response is the same
+        for a registered email, which gets a notice instead
+      parameters:
+      - description: Email to sign up with
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SignupRequest'
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Accepted
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Request a signup
+      tags:
+      - auth
+  /signup:complete:
+    post:
+      consumes:
+      - application/json
+      description: Creates the user of the token and sets the session cookie
       parameters:
       - description: New user
         in: body
         name: request
         required: true
         schema:
-          $ref: '#/definitions/SignupRequest'
+          $ref: '#/definitions/CompleteSignupRequest'
       produces:
       - application/json
       responses:
@@ -924,23 +985,54 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/ErrorResponse'
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/ErrorResponse'
         "409":
           description: Conflict
           schema:
             $ref: '#/definitions/ErrorResponse'
-        "429":
-          description: Too Many Requests
+        "410":
+          description: Gone
           schema:
             $ref: '#/definitions/ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
             $ref: '#/definitions/ErrorResponse'
-      summary: Sign up
+      summary: Complete a signup
+      tags:
+      - auth
+  /signup:verify:
+    post:
+      consumes:
+      - application/json
+      description: Returns the email that the token of the mail link proves. The token
+        stays usable
+      parameters:
+      - description: Token of the mail link
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/VerifySignupRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/VerifySignupResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "410":
+          description: Gone
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Verify a signup token
       tags:
       - auth
 swagger: "2.0"

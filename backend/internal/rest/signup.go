@@ -2,68 +2,64 @@ package rest
 
 import (
 	"errors"
+	"math"
 	"net/http"
+	"strconv"
 
 	"github.com/Najah7/lean-canvas/backend/internal/auth"
 	"github.com/Najah7/lean-canvas/backend/internal/rest/middleware"
 )
 
 type SignupRequest struct {
-	Email       string `json:"email" example:"user@example.com" validate:"required"`
-	Password    string `json:"password" example:"password123" validate:"required"`
-	DisplayName string `json:"displayName" example:"Alice" validate:"required"`
+	Email string `json:"email" example:"user@example.com" validate:"required"`
 	// The token of the Turnstile widget. Required where the server verifies it.
 	TurnstileToken string `json:"turnstileToken,omitempty"`
 }
 
-type SignupHandler struct {
-	useCase *auth.SignupUseCase
+type RequestSignupHandler struct {
+	useCase *auth.RequestSignupUseCase
 }
 
-func NewSignupHandler(useCase *auth.SignupUseCase) *SignupHandler {
-	return &SignupHandler{useCase: useCase}
+func NewRequestSignupHandler(useCase *auth.RequestSignupUseCase) *RequestSignupHandler {
+	return &RequestSignupHandler{useCase: useCase}
 }
 
-// @Summary      Sign up
-// @Description  Creates a user and sets the session cookie
+// @Summary      Request a signup
+// @Description  Mails the link that completes the signup. The response is the same for a registered email, which gets a notice instead
 // @Tags         auth
 // @Accept       json
 // @Produce      json
-// @Param        request  body  SignupRequest  true  "New user"
-// @Success      201  {object}  SessionResponse
+// @Param        request  body  SignupRequest  true  "Email to sign up with"
+// @Success      202
 // @Failure      400  {object}  ErrorResponse
 // @Failure      403  {object}  ErrorResponse
-// @Failure      409  {object}  ErrorResponse
 // @Failure      429  {object}  ErrorResponse
 // @Failure      500  {object}  ErrorResponse
 // @Router       /signup [post]
-func (h *SignupHandler) Handle(w http.ResponseWriter, r *http.Request) {
+func (h *RequestSignupHandler) Handle(w http.ResponseWriter, r *http.Request) {
 	var req SignupRequest
 	if !decodeBody(w, r, &req) {
 		return
 	}
 
-	session, err := h.useCase.Execute(r.Context(), req.Email, req.Password, req.DisplayName, req.TurnstileToken)
+	retryAfter, err := h.useCase.Execute(r.Context(), req.Email, req.TurnstileToken)
 	switch {
 	case errors.Is(err, auth.ErrInvalidEmailSyntax),
 		errors.Is(err, auth.ErrEmailContainsDisplayName),
-		errors.Is(err, auth.ErrEmptyPassword),
-		errors.Is(err, auth.ErrShortPassword),
-		errors.Is(err, auth.ErrEmptyDisplayName),
-		errors.Is(err, auth.ErrEmailTooLong),
-		errors.Is(err, auth.ErrDisplayNameTooLong):
-		middleware.LogAuthFailure(r.Context(), "auth.signup", "", err)
+		errors.Is(err, auth.ErrEmailTooLong):
+		middleware.LogAuthFailure(r.Context(), "auth.signup_request", "", err)
 		WriteErrorMessage(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, auth.ErrNotHuman):
-		middleware.LogAuthFailure(r.Context(), "auth.signup", "", err)
+		middleware.LogAuthFailure(r.Context(), "auth.signup_request", "", err)
 		WriteErrorMessage(w, http.StatusForbidden, err.Error())
-	case errors.Is(err, auth.ErrEmailAlreadyExists):
-		middleware.LogAuthFailure(r.Context(), "auth.signup", "", err)
-		WriteErrorMessage(w, http.StatusConflict, err.Error())
+	case errors.Is(err, auth.ErrSignupTooSoon):
+		middleware.LogAuthFailure(r.Context(), "auth.signup_request", "", err)
+		w.Header().Set("Retry-After", strconv.Itoa(int(math.Ceil(retryAfter.Seconds()))))
+		WriteErrorMessage(w, http.StatusTooManyRequests, err.Error())
 	case err != nil:
 		WriteInternalError(w, r, err)
 	default:
-		middleware.LogAuthSuccess(r.Context(), "auth.signup", session.UserID)
-		writeSession(w, http.StatusCreated, session)
+		middleware.LogAuthSuccess(r.Context(), "auth.signup_request", "")
+		w.WriteHeader(http.StatusAccepted)
 	}
 }

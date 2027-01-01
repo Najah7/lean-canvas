@@ -801,7 +801,7 @@ const docTemplate = `{
         },
         "/signup": {
             "post": {
-                "description": "Creates a user and sets the session cookie",
+                "description": "Mails the link that completes the signup. The response is the same for a registered email, which gets a notice instead",
                 "consumes": [
                     "application/json"
                 ],
@@ -811,7 +811,62 @@ const docTemplate = `{
                 "tags": [
                     "auth"
                 ],
-                "summary": "Sign up",
+                "summary": "Request a signup",
+                "parameters": [
+                    {
+                        "description": "Email to sign up with",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/SignupRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/signup:complete": {
+            "post": {
+                "description": "Creates the user of the token and sets the session cookie",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Complete a signup",
                 "parameters": [
                     {
                         "description": "New user",
@@ -819,7 +874,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/SignupRequest"
+                            "$ref": "#/definitions/CompleteSignupRequest"
                         }
                     }
                 ],
@@ -836,20 +891,66 @@ const docTemplate = `{
                             "$ref": "#/definitions/ErrorResponse"
                         }
                     },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/ErrorResponse"
-                        }
-                    },
                     "409": {
                         "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }
                     },
-                    "429": {
-                        "description": "Too Many Requests",
+                    "410": {
+                        "description": "Gone",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/signup:verify": {
+            "post": {
+                "description": "Returns the email that the token of the mail link proves. The token stays usable",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Verify a signup token",
+                "parameters": [
+                    {
+                        "description": "Token of the mail link",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/VerifySignupRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/VerifySignupResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "410": {
+                        "description": "Gone",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }
@@ -1162,6 +1263,28 @@ const docTemplate = `{
                 }
             }
         },
+        "CompleteSignupRequest": {
+            "type": "object",
+            "required": [
+                "displayName",
+                "password",
+                "token"
+            ],
+            "properties": {
+                "displayName": {
+                    "type": "string",
+                    "example": "Alice"
+                },
+                "password": {
+                    "type": "string",
+                    "example": "password123"
+                },
+                "token": {
+                    "type": "string",
+                    "example": "q3J0b2tlbi1mcm9tLXRoZS1tYWlsLWxpbms"
+                }
+            }
+        },
         "CredentialsRequest": {
             "type": "object",
             "required": [
@@ -1356,26 +1479,40 @@ const docTemplate = `{
         "SignupRequest": {
             "type": "object",
             "required": [
-                "displayName",
-                "email",
-                "password"
+                "email"
             ],
             "properties": {
-                "displayName": {
-                    "type": "string",
-                    "example": "Alice"
-                },
                 "email": {
                     "type": "string",
                     "example": "user@example.com"
                 },
-                "password": {
-                    "type": "string",
-                    "example": "password123"
-                },
                 "turnstileToken": {
                     "description": "The token of the Turnstile widget. Required where the server verifies it.",
                     "type": "string"
+                }
+            }
+        },
+        "VerifySignupRequest": {
+            "type": "object",
+            "required": [
+                "token"
+            ],
+            "properties": {
+                "token": {
+                    "type": "string",
+                    "example": "q3J0b2tlbi1mcm9tLXRoZS1tYWlsLWxpbms"
+                }
+            }
+        },
+        "VerifySignupResponse": {
+            "type": "object",
+            "required": [
+                "email"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string",
+                    "example": "user@example.com"
                 }
             }
         }
