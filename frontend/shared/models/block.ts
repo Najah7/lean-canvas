@@ -1,4 +1,6 @@
 // TODO: this types should be generated from the schemas on the backend
+export type CanvasKind = "lean" | "business";
+
 export type BlockKey =
   | "problem"
   | "customerSegments"
@@ -8,7 +10,11 @@ export type BlockKey =
   | "revenueStreams"
   | "costStructure"
   | "keyMetrics"
-  | "unfairAdvantage";
+  | "unfairAdvantage"
+  | "keyPartners"
+  | "keyActivities"
+  | "keyResources"
+  | "customerRelationships";
 
 export type SubFieldKey = "existingAlternatives" | "earlyAdopters" | "highLevelConcept";
 

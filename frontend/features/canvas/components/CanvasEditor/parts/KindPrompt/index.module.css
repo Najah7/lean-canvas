@@ -1,0 +1,48 @@
+.popover {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 32px));
+  padding: 22px 24px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #fbfaf7;
+  color: #1d2740;
+  box-shadow: 0 12px 40px rgba(8, 13, 28, 0.6);
+}
+
+.popover::backdrop {
+  background: rgba(8, 13, 28, 0.4);
+}
+
+.heading {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.popover .choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 4px;
+  background: #1d2740;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* The global link colors are meant for the dark page. */
+.popover .toList {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 44px;
+  margin-top: 6px;
+  color: #1d2740;
+  font-weight: 700;
+}

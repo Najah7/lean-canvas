@@ -3,7 +3,10 @@ export const common = {
   login: "ログイン",
   signup: "新規登録",
   example: "記入例",
-  openBlankCanvas: "まっさらな一枚をひらく",
+  write: {
+    lean: "リーンキャンバスを書く",
+    business: "ビジネスキャンバスを書く",
+  },
   close: "閉じる",
   preparing: "準備中です",
   accountMenu: {

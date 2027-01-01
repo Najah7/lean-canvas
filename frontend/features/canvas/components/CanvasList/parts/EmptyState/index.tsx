@@ -7,9 +7,14 @@ export function EmptyState({ searched }: { searched: boolean }) {
     <div className={styles.empty}>
       <p>{searched ? i18n("canvas.list.noMatch", "ja") : i18n("canvas.list.none", "ja")}</p>
       {!searched && (
-        <Link className={`${styles.start} cta`} href="/canvases/new">
-          {i18n("common.openBlankCanvas", "ja")}
-        </Link>
+        <div className={styles.starts}>
+          <Link className={`${styles.start} cta`} href="/canvases/new?kind=lean">
+            {i18n("common.write.lean", "ja")}
+          </Link>
+          <Link className={`${styles.start} cta`} href="/canvases/new?kind=business">
+            {i18n("common.write.business", "ja")}
+          </Link>
+        </div>
       )}
     </div>
   );

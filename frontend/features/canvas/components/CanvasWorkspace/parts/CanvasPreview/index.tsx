@@ -40,7 +40,7 @@ export function CanvasPreview({ canvas, ready, activeKey, store, saveStatus }: P
       />
       <CanvasSheet ref={sheetRef} canvas={canvas} activeKey={activeKey} />
       <div className={styles.footerRow}>
-        <CanvasCaption title={canvas.title} updatedAt={canvas.updatedAt} />
+        <CanvasCaption kind={canvas.kind} title={canvas.title} updatedAt={canvas.updatedAt} />
         <FramePicker value={canvas.frame} onChange={(frame) => store?.setFrame(frame)} />
       </div>
     </>

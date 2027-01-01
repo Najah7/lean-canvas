@@ -10,7 +10,7 @@ import { i18n } from "@/i18n";
 import { useSharedCanvas } from "./api/useSharedCanvas";
 import styles from "./index.module.css";
 
-const LINKS = [{ href: "/canvases/new", text: i18n("canvas.viewer.create", "ja") }];
+const LINKS = [{ href: "/canvases/new?kind=lean", text: i18n("canvas.viewer.create", "ja") }];
 
 type Props = {
   canvasId: string;
@@ -33,7 +33,7 @@ export function ReadOnlyCanvas({ canvasId, token }: Props) {
             </div>
             <CanvasSheet ref={sheetRef} canvas={canvas} activeKey={null} />
             <div className={styles.caption}>
-              <CanvasCaption title={canvas.title} updatedAt={canvas.updatedAt} />
+              <CanvasCaption kind={canvas.kind} title={canvas.title} updatedAt={canvas.updatedAt} />
             </div>
           </>
         )}

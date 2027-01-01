@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { CanvasItemMenu } from "@/features/canvas/components/CanvasItemMenu";
 import { CanvasThumbnail } from "@/features/canvas/components/CanvasThumbnail";
+import { KindLabel } from "@/features/canvas/components/KindLabel";
 import { RenameInput } from "@/features/canvas/components/RenameInput";
 import type { ListedCanvas } from "@/features/canvas/models/canvasList";
 import styles from "./index.module.css";
@@ -46,7 +47,7 @@ export function CanvasCard({ canvas, untitled, href, date, store }: Props) {
   return (
     <article ref={rootRef} className={styles.card}>
       <Link className={styles.picture} href={href} aria-label={name}>
-        <CanvasThumbnail frame={canvas.frame} blocks={canvas.blocks} size="card" />
+        <CanvasThumbnail kind={canvas.kind} frame={canvas.frame} blocks={canvas.blocks} size="card" />
       </Link>
       <div className={styles.caption}>
         <div className={styles.text}>
@@ -55,7 +56,9 @@ export function CanvasCard({ canvas, untitled, href, date, store }: Props) {
           ) : (
             <h2 className={styles.title}>{name}</h2>
           )}
-          <p className={styles.date}>{date}</p>
+          <p className={styles.date}>
+            <KindLabel kind={canvas.kind} /> {date}
+          </p>
         </div>
         {store && (
           <CanvasItemMenu

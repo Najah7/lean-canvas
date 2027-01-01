@@ -16,6 +16,7 @@ export function DiffSheet({ content, base, titleAdded }: Props) {
 
   return (
     <SheetLayout
+      kind={content.kind}
       frame={content.frame}
       title={titleAdded ? <DiffLines lines={[{ kind: "added", text: title }]} /> : title}
       text={(key) => {

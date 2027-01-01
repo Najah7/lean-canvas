@@ -20,6 +20,9 @@ export const canvas = {
   share: "共有",
   loadFailed: "読み込めませんでした",
   toList: "一覧へ",
+  kindPrompt: {
+    heading: "どちらのキャンバスを書きますか？",
+  },
   list: {
     heading: "最近のキャンバス",
     groups: {
@@ -30,7 +33,7 @@ export const canvas = {
       older: "それ以前",
     } satisfies Record<DateGroup, string>,
     metaTitle: "キャンバス一覧",
-    metaDescription: "描いたリーンキャンバスをさがして、ひらいて、整理できます。",
+    metaDescription: "描いたキャンバスをさがして、ひらいて、整理できます。",
     requestFailed: "通信できませんでした",
     titleTooLong: (max: number) => `名前は${max}文字以内にしてください`,
     none: "最初の一枚を描いてみましょう。",
@@ -47,6 +50,10 @@ export const canvas = {
     undo: "元に戻す",
   },
   listItem: {
+    kind: {
+      lean: "リーン",
+      business: "ビジネスキャンバス",
+    },
     rowDate: date2label,
     cardDate: (value: Date, kind: DateKind) =>
       kind === "today" ? `今日 ${date2time(value)}` : date2label(value, kind),
@@ -66,7 +73,10 @@ export const canvas = {
   },
   picker: {
     heading: "新しいキャンバスを描く",
-    blank: "まっさらな一枚",
+    blank: {
+      lean: "リーンキャンバス",
+      business: "ビジネスキャンバス",
+    },
   },
   exampleList: {
     metaTitle: "キャンバス一覧の記入例",
@@ -78,7 +88,10 @@ export const canvas = {
     metaDescription: "架空の事業「となりの工具箱」を例にした、リーンキャンバスの記入例です。",
   },
   caption: {
-    kind: "リーンキャンバス",
+    kind: {
+      lean: "リーンキャンバス",
+      business: "ビジネスキャンバス",
+    },
     draftDate: (iso: string) => {
       const date = new Date(iso);
       if (Number.isNaN(date.getTime())) return "";
@@ -96,7 +109,7 @@ export const canvas = {
     leaveYes: "はい、閉じる",
     leaveNo: "いいえ、描きつづける",
     metaTitle: "キャンバス",
-    metaDescription: "9つの枠を書きこみながら、額縁に入ったリーンキャンバスを眺められます。",
+    metaDescription: "9つの枠を書きこみながら、額縁に入ったキャンバスを眺められます。",
   },
   notFound: {
     heading: "キャンバスが見つかりませんでした",

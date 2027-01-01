@@ -6,6 +6,18 @@ describe("countEmptyBlocks", () => {
     expect(countEmptyBlocks(emptyContent())).toBe(9);
   });
 
+  it("counts the blocks of the type of the canvas", () => {
+    // Arrange
+    const content = emptyContent("business");
+    const canvas = { ...content, blocks: { ...content.blocks, keyPartners: "a", problem: "ignored" } };
+
+    // Act
+    const count = countEmptyBlocks(canvas);
+
+    // Assert
+    expect(count).toBe(8);
+  });
+
   it("treats whitespace-only input as empty", () => {
     const canvas = emptyContent();
     canvas.blocks.problem = " 　\n\t";

@@ -1,4 +1,4 @@
-import type { CanvasContent } from "@/features/canvas/models/canvas";
+import { emptyContent, type CanvasContent } from "@/features/canvas/models/canvas";
 import { getExpiring, removeExpiring, setExpiring } from "@/shared/storage/expiringStorage";
 import { isSameSource, type CanvasSource } from "./source";
 
@@ -22,7 +22,11 @@ export function writeDraft(draft: Draft): boolean {
 export function readDraft(source: CanvasSource): Draft | undefined {
   try {
     const draft = getExpiring<Draft>(KEY);
-    return draft && isSameSource(draft.source, source) ? draft : undefined;
+    if (!draft || !isSameSource(draft.source, source)) return undefined;
+    // A draft stored before the kinds lacks the kind and the blocks added with it.
+    const empty = emptyContent();
+    const content = { ...empty, ...draft.content, blocks: { ...empty.blocks, ...draft.content.blocks } };
+    return { ...draft, content };
   } catch {
     return undefined;
   }

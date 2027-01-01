@@ -52,12 +52,12 @@ function revisions2unlinkedVersions(
   }));
   if (unlinked[0]?.current) return unlinked;
 
-  const { title, frame, blocks, updatedAt } = canvas;
+  const { title, kind, frame, blocks, updatedAt } = canvas;
   const unstored = {
     key: "current",
     revisionId: null,
     at: updatedAt,
-    content: { title, frame, blocks },
+    content: { title, kind, frame, blocks },
     current: true,
   };
   return [unstored, ...unlinked];
@@ -82,9 +82,9 @@ export type VersionChanges = {
 export function changesBetween(previous: CanvasContent | null, next: CanvasContent): VersionChanges {
   const changed = (key: keyof CanvasContent["blocks"]) => !sameText(previous?.blocks[key] ?? "", next.blocks[key]);
   return {
-    blocks: BLOCKS.filter(({ key, sub }) => changed(key) || (sub !== undefined && changed(sub.key))).map(
-      ({ key }) => key,
-    ),
+    blocks: BLOCKS[next.kind]
+      .filter(({ key, sub }) => changed(key) || (sub !== undefined && changed(sub.key)))
+      .map(({ key }) => key),
     title: previous !== null && previous.title !== next.title,
     frame: previous !== null && previous.frame !== next.frame,
   };

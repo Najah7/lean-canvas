@@ -1,4 +1,4 @@
-import { CreateLeanCanvasLink } from "@/features/home/components/CreateLeanCanvasLink";
+import { CreateCanvasLink } from "@/features/home/components/CreateCanvasLink";
 import { i18n } from "@/i18n";
 import styles from "./index.module.css";
 
@@ -18,7 +18,10 @@ export function HomeHero() {
             {i18n("home.hero.heroLead2", "ja")}
           </p>
           <div className={styles.heroActions}>
-            <CreateLeanCanvasLink>{i18n("home.hero.start", "ja")}</CreateLeanCanvasLink>
+            <div className={styles.starts}>
+              <CreateCanvasLink kind="lean" />
+              <CreateCanvasLink kind="business" />
+            </div>
             <a href="#guide" className={styles.sub}>
               {i18n("home.hero.seeGuide", "ja")}
             </a>

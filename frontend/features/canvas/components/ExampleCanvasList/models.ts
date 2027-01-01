@@ -1,8 +1,8 @@
-import { emptyContent, type LeanCanvas } from "@/features/canvas/models/canvas";
+import { emptyContent, type Canvas } from "@/features/canvas/models/canvas";
 import { BLOCKS } from "@/shared/data/blocks";
 import type { ExampleEntry } from "./data";
 
-export function entry2canvas({ title, frame, daysAgo, time, filled }: ExampleEntry, index: number): LeanCanvas {
+export function entry2canvas({ title, frame, daysAgo, time, filled }: ExampleEntry, index: number): Canvas {
   const [hour, minute] = time.split(":").map(Number);
   const date = new Date();
   date.setDate(date.getDate() - daysAgo);
@@ -10,7 +10,7 @@ export function entry2canvas({ title, frame, daysAgo, time, filled }: ExampleEnt
   const openedAt = date.toISOString();
 
   const content = { ...emptyContent(), title, frame };
-  for (const block of BLOCKS) {
+  for (const block of BLOCKS.lean) {
     if (filled.includes(block.number)) content.blocks[block.key] = block.prompt;
   }
 

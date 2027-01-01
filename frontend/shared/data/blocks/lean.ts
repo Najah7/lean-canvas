@@ -1,7 +1,7 @@
 import type { BlockDefinition } from "@/shared/models/block";
 
 // TODO: temporary data, this data should be managed by the backend.
-export const BLOCKS: readonly BlockDefinition[] = [
+export const LEAN_BLOCKS: readonly BlockDefinition[] = [
   {
     key: "problem",
     number: 1,
