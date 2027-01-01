@@ -15,6 +15,7 @@ import (
 	"github.com/Najah7/lean-canvas/backend/internal/adapter/chi"
 	"github.com/Najah7/lean-canvas/backend/internal/adapter/otel"
 	"github.com/Najah7/lean-canvas/backend/internal/adapter/postgres"
+	"github.com/Najah7/lean-canvas/backend/internal/adapter/smtp"
 	"github.com/Najah7/lean-canvas/backend/internal/adapter/swagger"
 	"github.com/Najah7/lean-canvas/backend/internal/adapter/turnstile"
 	"github.com/Najah7/lean-canvas/backend/internal/adapter/ulid"
@@ -79,13 +80,17 @@ func serve(conf conf.ApplicationConf) error {
 		slog.Info("signups are not verified, as TURNSTILE_SECRET_KEY is not set", slog.String("event.name", "app.start"))
 	}
 
+	if conf.Mail.Host == "" {
+		slog.Info("mails are not sent, as SMTP_HOST is not set", slog.String("event.name", "app.start"))
+	}
+
 	requestLogger := middleware.NewRequestLogger(chi.RoutePattern{}.Get)
 	recoverer := middleware.NewRecoverer(rest.WriteErrorMessage)
 
 	r := chi.NewRouter()
 	r.Use(chi.Tracing(serviceName), requestLogger.Middleware, recoverer.Middleware)
 	r.Get("/docs/*", swagger.UI())
-	r.Mount("/", newRouter(postgres.NewAuthStore(pool), postgres.NewCanvasStore(pool), postgres.NewRatelimitStore(pool), ulid.Generator{}, argon2id.Hasher{}, turnstile.NewVerifier(conf.Turnstile.SecretKey), chi.URLParams{}, pool))
+	r.Mount("/", newRouter(postgres.NewAuthStore(pool), postgres.NewCanvasStore(pool), postgres.NewRatelimitStore(pool), ulid.Generator{}, argon2id.Hasher{}, turnstile.NewVerifier(conf.Turnstile.SecretKey), smtp.NewMailer(conf.Mail.Host, conf.Mail.Port, conf.Mail.Username, conf.Mail.Password, conf.Mail.From, conf.App.Origin), chi.URLParams{}, pool))
 
 	server := &http.Server{
 		Addr:     ":" + conf.Server.Port,
@@ -121,12 +126,14 @@ const (
 	basePath    = "/api/v1"
 )
 
-func newRouter(authStore auth.Store, canvasStore canvas.Store, ratelimitStore ratelimit.Store, idGenerator auth.IDGenerator, hasher auth.PasswordHasher, verifier auth.HumanVerifier, params rest.URLParams, database rest.Pinger) http.Handler {
+func newRouter(authStore auth.Store, canvasStore canvas.Store, ratelimitStore ratelimit.Store, idGenerator auth.IDGenerator, hasher auth.PasswordHasher, verifier auth.HumanVerifier, mailer auth.Mailer, params rest.URLParams, database rest.Pinger) http.Handler {
 	authenticate := middleware.NewAuthenticator(auth.NewVerifySessionUseCase(authStore), rest.WriteErrorMessage, rest.WriteInternalError)
 	routePattern := chi.RoutePattern{BasePath: basePath}
 	userRateLimiter := middleware.NewRateLimiter(ratelimit.NewConsumeByUserUseCase(ratelimitStore), middleware.UserID, routePattern.Get, rest.WriteErrorMessage, rest.WriteInternalError)
 
-	signup := rest.NewSignupHandler(auth.NewSignupUseCase(authStore, idGenerator, hasher, verifier))
+	requestSignup := rest.NewRequestSignupHandler(auth.NewRequestSignupUseCase(authStore, verifier, mailer))
+	verifySignup := rest.NewVerifySignupHandler(auth.NewVerifySignupUseCase(authStore))
+	completeSignup := rest.NewCompleteSignupHandler(auth.NewCompleteSignupUseCase(authStore, idGenerator, hasher))
 	login := rest.NewLoginHandler(auth.NewLoginUseCase(authStore, idGenerator, hasher))
 	logout := rest.NewLogoutHandler(auth.NewLogoutUseCase(authStore))
 	getMe := rest.NewGetMeHandler(auth.NewGetUserUseCase(authStore))
@@ -150,7 +157,9 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, ratelimitStore ra
 
 	r := chi.NewRouter()
 	r.Route(basePath, func(r *chi.Router) {
-		r.Post("/signup", signup.Handle)
+		r.Post("/signup", requestSignup.Handle)
+		r.Post("/signup:verify", verifySignup.Handle)
+		r.Post("/signup:complete", completeSignup.Handle)
 		r.Post("/login", login.Handle)
 		r.Post("/logout", logout.Handle)
 

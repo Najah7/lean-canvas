@@ -30,3 +30,7 @@ func (s *AuthStore) Users() auth.UserRepository {
 func (s *AuthStore) Sessions() auth.SessionRepository {
 	return &sessionRepository{queries: s.queries}
 }
+
+func (s *AuthStore) PendingSignups() auth.PendingSignupRepository {
+	return &pendingSignupRepository{queries: s.queries}
+}

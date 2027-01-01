@@ -2,7 +2,8 @@ package feature_test
 
 import (
 	"net/http"
-	"strings"
+	"strconv"
+	"sync"
 	"testing"
 
 	"github.com/Najah7/lean-canvas/backend/test/testutil"
@@ -15,12 +16,17 @@ func TestSignup(t *testing.T) {
 		output testutil.Response
 	}{
 		{
-			name:  "created",
-			input: `{"email":"new@example.com","password":"password123","displayName":"Alice"}`,
+			name:  "accepted",
+			input: `{"email":"new@example.com"}`,
 			output: testutil.Response{
-				Status: http.StatusCreated,
-				Body:   `{"userId":"<ulid>","expiresAt":"<time>"}`,
-				Cookie: testutil.SessionIssued,
+				Status: http.StatusAccepted,
+			},
+		},
+		{
+			name:  "registered email",
+			input: `{"email":"registered@example.com"}`,
+			output: testutil.Response{
+				Status: http.StatusAccepted,
 			},
 		},
 		{
@@ -33,34 +39,10 @@ func TestSignup(t *testing.T) {
 		},
 		{
 			name:  "invalid email",
-			input: `{"email":"example.com","password":"password123","displayName":"Alice"}`,
+			input: `{"email":"example.com"}`,
 			output: testutil.Response{
 				Status: http.StatusBadRequest,
 				Body:   `{"error":"invalid email syntax"}`,
-			},
-		},
-		{
-			name:  "short password",
-			input: `{"email":"new@example.com","password":"short","displayName":"Alice"}`,
-			output: testutil.Response{
-				Status: http.StatusBadRequest,
-				Body:   `{"error":"password must be at least 8 characters long"}`,
-			},
-		},
-		{
-			name:  "display name too long",
-			input: `{"email":"new@example.com","password":"password123","displayName":"` + strings.Repeat("a", 51) + `"}`,
-			output: testutil.Response{
-				Status: http.StatusBadRequest,
-				Body:   `{"error":"display name must be at most 50 characters long"}`,
-			},
-		},
-		{
-			name:  "email already exists",
-			input: `{"email":"registered@example.com","password":"password123","displayName":"Alice"}`,
-			output: testutil.Response{
-				Status: http.StatusConflict,
-				Body:   `{"error":"email already exists"}`,
 			},
 		},
 	}
@@ -69,7 +51,7 @@ func TestSignup(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			// Arrange
 			sut := testutil.NewServer(t)
-			testutil.Send(t, sut, http.MethodPost, "/api/v1/signup", `{"email":"registered@example.com","password":"password123","displayName":"Alice"}`)
+			testutil.SeedRegisteredUserTestData(t)
 
 			// Act
 			res, body := testutil.Send(t, sut, http.MethodPost, "/api/v1/signup", tt.input)
@@ -77,5 +59,61 @@ func TestSignup(t *testing.T) {
 			// Assert
 			testutil.AssertResponse(t, res, body, tt.output)
 		})
+	}
+}
+
+func TestSignupAgainTooSoon(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+	}{
+		{name: "new email", input: `{"email":"new@example.com"}`},
+		{name: "registered email", input: `{"email":"registered@example.com"}`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Arrange
+			sut := testutil.NewServer(t)
+			testutil.SeedRegisteredUserTestData(t)
+			testutil.Send(t, sut, http.MethodPost, "/api/v1/signup", tt.input)
+
+			// Act
+			res, body := testutil.Send(t, sut, http.MethodPost, "/api/v1/signup", tt.input)
+
+			// Assert
+			testutil.AssertResponse(t, res, body, testutil.Response{
+				Status: http.StatusTooManyRequests,
+				Body:   `{"error":"too many requests"}`,
+			})
+			if seconds, err := strconv.Atoi(res.Header.Get("Retry-After")); err != nil || seconds < 1 || seconds > 60 {
+				t.Errorf("got Retry-After %q", res.Header.Get("Retry-After"))
+			}
+		})
+	}
+}
+
+func TestSignupAtOnce(t *testing.T) {
+	// Arrange
+	sut := testutil.NewServer(t)
+	statuses := make([]int, 10)
+
+	// Act
+	var wg sync.WaitGroup
+	for i := range statuses {
+		wg.Go(func() {
+			res, _ := testutil.Send(t, sut, http.MethodPost, "/api/v1/signup", `{"email":"new@example.com"}`)
+			statuses[i] = res.StatusCode
+		})
+	}
+	wg.Wait()
+
+	// Assert
+	counts := map[int]int{}
+	for _, status := range statuses {
+		counts[status]++
+	}
+	if counts[http.StatusAccepted] != 1 || counts[http.StatusTooManyRequests] != len(statuses)-1 {
+		t.Errorf("got statuses %v", statuses)
 	}
 }
