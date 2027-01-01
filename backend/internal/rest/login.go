@@ -25,6 +25,7 @@ func NewLoginHandler(useCase *auth.LoginUseCase) *LoginHandler {
 // @Success      200  {object}  SessionResponse
 // @Failure      400  {object}  ErrorResponse
 // @Failure      401  {object}  ErrorResponse
+// @Failure      403  {object}  ErrorResponse
 // @Failure      429  {object}  ErrorResponse
 // @Failure      500  {object}  ErrorResponse
 // @Router       /login [post]
@@ -34,11 +35,14 @@ func (h *LoginHandler) Handle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	session, err := h.useCase.Execute(r.Context(), req.Email, req.Password)
+	session, err := h.useCase.Execute(r.Context(), req.Email, req.Password, req.TurnstileToken)
 	switch {
 	case errors.Is(err, auth.ErrInvalidCredentials):
 		middleware.LogAuthFailure(r.Context(), "auth.login", "", err)
 		WriteErrorMessage(w, http.StatusUnauthorized, err.Error())
+	case errors.Is(err, auth.ErrNotHuman):
+		middleware.LogAuthFailure(r.Context(), "auth.login", "", err)
+		WriteErrorMessage(w, http.StatusForbidden, err.Error())
 	case err != nil:
 		WriteInternalError(w, r, err)
 	default:

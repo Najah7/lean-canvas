@@ -236,6 +236,10 @@ definitions:
       password:
         example: password123
         type: string
+      turnstileToken:
+        description: The token of the Turnstile widget. Required where the server
+          verifies it.
+        type: string
     required:
     - email
     - password
@@ -817,6 +821,10 @@ paths:
             $ref: '#/definitions/ErrorResponse'
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/ErrorResponse'
         "429":
