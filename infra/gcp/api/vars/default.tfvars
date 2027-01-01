@@ -3,7 +3,7 @@ project_id = "lean-canvas-519113"
 region = "asia-southeast1"
 
 # To deploy the API, replace it with the tag that make image/push printed.
-image_tag = "20261231-085333"
+image_tag = "20270101-005903"
 
 # The password is the API key of Resend.
 smtp_host     = "smtp.resend.com"
