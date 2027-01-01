@@ -57,6 +57,15 @@ type CanvasRevisionBlock struct {
 	UpdatedAt    time.Time
 }
 
+type PendingSignup struct {
+	Email     string
+	TokenHash string
+	ExpiresAt time.Time
+	SentAt    time.Time
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
 type Ratelimit struct {
 	Method        string
 	Path          string

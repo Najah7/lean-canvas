@@ -17,3 +17,12 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
     }
+
+    pending_signups {
+        citext email PK "not a user yet"
+        text token_hash UK "SHA-256 of the token in the mail"
+        timestamptz expires_at
+        timestamptz sent_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
