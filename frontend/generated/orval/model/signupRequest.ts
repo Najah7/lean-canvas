@@ -7,9 +7,7 @@
  */
 
 export interface SignupRequest {
-  displayName: string;
   email: string;
-  password: string;
   /** The token of the Turnstile widget. Required where the server verifies it. */
   turnstileToken?: string;
 }
