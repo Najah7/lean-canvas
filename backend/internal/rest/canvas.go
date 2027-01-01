@@ -12,7 +12,9 @@ import (
 const maxCanvasBodyBytes = 64 << 10
 
 type CanvasRequest struct {
-	Title  string         `json:"title" example:"My idea"`
+	Title string `json:"title" example:"My idea"`
+	// Left out, it is lean. It cannot be changed afterwards.
+	Kind   string         `json:"kind,omitempty" example:"lean" enums:"lean,business"`
 	Frame  string         `json:"frame" example:"walnut" enums:"walnut,gold,oak" validate:"required"`
 	Blocks *BlocksRequest `json:"blocks" validate:"required"`
 }
@@ -20,6 +22,7 @@ type CanvasRequest struct {
 type CanvasResponse struct {
 	ID           string         `json:"id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
 	Title        string         `json:"title" example:"My idea" validate:"required"`
+	Kind         string         `json:"kind" example:"lean" enums:"lean,business" validate:"required"`
 	Frame        string         `json:"frame" example:"walnut" enums:"walnut,gold,oak" validate:"required"`
 	Blocks       BlocksResponse `json:"blocks" validate:"required"`
 	CreatedAt    time.Time      `json:"createdAt" example:"2026-12-27T19:00:00+09:00" validate:"required"`
@@ -50,6 +53,7 @@ func writeCanvas(w http.ResponseWriter, status int, c canvas.Canvas) {
 	writeJSON(w, status, CanvasResponse{
 		ID:           c.ID,
 		Title:        c.Title,
+		Kind:         string(c.Kind),
 		Frame:        string(c.Frame),
 		Blocks:       BlocksResponse(c.Blocks),
 		CreatedAt:    c.CreatedAt,
@@ -62,6 +66,8 @@ func writeCanvas(w http.ResponseWriter, status int, c canvas.Canvas) {
 func writeCanvasError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, canvas.ErrInvalidFrame),
+		errors.Is(err, canvas.ErrInvalidKind),
+		errors.Is(err, canvas.ErrBlockNotOfKind),
 		errors.Is(err, canvas.ErrTitleTooLong),
 		errors.Is(err, canvas.ErrBlockTooLong),
 		errors.Is(err, canvas.ErrSubFieldTooLong),

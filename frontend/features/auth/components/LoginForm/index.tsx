@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Turnstile } from "@/features/auth/components/Turnstile";
+import { useHumanCheck } from "@/features/auth/hooks/useHumanCheck";
 import { AuthLayout } from "@/features/auth/layout/AuthLayout";
 import { i18n } from "@/i18n";
 import { loginSchema, type LoginValues } from "@/features/auth/models/credentials";
@@ -16,10 +18,13 @@ const DEFAULT_VALUES: LoginValues = { email: "", password: "" };
 
 export function LoginForm() {
   const router = useRouter();
+  const { widgetKey, setToken, renew, withToken } = useHumanCheck();
   const login = useLogin({
     onSuccess: () => router.push(takeReturnPath() ?? "/canvases"),
     onFailure: (failure) => {
+      renew();
       if (failure === "rateLimited") showRateLimited();
+      else if (failure === "notHuman") toast.error(i18n("auth.humanCheck.failedError", "ja"));
       else
         toast.error(
           failure === "wrongCredentials" ? i18n("auth.login.credentialsError", "ja") : i18n("auth.requestFailed", "ja"),
@@ -37,7 +42,7 @@ export function LoginForm() {
       switchLink={{ href: "/signup", text: i18n("common.signup", "ja") }}
     >
       {/* "post" keeps the credentials out of the URL if the form is submitted before hydration. */}
-      <form noValidate method="post" className={styles.form} onSubmit={onSubmit(login)}>
+      <form noValidate method="post" className={styles.form} onSubmit={onSubmit(withToken(login))}>
         <TextField
           {...register("email")}
           type="email"
@@ -56,6 +61,7 @@ export function LoginForm() {
             {i18n("auth.login.forgot", "ja")}
           </button>
         </PasswordField>
+        <Turnstile key={widgetKey} onToken={setToken} />
         <SubmitButton text={i18n("auth.login.submit", "ja")} disabled={locked} />
       </form>
     </AuthLayout>

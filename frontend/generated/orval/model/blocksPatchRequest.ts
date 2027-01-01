@@ -9,11 +9,15 @@
 export interface BlocksPatchRequest {
   channels?: string;
   costStructure?: string;
+  customerRelationships?: string;
   customerSegments?: string;
   earlyAdopters?: string;
   existingAlternatives?: string;
   highLevelConcept?: string;
+  keyActivities?: string;
   keyMetrics?: string;
+  keyPartners?: string;
+  keyResources?: string;
   problem?: string;
   revenueStreams?: string;
   solution?: string;

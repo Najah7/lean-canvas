@@ -77,7 +77,7 @@ func serve(conf conf.ApplicationConf) error {
 	defer pool.Close()
 
 	if conf.Turnstile.SecretKey == "" {
-		slog.Info("signups are not verified, as TURNSTILE_SECRET_KEY is not set", slog.String("event.name", "app.start"))
+		slog.Info("signups and logins are not verified, as TURNSTILE_SECRET_KEY is not set", slog.String("event.name", "app.start"))
 	}
 
 	if conf.Mail.Host == "" {
@@ -134,7 +134,7 @@ func newRouter(authStore auth.Store, canvasStore canvas.Store, ratelimitStore ra
 	requestSignup := rest.NewRequestSignupHandler(auth.NewRequestSignupUseCase(authStore, verifier, mailer))
 	verifySignup := rest.NewVerifySignupHandler(auth.NewVerifySignupUseCase(authStore))
 	completeSignup := rest.NewCompleteSignupHandler(auth.NewCompleteSignupUseCase(authStore, idGenerator, hasher))
-	login := rest.NewLoginHandler(auth.NewLoginUseCase(authStore, idGenerator, hasher))
+	login := rest.NewLoginHandler(auth.NewLoginUseCase(authStore, idGenerator, hasher, verifier))
 	logout := rest.NewLogoutHandler(auth.NewLogoutUseCase(authStore))
 	getMe := rest.NewGetMeHandler(auth.NewGetUserUseCase(authStore))
 

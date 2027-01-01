@@ -642,6 +642,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/ErrorResponse"
                         }
                     },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
                     "429": {
                         "description": "Too Many Requests",
                         "schema": {
@@ -975,6 +981,9 @@ const docTemplate = `{
                 "costStructure": {
                     "type": "string"
                 },
+                "customerRelationships": {
+                    "type": "string"
+                },
                 "customerSegments": {
                     "type": "string"
                 },
@@ -987,7 +996,16 @@ const docTemplate = `{
                 "highLevelConcept": {
                     "type": "string"
                 },
+                "keyActivities": {
+                    "type": "string"
+                },
                 "keyMetrics": {
+                    "type": "string"
+                },
+                "keyPartners": {
+                    "type": "string"
+                },
+                "keyResources": {
                     "type": "string"
                 },
                 "problem": {
@@ -1016,6 +1034,9 @@ const docTemplate = `{
                 "costStructure": {
                     "type": "string"
                 },
+                "customerRelationships": {
+                    "type": "string"
+                },
                 "customerSegments": {
                     "type": "string"
                 },
@@ -1028,7 +1049,16 @@ const docTemplate = `{
                 "highLevelConcept": {
                     "type": "string"
                 },
+                "keyActivities": {
+                    "type": "string"
+                },
                 "keyMetrics": {
+                    "type": "string"
+                },
+                "keyPartners": {
+                    "type": "string"
+                },
+                "keyResources": {
                     "type": "string"
                 },
                 "problem": {
@@ -1053,11 +1083,15 @@ const docTemplate = `{
             "required": [
                 "channels",
                 "costStructure",
+                "customerRelationships",
                 "customerSegments",
                 "earlyAdopters",
                 "existingAlternatives",
                 "highLevelConcept",
+                "keyActivities",
                 "keyMetrics",
+                "keyPartners",
+                "keyResources",
                 "problem",
                 "revenueStreams",
                 "solution",
@@ -1069,6 +1103,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "costStructure": {
+                    "type": "string"
+                },
+                "customerRelationships": {
                     "type": "string"
                 },
                 "customerSegments": {
@@ -1083,7 +1120,16 @@ const docTemplate = `{
                 "highLevelConcept": {
                     "type": "string"
                 },
+                "keyActivities": {
+                    "type": "string"
+                },
                 "keyMetrics": {
+                    "type": "string"
+                },
+                "keyPartners": {
+                    "type": "string"
+                },
+                "keyResources": {
                     "type": "string"
                 },
                 "problem": {
@@ -1161,6 +1207,15 @@ const docTemplate = `{
                     ],
                     "example": "walnut"
                 },
+                "kind": {
+                    "description": "Left out, it is lean. It cannot be changed afterwards.",
+                    "type": "string",
+                    "enum": [
+                        "lean",
+                        "business"
+                    ],
+                    "example": "lean"
+                },
                 "title": {
                     "type": "string",
                     "example": "My idea"
@@ -1174,6 +1229,7 @@ const docTemplate = `{
                 "createdAt",
                 "frame",
                 "id",
+                "kind",
                 "lastOpenedAt",
                 "title",
                 "updatedAt"
@@ -1198,6 +1254,14 @@ const docTemplate = `{
                 "id": {
                     "type": "string",
                     "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "lean",
+                        "business"
+                    ],
+                    "example": "lean"
                 },
                 "lastOpenedAt": {
                     "type": "string",
@@ -1224,6 +1288,7 @@ const docTemplate = `{
                 "createdAt",
                 "frame",
                 "id",
+                "kind",
                 "lastOpenedAt",
                 "title",
                 "updatedAt"
@@ -1248,6 +1313,14 @@ const docTemplate = `{
                 "id": {
                     "type": "string",
                     "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "lean",
+                        "business"
+                    ],
+                    "example": "lean"
                 },
                 "lastOpenedAt": {
                     "type": "string",
@@ -1299,6 +1372,10 @@ const docTemplate = `{
                 "password": {
                     "type": "string",
                     "example": "password123"
+                },
+                "turnstileToken": {
+                    "description": "The token of the Turnstile widget. Required where the server verifies it.",
+                    "type": "string"
                 }
             }
         },
@@ -1446,6 +1523,7 @@ const docTemplate = `{
                 "blocks",
                 "frame",
                 "id",
+                "kind",
                 "title",
                 "updatedAt"
             ],
@@ -1465,6 +1543,14 @@ const docTemplate = `{
                 "id": {
                     "type": "string",
                     "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "lean",
+                        "business"
+                    ],
+                    "example": "lean"
                 },
                 "title": {
                     "type": "string",

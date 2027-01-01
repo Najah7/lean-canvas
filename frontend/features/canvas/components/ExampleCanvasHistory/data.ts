@@ -1,4 +1,4 @@
-import type { CanvasContent } from "@/features/canvas/models/canvas";
+import { emptyContent, type CanvasContent } from "@/features/canvas/models/canvas";
 
 /** Newest first, each saved the given number of days before today. */
 export const exampleRevisions: readonly { daysAgo: number; time: string; content: CanvasContent }[] = [
@@ -6,9 +6,11 @@ export const exampleRevisions: readonly { daysAgo: number; time: string; content
     daysAgo: 0,
     time: "20:14",
     content: {
+      kind: "lean",
       title: "となりの工具箱",
       frame: "walnut",
       blocks: {
+        ...emptyContent().blocks,
         problem: "・年に数回しか使わない工具を買うのはもったいない\n・買っても置き場所がない",
         customerSegments: "・集合住宅に住む30〜40代\n・家具の組み立てや修理を自分でしたい人",
         uniqueValueProposition: "歩いて行ける距離で、必要な日だけ工具を借りられる",
@@ -28,9 +30,11 @@ export const exampleRevisions: readonly { daysAgo: number; time: string; content
     daysAgo: 1,
     time: "23:07",
     content: {
+      kind: "lean",
       title: "となりの工具箱",
       frame: "walnut",
       blocks: {
+        ...emptyContent().blocks,
         problem: "・年に数回しか使わない工具を買うのはもったいない\n・買っても置き場所がない",
         customerSegments: "・集合住宅に住む30〜40代\n・家具の組み立てや修理を自分でしたい人",
         uniqueValueProposition: "歩いて行ける距離で、必要な日だけ工具を借りられる",
@@ -50,9 +54,11 @@ export const exampleRevisions: readonly { daysAgo: number; time: string; content
     daysAgo: 1,
     time: "22:28",
     content: {
+      kind: "lean",
       title: "となりの工具箱",
       frame: "walnut",
       blocks: {
+        ...emptyContent().blocks,
         problem: "・年に数回しか使わない工具を買うのはもったいない\n・買っても置き場所がない",
         customerSegments: "・集合住宅に住む30〜40代\n・家具の組み立てや修理を自分でしたい人",
         uniqueValueProposition: "歩いて行ける距離で、必要な日だけ工具を借りられる",
@@ -72,9 +78,11 @@ export const exampleRevisions: readonly { daysAgo: number; time: string; content
     daysAgo: 1,
     time: "09:13",
     content: {
+      kind: "lean",
       title: "となりの工具箱",
       frame: "walnut",
       blocks: {
+        ...emptyContent().blocks,
         problem: "・年に数回しか使わない工具を買うのはもったいない\n・買っても置き場所がない",
         customerSegments: "・集合住宅に住む30〜40代\n・家具の組み立てや修理を自分でしたい人",
         uniqueValueProposition: "工具を借りられるアプリ",
@@ -94,9 +102,11 @@ export const exampleRevisions: readonly { daysAgo: number; time: string; content
     daysAgo: 2,
     time: "07:51",
     content: {
+      kind: "lean",
       title: "となりの工具箱",
       frame: "walnut",
       blocks: {
+        ...emptyContent().blocks,
         problem: "・年に数回しか使わない工具を買うのはもったいない\n・買っても置き場所がない",
         customerSegments: "・集合住宅に住む30〜40代\n・家具の組み立てや修理を自分でしたい人",
         uniqueValueProposition: "工具を借りられるアプリ",
@@ -116,9 +126,11 @@ export const exampleRevisions: readonly { daysAgo: number; time: string; content
     daysAgo: 3,
     time: "22:36",
     content: {
+      kind: "lean",
       title: "となりの工具箱",
       frame: "walnut",
       blocks: {
+        ...emptyContent().blocks,
         problem: "・年に数回しか使わない工具を買うのはもったいない\n・買っても置き場所がない",
         customerSegments: "・集合住宅に住む人",
         uniqueValueProposition: "工具を借りられるアプリ",
@@ -138,9 +150,11 @@ export const exampleRevisions: readonly { daysAgo: number; time: string; content
     daysAgo: 4,
     time: "16:19",
     content: {
+      kind: "lean",
       title: "となりの工具箱",
       frame: "walnut",
       blocks: {
+        ...emptyContent().blocks,
         problem: "・年に数回しか使わない工具を買うのはもったいない\n・買っても置き場所がない",
         customerSegments: "・集合住宅に住む人",
         uniqueValueProposition: "",
@@ -160,9 +174,11 @@ export const exampleRevisions: readonly { daysAgo: number; time: string; content
     daysAgo: 4,
     time: "15:33",
     content: {
+      kind: "lean",
       title: "となりの工具箱",
       frame: "walnut",
       blocks: {
+        ...emptyContent().blocks,
         problem: "・年に数回しか使わない工具を買うのはもったいない",
         customerSegments: "",
         uniqueValueProposition: "",

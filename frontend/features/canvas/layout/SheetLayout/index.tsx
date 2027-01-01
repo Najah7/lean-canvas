@@ -1,10 +1,11 @@
 import type { ReactNode, Ref } from "react";
 import type { CanvasContent, Frame } from "@/features/canvas/models/canvas";
 import { BlockGrid } from "@/shared/components";
-import type { BlockDefinition, BlockKey } from "@/shared/models/block";
+import type { BlockDefinition, BlockKey, CanvasKind } from "@/shared/models/block";
 import styles from "./index.module.css";
 
 type Props = {
+  kind: CanvasKind;
   frame: Frame;
   title: ReactNode;
   /** What is written in a block or sub field, or null when it has nothing to show. */
@@ -16,12 +17,12 @@ type Props = {
   ref?: Ref<HTMLDivElement>;
 };
 
-export function SheetLayout({ frame, title, text, placeholder, activeKey, ref }: Props) {
+export function SheetLayout({ kind, frame, title, text, placeholder, activeKey, ref }: Props) {
   return (
     <div ref={ref} className={`${styles.frame} frame ${frame}`}>
       <div className={`${styles.paper} linen`}>
         <h2 className={styles.title}>{title}</h2>
-        <BlockGrid className={styles.grid}>
+        <BlockGrid kind={kind} className={styles.grid}>
           {(block) => {
             const { key, color, name, sub } = block;
             const body = text(key);

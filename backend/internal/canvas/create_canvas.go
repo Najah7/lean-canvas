@@ -11,8 +11,8 @@ func NewCreateCanvasUseCase(store Store, idGenerator IDGenerator) *CreateCanvasU
 	return &CreateCanvasUseCase{store: store, idGenerator: idGenerator}
 }
 
-func (uc *CreateCanvasUseCase) Execute(ctx context.Context, userID, title, frame string, blocks Blocks) (created Canvas, err error) {
-	canvas, err := NewCanvas(uc.idGenerator.NewID(), userID, title, frame, blocks)
+func (uc *CreateCanvasUseCase) Execute(ctx context.Context, userID, title, kind, frame string, blocks Blocks) (created Canvas, err error) {
+	canvas, err := NewCanvas(uc.idGenerator.NewID(), userID, title, kind, frame, blocks)
 	if err != nil {
 		return Canvas{}, err
 	}

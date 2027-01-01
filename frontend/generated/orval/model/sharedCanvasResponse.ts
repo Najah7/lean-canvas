@@ -7,11 +7,13 @@
  */
 import type { BlocksResponse } from './blocksResponse';
 import type { SharedCanvasResponseFrame } from './sharedCanvasResponseFrame';
+import type { SharedCanvasResponseKind } from './sharedCanvasResponseKind';
 
 export interface SharedCanvasResponse {
   blocks: BlocksResponse;
   frame: SharedCanvasResponseFrame;
   id: string;
+  kind: SharedCanvasResponseKind;
   title: string;
   updatedAt: string;
 }

@@ -94,9 +94,38 @@ jobs:
       - run: make test/feature
         working-directory: backend
 
+  # A release deploys the image that image_tag names, so without a new tag the API would silently stay as it is.
+  image-tag:
+    name: image tag
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: image
+        uses: ./.github/actions/changes
+        with:
+          # What goes into the image, as in build_and_push_backend.yml.
+          paths: |
+            backend
+            :(exclude)backend/*_test.go
+            :(exclude)backend/test
+            :(exclude)backend/*.md
+      - if: steps.image.outputs.changed == 'true'
+        env:
+          TFVARS: infra/gcp/api/vars/default.tfvars
+        run: |
+          if ! git diff HEAD^1 HEAD -- "$TFVARS" | grep -q '^+image_tag[[:space:]]*='; then
+            echo "::error file=$TFVARS::backend/ has changed, but image_tag has not. Set it to the tag that \"build and push backend\" printed."
+            exit 1
+          fi
+
   result:
     name: backend result
-    needs: [changes, check, unit-test, feature-test]
+    needs: [changes, check, unit-test, feature-test, image-tag]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -1,0 +1,14 @@
+.message {
+  padding: clamp(72px, 10vw, 136px) clamp(16px, 4vw, 48px) 0;
+  text-align: center;
+}
+
+.message h2 {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: clamp(28px, 4.2vw, 56px);
+  line-height: 1.5;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}

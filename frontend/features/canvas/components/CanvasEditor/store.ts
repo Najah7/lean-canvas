@@ -8,7 +8,7 @@ import {
   type CanvasContent,
   type CanvasField,
   type CanvasPatch,
-  type LeanCanvas,
+  type Canvas,
 } from "@/features/canvas/models/canvas";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
 import { findTooLongField } from "@/features/canvas/models/limits";
@@ -25,20 +25,20 @@ export type EditorState = {
   saveStatus: SaveStatus;
   /** Set when something asked for needs an account. */
   signInNeeded?: boolean;
-} & ({ status: "loading" | "missing"; canvas: null } | { status: "ready"; canvas: LeanCanvas });
+} & ({ status: "loading" | "missing"; canvas: null } | { status: "ready"; canvas: Canvas });
 
 export const LOADING: EditorState = { status: "loading", canvas: null, saveStatus: "idle" };
 const MISSING: EditorState = { status: "missing", canvas: null, saveStatus: "idle" };
 
-export type OpenResult = { canvas: LeanCanvas } | { failure: CanvasFailure | "missing" };
-export type CreateResult = { canvas: LeanCanvas } | { failure: CanvasFailure };
+export type OpenResult = { canvas: Canvas } | { failure: CanvasFailure | "missing" };
+export type CreateResult = { canvas: Canvas } | { failure: CanvasFailure };
 
 export type ShareResult = { shareToken: string | undefined } | { failure: CanvasFailure };
 
 export type EditorOperations = {
   checkSignedIn(): Promise<CanvasFailure | null>;
   open(id: string): Promise<OpenResult>;
-  create(canvas: LeanCanvas): Promise<CreateResult>;
+  create(canvas: Canvas): Promise<CreateResult>;
   save(id: string, changes: CanvasPatch): Promise<CanvasFailure | null>;
   share(id: string): Promise<ShareResult>;
   unshare(id: string): Promise<CanvasFailure | null>;
@@ -67,8 +67,13 @@ const window2navigation = (target: Window) => (target as Window & { navigation?:
 export type CanvasStore = ReturnType<typeof createCanvasStore>;
 
 function source2content(source: CanvasSource): CanvasContent | undefined {
-  if (source.kind === "blank") return emptyContent();
+  if (source.kind === "blank") return emptyContent(source.canvasKind);
   return TEMPLATES.find(({ id }) => id === source.id)?.content;
+}
+
+function source2path(source: CanvasSource): string {
+  if (source.kind === "template") return `/canvases/new?template=${encodeURIComponent(source.id)}`;
+  return `/canvases/new?kind=${(source.kind === "blank" && source.canvasKind) || "lean"}`;
 }
 
 export function createCanvasStore({ source, operations, onCreate, onUnauthorized, confirm, navigate }: Options) {
@@ -372,9 +377,7 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
   function prepareSignIn() {
     saveAfterSignIn = true;
     keepDraft();
-    setReturnPath(
-      source.kind === "template" ? `/canvases/new?template=${encodeURIComponent(source.id)}` : "/canvases/new",
-    );
+    setReturnPath(source2path(source));
     dismissSignIn();
   }
 

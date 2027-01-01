@@ -36,7 +36,7 @@ func (h *CreateCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	created, err := h.useCase.Execute(r.Context(), middleware.UserID(r), req.Title, req.Frame, canvas.Blocks(*req.Blocks))
+	created, err := h.useCase.Execute(r.Context(), middleware.UserID(r), req.Title, req.Kind, req.Frame, canvas.Blocks(*req.Blocks))
 	if err != nil {
 		writeCanvasError(w, r, err)
 		return
@@ -49,6 +49,7 @@ type CanvasSummaryResponse struct {
 	LastOpenedAt time.Time      `json:"lastOpenedAt" example:"2026-12-27T19:00:00+09:00" validate:"required"`
 	ID           string         `json:"id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
 	Title        string         `json:"title" example:"My idea" validate:"required"`
+	Kind         string         `json:"kind" example:"lean" enums:"lean,business" validate:"required"`
 	Frame        string         `json:"frame" example:"walnut" enums:"walnut,gold,oak" validate:"required"`
 	CreatedAt    time.Time      `json:"createdAt" example:"2026-12-27T19:00:00+09:00" validate:"required"`
 	UpdatedAt    time.Time      `json:"updatedAt" example:"2026-12-27T19:00:00+09:00" validate:"required"`
@@ -97,7 +98,7 @@ func (h *ListCanvasesHandler) Handle(w http.ResponseWriter, r *http.Request) {
 
 	res := CanvasListResponse{Canvases: make([]CanvasSummaryResponse, 0, len(page.Canvases)), NextPageToken: encodePageToken(page.Next)}
 	for _, s := range page.Canvases {
-		res.Canvases = append(res.Canvases, CanvasSummaryResponse{ID: s.ID, Title: s.Title, Frame: s.Frame, CreatedAt: s.CreatedAt, UpdatedAt: s.UpdatedAt, Blocks: BlocksResponse(s.Blocks), LastOpenedAt: s.LastOpenedAt})
+		res.Canvases = append(res.Canvases, CanvasSummaryResponse{ID: s.ID, Title: s.Title, Kind: s.Kind, Frame: s.Frame, CreatedAt: s.CreatedAt, UpdatedAt: s.UpdatedAt, Blocks: BlocksResponse(s.Blocks), LastOpenedAt: s.LastOpenedAt})
 	}
 	writeJSON(w, http.StatusOK, res)
 }

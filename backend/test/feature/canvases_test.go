@@ -20,7 +20,22 @@ func TestCreateCanvas(t *testing.T) {
 		{
 			name:   "created",
 			input:  testutil.Request{Method: http.MethodPost, Path: "/api/v1/canvases", Body: `{"title": "t", "frame": "gold", "blocks": {"problem": "p"}}`},
-			output: testutil.Response{Status: http.StatusCreated, Body: `{"id": "<ulid>", "title": "t", "frame": "gold", "blocks": {"problem": "p", "customerSegments": "", "uniqueValueProposition": "", "solution": "", "channels": "", "revenueStreams": "", "costStructure": "", "keyMetrics": "", "unfairAdvantage": "", "existingAlternatives": "", "earlyAdopters": "", "highLevelConcept": ""}, "createdAt": "<time>", "updatedAt": "<time>", "lastOpenedAt": "<time>"}`},
+			output: testutil.Response{Status: http.StatusCreated, Body: `{"id": "<ulid>", "title": "t", "kind": "lean", "frame": "gold", "blocks": {"problem": "p", "customerSegments": "", "uniqueValueProposition": "", "solution": "", "channels": "", "revenueStreams": "", "costStructure": "", "keyMetrics": "", "unfairAdvantage": "", "existingAlternatives": "", "earlyAdopters": "", "highLevelConcept": "", "keyPartners": "", "keyActivities": "", "keyResources": "", "customerRelationships": ""}, "createdAt": "<time>", "updatedAt": "<time>", "lastOpenedAt": "<time>"}`},
+		},
+		{
+			name:   "business model canvas created",
+			input:  testutil.Request{Method: http.MethodPost, Path: "/api/v1/canvases", Body: `{"title": "t", "kind": "business", "frame": "gold", "blocks": {"keyPartners": "p"}}`},
+			output: testutil.Response{Status: http.StatusCreated, Body: `{"id": "<ulid>", "title": "t", "kind": "business", "frame": "gold", "blocks": {"problem": "", "customerSegments": "", "uniqueValueProposition": "", "solution": "", "channels": "", "revenueStreams": "", "costStructure": "", "keyMetrics": "", "unfairAdvantage": "", "existingAlternatives": "", "earlyAdopters": "", "highLevelConcept": "", "keyPartners": "p", "keyActivities": "", "keyResources": "", "customerRelationships": ""}, "createdAt": "<time>", "updatedAt": "<time>", "lastOpenedAt": "<time>"}`},
+		},
+		{
+			name:   "block of another type",
+			input:  testutil.Request{Method: http.MethodPost, Path: "/api/v1/canvases", Body: `{"kind": "business", "frame": "gold", "blocks": {"problem": "p"}}`},
+			output: testutil.Response{Status: http.StatusBadRequest, Body: `{"error": "problem: the kind of the canvas has no such block"}`},
+		},
+		{
+			name:   "unknown type",
+			input:  testutil.Request{Method: http.MethodPost, Path: "/api/v1/canvases", Body: `{"kind": "other", "frame": "gold", "blocks": {}}`},
+			output: testutil.Response{Status: http.StatusBadRequest, Body: `{"error": "kind must be lean or business"}`},
 		},
 		{
 			name:   "unknown block",
@@ -58,7 +73,7 @@ func TestListCanvases(t *testing.T) {
 		{
 			name:   "listed",
 			input:  testutil.Request{Method: http.MethodGet, Path: "/api/v1/canvases", Body: ``},
-			output: testutil.Response{Status: http.StatusOK, Body: `{"canvases": [{"id": "canvas-id", "title": "My idea", "frame": "oak", "blocks": {"problem": "new", "customerSegments": "", "uniqueValueProposition": "", "solution": "", "channels": "", "revenueStreams": "", "costStructure": "", "keyMetrics": "", "unfairAdvantage": "", "existingAlternatives": "", "earlyAdopters": "", "highLevelConcept": ""}, "createdAt": "<time>", "updatedAt": "<time>", "lastOpenedAt": "<time>"}]}`},
+			output: testutil.Response{Status: http.StatusOK, Body: `{"canvases": [{"id": "canvas-id", "title": "My idea", "kind": "lean", "frame": "oak", "blocks": {"problem": "new", "customerSegments": "", "uniqueValueProposition": "", "solution": "", "channels": "", "revenueStreams": "", "costStructure": "", "keyMetrics": "", "unfairAdvantage": "", "existingAlternatives": "", "earlyAdopters": "", "highLevelConcept": "", "keyPartners": "", "keyActivities": "", "keyResources": "", "customerRelationships": ""}, "createdAt": "<time>", "updatedAt": "<time>", "lastOpenedAt": "<time>"}]}`},
 		},
 	}
 

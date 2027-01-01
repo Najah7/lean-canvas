@@ -7,12 +7,14 @@
  */
 import type { BlocksResponse } from './blocksResponse';
 import type { CanvasResponseFrame } from './canvasResponseFrame';
+import type { CanvasResponseKind } from './canvasResponseKind';
 
 export interface CanvasResponse {
   blocks: BlocksResponse;
   createdAt: string;
   frame: CanvasResponseFrame;
   id: string;
+  kind: CanvasResponseKind;
   lastOpenedAt: string;
   /** Left out while the canvas is not shared. */
   shareToken?: string;

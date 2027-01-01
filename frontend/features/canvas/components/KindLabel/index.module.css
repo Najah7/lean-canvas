@@ -1,0 +1,10 @@
+.label {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  color: #d5dbe8;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: nowrap;
+}

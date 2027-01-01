@@ -1,14 +1,15 @@
 import type { CanvasPatchRequest, CanvasResponse } from "@/generated/orval/model";
 import { BLOCKS } from "@/shared/data/blocks";
+import type { CanvasKind } from "@/shared/models/block";
 
-export type LeanCanvas = CanvasResponse;
-export type CanvasContent = Pick<LeanCanvas, "title" | "frame" | "blocks">;
+export type Canvas = CanvasResponse;
+export type CanvasContent = Pick<Canvas, "title" | "kind" | "frame" | "blocks">;
 export type Frame = CanvasContent["frame"];
 export type CanvasField = "title" | "frame" | keyof CanvasContent["blocks"];
 export type CanvasPatch = CanvasPatchRequest;
 
-export function canvas2content({ title, frame, blocks }: CanvasContent): CanvasContent {
-  return { title, frame, blocks };
+export function canvas2content({ title, kind, frame, blocks }: CanvasContent): CanvasContent {
+  return { title, kind, frame, blocks };
 }
 
 export function content2patch({ title, frame, blocks }: CanvasContent, fields: Iterable<CanvasField>): CanvasPatch {
@@ -21,9 +22,10 @@ export function content2patch({ title, frame, blocks }: CanvasContent, fields: I
   return patch;
 }
 
-export function emptyContent(): CanvasContent {
+export function emptyContent(kind: CanvasKind = "lean"): CanvasContent {
   return {
     title: "",
+    kind,
     blocks: {
       problem: "",
       customerSegments: "",
@@ -37,12 +39,16 @@ export function emptyContent(): CanvasContent {
       existingAlternatives: "",
       earlyAdopters: "",
       highLevelConcept: "",
+      keyPartners: "",
+      keyActivities: "",
+      keyResources: "",
+      customerRelationships: "",
     },
     frame: "walnut",
   };
 }
 
-export function createCanvas(content: CanvasContent, now: string): LeanCanvas {
+export function createCanvas(content: CanvasContent, now: string): Canvas {
   return { ...content, id: crypto.randomUUID(), createdAt: now, updatedAt: now, lastOpenedAt: now };
 }
 
@@ -54,8 +60,8 @@ export function title2displayTitle(title: string, untitled: string): string {
   return isBlank(title) ? untitled : title;
 }
 
-export function countEmptyBlocks({ blocks }: Pick<CanvasContent, "blocks">): number {
-  return BLOCKS.filter(({ key }) => isBlank(blocks[key])).length;
+export function countEmptyBlocks({ kind, blocks }: Pick<CanvasContent, "kind" | "blocks">): number {
+  return BLOCKS[kind].filter(({ key }) => isBlank(blocks[key])).length;
 }
 
 export function hasText({ title, blocks }: CanvasContent): boolean {

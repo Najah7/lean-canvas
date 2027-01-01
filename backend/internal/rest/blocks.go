@@ -13,6 +13,10 @@ type BlocksRequest struct {
 	ExistingAlternatives   string `json:"existingAlternatives,omitempty"`
 	EarlyAdopters          string `json:"earlyAdopters,omitempty"`
 	HighLevelConcept       string `json:"highLevelConcept,omitempty"`
+	KeyPartners            string `json:"keyPartners,omitempty"`
+	KeyActivities          string `json:"keyActivities,omitempty"`
+	KeyResources           string `json:"keyResources,omitempty"`
+	CustomerRelationships  string `json:"customerRelationships,omitempty"`
 }
 
 // A block that is left out is not changed, and an empty string clears it.
@@ -29,6 +33,10 @@ type BlocksPatchRequest struct {
 	ExistingAlternatives   *string `json:"existingAlternatives,omitempty"`
 	EarlyAdopters          *string `json:"earlyAdopters,omitempty"`
 	HighLevelConcept       *string `json:"highLevelConcept,omitempty"`
+	KeyPartners            *string `json:"keyPartners,omitempty"`
+	KeyActivities          *string `json:"keyActivities,omitempty"`
+	KeyResources           *string `json:"keyResources,omitempty"`
+	CustomerRelationships  *string `json:"customerRelationships,omitempty"`
 }
 
 type BlocksResponse struct {
@@ -44,4 +52,8 @@ type BlocksResponse struct {
 	ExistingAlternatives   string `json:"existingAlternatives" validate:"required"`
 	EarlyAdopters          string `json:"earlyAdopters" validate:"required"`
 	HighLevelConcept       string `json:"highLevelConcept" validate:"required"`
+	KeyPartners            string `json:"keyPartners" validate:"required"`
+	KeyActivities          string `json:"keyActivities" validate:"required"`
+	KeyResources           string `json:"keyResources" validate:"required"`
+	CustomerRelationships  string `json:"customerRelationships" validate:"required"`
 }

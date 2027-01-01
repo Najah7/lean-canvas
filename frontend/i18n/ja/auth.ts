@@ -6,6 +6,11 @@ export const auth = {
   requestFailed: "通信に失敗しました。時間をおいて、もう一度お試しください。",
   or: "または",
   google: "Googleで続ける",
+  humanCheck: {
+    failedError: "人であることを確認できませんでした。もう一度お試しください。",
+    checking: "人であることを確認しています。終わってから、もう一度押してください。",
+    loadError: "確認の画面を読み込めませんでした。ページを読み込み直してください。",
+  },
   login: {
     metaDescription: "ログインして、描きかけのリーンキャンバスのつづきを書きます。",
     lead: "描きかけの一枚の、つづきから。",
@@ -20,9 +25,6 @@ export const auth = {
     metaDescription: "アカウントを登録して、最初のリーンキャンバスを描きはじめます。",
     lead: "最初の一枚を、ここから。",
     emailTooLongError: "メールアドレスは254文字以内で入力してください。",
-    notHumanError: "人であることを確認できませんでした。もう一度お試しください。",
-    checkingHuman: "人であることを確認しています。終わってから、もう一度押してください。",
-    humanCheckLoadError: "確認の画面を読み込めませんでした。ページを読み込み直してください。",
     termsBefore: "登録すると、",
     terms: "利用規約",
     termsBetween: "と",

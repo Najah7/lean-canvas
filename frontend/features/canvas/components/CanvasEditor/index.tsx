@@ -1,10 +1,12 @@
 "use client";
 
+import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useSyncExternalStore } from "react";
-import { LeanCanvas } from "@/features/canvas/components/LeanCanvas";
+import { CanvasWorkspace } from "@/features/canvas/components/CanvasWorkspace";
 import { useCanvasStore } from "./hooks/useCanvasStore";
 import { CanvasNotFound } from "@/features/canvas/components/CanvasNotFound";
-import { SignInPrompt } from "./parts";
+import { KindPrompt, SignInPrompt } from "./parts";
+import { lacksKind } from "./source";
 import { LOADING } from "./store";
 
 const getServerSnapshot = () => LOADING;
@@ -20,16 +22,27 @@ function OpenedCanvas() {
   if (status === "missing") return <CanvasNotFound />;
   return (
     <>
-      <LeanCanvas canvas={canvas} store={store} saveStatus={saveStatus} />
+      <CanvasWorkspace canvas={canvas} store={store} saveStatus={saveStatus} />
       {signInNeeded && <SignInPrompt store={store} />}
+    </>
+  );
+}
+
+// No store is made until a kind is chosen, as the kind of a canvas cannot be changed.
+function CanvasByUrl() {
+  if (!lacksKind(usePathname(), useSearchParams())) return <OpenedCanvas />;
+  return (
+    <>
+      <CanvasWorkspace canvas={null} />
+      <KindPrompt />
     </>
   );
 }
 
 export function CanvasEditor() {
   return (
-    <Suspense fallback={<LeanCanvas canvas={null} />}>
-      <OpenedCanvas />
+    <Suspense fallback={<CanvasWorkspace canvas={null} />}>
+      <CanvasByUrl />
     </Suspense>
   );
 }

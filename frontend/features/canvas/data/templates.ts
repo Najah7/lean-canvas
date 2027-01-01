@@ -1,4 +1,4 @@
-import type { CanvasContent } from "@/features/canvas/models/canvas";
+import { emptyContent, type CanvasContent } from "@/features/canvas/models/canvas";
 
 export type CanvasTemplate = { id: string; label: string; content: CanvasContent };
 
@@ -6,11 +6,13 @@ export type CanvasTemplate = { id: string; label: string; content: CanvasContent
 export const TEMPLATES: readonly CanvasTemplate[] = [
   {
     id: "app",
-    label: "記入例：アプリ",
+    label: "記入例：リーンキャンバス",
     content: {
       title: "となりの工具箱",
+      kind: "lean",
       frame: "oak",
       blocks: {
+        ...emptyContent().blocks,
         problem: "・年に数回しか使わない工具を買うのはもったいない\n・買っても置き場所がない",
         customerSegments: "・集合住宅に住む30〜40代\n・家具の組み立てや修理を自分でしたい人",
         uniqueValueProposition: "歩いて行ける距離で、必要な日だけ工具を借りられる",
@@ -28,45 +30,22 @@ export const TEMPLATES: readonly CanvasTemplate[] = [
   },
   {
     id: "shop",
-    label: "記入例：お店",
+    label: "記入例：ビジネスキャンバス",
     content: {
       title: "朝いちパン予約便",
+      kind: "business",
       frame: "gold",
       blocks: {
-        problem: "・出勤前は店が開いていない\n・人気のパンは昼には売り切れる",
+        ...emptyContent().blocks,
         customerSegments: "・駅の近くで働く会社員\n・朝食を買って出勤する人",
         uniqueValueProposition: "前の晩に選んだ焼きたてを、駅前で待たずに受け取れる",
-        solution: "・前日の夜までにスマホで予約\n・朝6時半から駅前で受け渡し",
         channels: "・駅の改札前のちらし\n・店頭のレジで案内",
+        customerRelationships: "・受け渡しのときの声かけ\n・定期予約の人へ新作のお知らせ",
         revenueStreams: "・パンの売上\n・週3回の定期予約",
+        keyResources: "・パンを焼く職人と窯\n・予約を受けるしくみ\n・駅前の受け渡し場所",
+        keyActivities: "・早朝の仕込みと焼き上げ\n・予約の管理と受け渡し",
+        keyPartners: "・小麦粉などの仕入れ先\n・受け渡し場所を貸してくれる駅前の店",
         costStructure: "・材料費と早朝の人件費\n・受け渡し場所の使用料",
-        keyMetrics: "・1日の予約数\n・翌週も予約した人の割合",
-        unfairAdvantage: "・長年の常連客\n・駅前の受け渡し場所",
-        existingAlternatives: "コンビニのパン",
-        earlyAdopters: "毎朝同じ電車に乗る人",
-        highLevelConcept: "パンの朝刊",
-      },
-    },
-  },
-  {
-    id: "community",
-    label: "記入例：地域の活動",
-    content: {
-      title: "空き教室の時間貸し",
-      frame: "walnut",
-      blocks: {
-        problem: "・習い事や集まりに使える場所が少ない\n・放課後の教室が空いたまま",
-        customerSegments: "・小さな教室をひらきたい人\n・地域のサークル",
-        uniqueValueProposition: "学校の空き教室を、1時間から手ごろに使える",
-        solution: "・空き時間をカレンダーで公開\n・鍵の受け渡しは地域の当番が担当",
-        channels: "・町内会の回覧板\n・図書館の掲示板",
-        revenueStreams: "・1時間ごとの利用料\n・自治体の補助金",
-        costStructure: "・清掃と光熱費\n・保険料\n・当番への謝礼",
-        keyMetrics: "・月に使われた時間\n・続けて使う団体の数",
-        unfairAdvantage: "・学校と町内会の協力",
-        existingAlternatives: "公民館の貸し部屋",
-        earlyAdopters: "生徒が数人の個人教室",
-        highLevelConcept: "教室のシェアオフィス",
       },
     },
   },

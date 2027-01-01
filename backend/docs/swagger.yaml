@@ -6,6 +6,8 @@ definitions:
         type: string
       costStructure:
         type: string
+      customerRelationships:
+        type: string
       customerSegments:
         type: string
       earlyAdopters:
@@ -14,7 +16,13 @@ definitions:
         type: string
       highLevelConcept:
         type: string
+      keyActivities:
+        type: string
       keyMetrics:
+        type: string
+      keyPartners:
+        type: string
+      keyResources:
         type: string
       problem:
         type: string
@@ -33,6 +41,8 @@ definitions:
         type: string
       costStructure:
         type: string
+      customerRelationships:
+        type: string
       customerSegments:
         type: string
       earlyAdopters:
@@ -41,7 +51,13 @@ definitions:
         type: string
       highLevelConcept:
         type: string
+      keyActivities:
+        type: string
       keyMetrics:
+        type: string
+      keyPartners:
+        type: string
+      keyResources:
         type: string
       problem:
         type: string
@@ -60,6 +76,8 @@ definitions:
         type: string
       costStructure:
         type: string
+      customerRelationships:
+        type: string
       customerSegments:
         type: string
       earlyAdopters:
@@ -68,7 +86,13 @@ definitions:
         type: string
       highLevelConcept:
         type: string
+      keyActivities:
+        type: string
       keyMetrics:
+        type: string
+      keyPartners:
+        type: string
+      keyResources:
         type: string
       problem:
         type: string
@@ -83,11 +107,15 @@ definitions:
     required:
     - channels
     - costStructure
+    - customerRelationships
     - customerSegments
     - earlyAdopters
     - existingAlternatives
     - highLevelConcept
+    - keyActivities
     - keyMetrics
+    - keyPartners
+    - keyResources
     - problem
     - revenueStreams
     - solution
@@ -132,6 +160,13 @@ definitions:
         - oak
         example: walnut
         type: string
+      kind:
+        description: Left out, it is lean. It cannot be changed afterwards.
+        enum:
+        - lean
+        - business
+        example: lean
+        type: string
       title:
         example: My idea
         type: string
@@ -156,6 +191,12 @@ definitions:
       id:
         example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
         type: string
+      kind:
+        enum:
+        - lean
+        - business
+        example: lean
+        type: string
       lastOpenedAt:
         example: "2026-12-27T19:00:00+09:00"
         type: string
@@ -173,6 +214,7 @@ definitions:
     - createdAt
     - frame
     - id
+    - kind
     - lastOpenedAt
     - title
     - updatedAt
@@ -194,6 +236,12 @@ definitions:
       id:
         example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
         type: string
+      kind:
+        enum:
+        - lean
+        - business
+        example: lean
+        type: string
       lastOpenedAt:
         example: "2026-12-27T19:00:00+09:00"
         type: string
@@ -208,6 +256,7 @@ definitions:
     - createdAt
     - frame
     - id
+    - kind
     - lastOpenedAt
     - title
     - updatedAt
@@ -235,6 +284,10 @@ definitions:
         type: string
       password:
         example: password123
+        type: string
+      turnstileToken:
+        description: The token of the Turnstile widget. Required where the server
+          verifies it.
         type: string
     required:
     - email
@@ -350,6 +403,12 @@ definitions:
       id:
         example: 01ARZ3NDEKTSV4RRFFQ69G5FAV
         type: string
+      kind:
+        enum:
+        - lean
+        - business
+        example: lean
+        type: string
       title:
         example: My idea
         type: string
@@ -360,6 +419,7 @@ definitions:
     - blocks
     - frame
     - id
+    - kind
     - title
     - updatedAt
     type: object
@@ -817,6 +877,10 @@ paths:
             $ref: '#/definitions/ErrorResponse'
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/ErrorResponse'
         "429":
