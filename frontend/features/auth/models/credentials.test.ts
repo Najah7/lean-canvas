@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { loginSchema, signupSchema } from "./credentials";
+import { completeSignupSchema, loginSchema, signupSchema } from "./credentials";
 
-const signup = { displayName: "a", email: "name@example.com", password: "12345678" };
+const account = { displayName: "a", password: "12345678" };
 
 const invalidFields = (result: { error?: { issues: { path: PropertyKey[] }[] } }) =>
   result.error?.issues.map((issue) => issue.path[0]) ?? [];
@@ -24,23 +24,31 @@ describe("loginSchema", () => {
 });
 
 describe("signupSchema", () => {
+  it("limits the length of the email address", () => {
+    expect(invalidFields(signupSchema.safeParse({ email: "name@example.com" }))).toEqual([]);
+    const email = `${"a".repeat(243)}@example.com`;
+    expect(invalidFields(signupSchema.safeParse({ email }))).toEqual(["email"]);
+  });
+});
+
+describe("completeSignupSchema", () => {
   it("accepts valid values and trims the display name", () => {
-    expect(signupSchema.parse({ ...signup, displayName: " a " })).toEqual(signup);
+    expect(completeSignupSchema.parse({ ...account, displayName: " a " })).toEqual(account);
   });
 
   it.each(["", "   ", "\u3000"])("rejects a blank display name: %j", (displayName) => {
-    expect(invalidFields(signupSchema.safeParse({ ...signup, displayName }))).toEqual(["displayName"]);
+    expect(invalidFields(completeSignupSchema.safeParse({ ...account, displayName }))).toEqual(["displayName"]);
   });
 
-  it("limits the lengths of the display name and the email address", () => {
-    expect(invalidFields(signupSchema.safeParse({ ...signup, displayName: "😀".repeat(50) }))).toEqual([]);
-    expect(invalidFields(signupSchema.safeParse({ ...signup, displayName: "a".repeat(51) }))).toEqual(["displayName"]);
-    const email = `${"a".repeat(243)}@example.com`;
-    expect(invalidFields(signupSchema.safeParse({ ...signup, email }))).toEqual(["email"]);
+  it("limits the length of the display name", () => {
+    expect(invalidFields(completeSignupSchema.safeParse({ ...account, displayName: "😀".repeat(50) }))).toEqual([]);
+    expect(invalidFields(completeSignupSchema.safeParse({ ...account, displayName: "a".repeat(51) }))).toEqual([
+      "displayName",
+    ]);
   });
 
   it("requires at least 8 characters in the password", () => {
-    expect(invalidFields(signupSchema.safeParse({ ...signup, password: "1234567" }))).toEqual(["password"]);
-    expect(invalidFields(signupSchema.safeParse({ ...signup, password: "12345678" }))).toEqual([]);
+    expect(invalidFields(completeSignupSchema.safeParse({ ...account, password: "1234567" }))).toEqual(["password"]);
+    expect(invalidFields(completeSignupSchema.safeParse({ ...account, password: "12345678" }))).toEqual([]);
   });
 });
