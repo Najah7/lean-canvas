@@ -1,4 +1,4 @@
-import { title2displayTitle, type LeanCanvas } from "@/features/canvas/models/canvas";
+import { title2displayTitle, type Canvas } from "@/features/canvas/models/canvas";
 
 export type SortKey = "opened" | "name";
 export type ListView = "picture" | "row";
@@ -7,9 +7,9 @@ export type DateKind = "today" | "thisYear" | "older";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type ListedCanvas = LeanCanvas & { displayName: string };
+export type ListedCanvas = Canvas & { displayName: string };
 
-export function canvas2listed(canvas: LeanCanvas, untitled: string): ListedCanvas {
+export function canvas2listed(canvas: Canvas, untitled: string): ListedCanvas {
   return { ...canvas, displayName: title2displayTitle(canvas.title, untitled) };
 }
 

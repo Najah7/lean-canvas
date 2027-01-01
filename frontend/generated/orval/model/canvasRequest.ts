@@ -7,9 +7,12 @@
  */
 import type { BlocksRequest } from './blocksRequest';
 import type { CanvasRequestFrame } from './canvasRequestFrame';
+import type { CanvasRequestKind } from './canvasRequestKind';
 
 export interface CanvasRequest {
   blocks: BlocksRequest;
   frame: CanvasRequestFrame;
+  /** Left out, it is lean. It cannot be changed afterwards. */
+  kind?: CanvasRequestKind;
   title?: string;
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { CanvasItemMenu } from "@/features/canvas/components/CanvasItemMenu";
 import { CanvasThumbnail } from "@/features/canvas/components/CanvasThumbnail";
+import { KindLabel } from "@/features/canvas/components/KindLabel";
 import { RenameInput } from "@/features/canvas/components/RenameInput";
 import type { ListedCanvas } from "@/features/canvas/models/canvasList";
 import styles from "./index.module.css";
@@ -45,7 +46,7 @@ export function CanvasRow({ canvas, untitled, href, date, store }: Props) {
 
   const thumbnail = (
     <span className={styles.thumbnail}>
-      <CanvasThumbnail frame={canvas.frame} blocks={canvas.blocks} size="row" />
+      <CanvasThumbnail kind={canvas.kind} frame={canvas.frame} blocks={canvas.blocks} size="row" />
     </span>
   );
 
@@ -63,6 +64,7 @@ export function CanvasRow({ canvas, untitled, href, date, store }: Props) {
           <span className={styles.title}>{name}</span>
         </Link>
       )}
+      <KindLabel kind={canvas.kind} />
       <span className={styles.date}>{date}</span>
       {store && (
         <CanvasItemMenu

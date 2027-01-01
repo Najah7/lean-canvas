@@ -9,6 +9,7 @@ export { CanvasItemMenu } from "./CanvasItemMenu";
 export { CanvasList } from "./CanvasList";
 export { CanvasListItem } from "./CanvasListItem";
 export { CanvasThumbnail } from "./CanvasThumbnail";
+export { KindLabel } from "./KindLabel";
 export { ExampleCanvasList } from "./ExampleCanvasList";
 export { RenameInput } from "./RenameInput";
 export { NewCanvasPicker } from "./NewCanvasPicker";

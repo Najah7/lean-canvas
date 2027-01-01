@@ -24,7 +24,7 @@ export function VersionListItem({ version, now, selected, expanded, store }: Pro
   const changesId = useId();
   const date = i18n("canvas.history.dateTime", "ja")(new Date(version.at), now);
   const changes = changesBetween(version.previous, version.content);
-  const changed = BLOCKS.filter(({ key }) => changes.blocks.includes(key));
+  const changed = BLOCKS[version.content.kind].filter(({ key }) => changes.blocks.includes(key));
   const names = [
     ...changed.map((block) => block.name),
     ...(changes.title ? [i18n("canvas.history.titleName", "ja")] : []),
@@ -38,10 +38,11 @@ export function VersionListItem({ version, now, selected, expanded, store }: Pro
     )(i18n("canvas.history.dateTime", "ja")(new Date(version.restoredFrom.createdAt), now));
   const notes = [version.current && i18n("canvas.history.current", "ja"), restoredFrom].filter(Boolean);
 
-  const { title, frame, blocks } = version.content;
+  const { title, kind, frame, blocks } = version.content;
   const copy = () =>
     void store.copy({
       title: i18n("canvas.history.copyTitle", "ja")(title2displayTitle(title, i18n("canvas.untitled", "ja"))),
+      kind,
       frame,
       blocks,
     });

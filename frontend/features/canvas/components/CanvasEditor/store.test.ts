@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createCanvas, emptyContent, type CanvasPatch, type LeanCanvas } from "@/features/canvas/models/canvas";
+import { createCanvas, emptyContent, type CanvasPatch, type Canvas } from "@/features/canvas/models/canvas";
 import type { CanvasFailure } from "@/features/canvas/models/failure";
 import { answer, getSnapshot as getConfirmation } from "@/shared/confirm/store";
 import { getSnapshot as getToasts } from "@/shared/notification/toast/store";
@@ -18,11 +18,11 @@ import {
 const OPENED_BEFORE = "2026-01-01T00:00:00.000Z";
 const saved = createCanvas({ ...emptyContent(), title: "保存済み" }, OPENED_BEFORE);
 
-function setup(source: CanvasSource, stored: LeanCanvas | null = null) {
+function setup(source: CanvasSource, stored: Canvas | null = null) {
   const operations = {
     checkSignedIn: vi.fn(async (): Promise<CanvasFailure | null> => null),
     open: vi.fn(async (): Promise<OpenResult> => (stored ? { canvas: stored } : { failure: "missing" })),
-    create: vi.fn(async (canvas: LeanCanvas): Promise<CreateResult> => {
+    create: vi.fn(async (canvas: Canvas): Promise<CreateResult> => {
       stored = { ...canvas, id: "issued" };
       return { canvas: stored };
     }),
@@ -406,7 +406,7 @@ describe("leaving with unsaved input", () => {
 });
 
 describe("sharing", () => {
-  async function opened(source: CanvasSource, stored: LeanCanvas | null = null) {
+  async function opened(source: CanvasSource, stored: Canvas | null = null) {
     const context = setup(source, stored);
     context.store.subscribe(() => {});
     await settle();
@@ -512,7 +512,7 @@ describe("writing without an account", () => {
     await before.store.save();
     before.store.prepareSignIn();
     before.unsubscribe();
-    expect(takeReturnPath()).toBe("/canvases/new");
+    expect(takeReturnPath()).toBe("/canvases/new?kind=lean");
 
     const { store, operations, onCreate } = setup({ kind: "blank" });
     store.subscribe(() => {});

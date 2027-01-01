@@ -7,12 +7,14 @@
  */
 import type { BlocksResponse } from './blocksResponse';
 import type { CanvasSummaryResponseFrame } from './canvasSummaryResponseFrame';
+import type { CanvasSummaryResponseKind } from './canvasSummaryResponseKind';
 
 export interface CanvasSummaryResponse {
   blocks: BlocksResponse;
   createdAt: string;
   frame: CanvasSummaryResponseFrame;
   id: string;
+  kind: CanvasSummaryResponseKind;
   lastOpenedAt: string;
   title: string;
   updatedAt: string;

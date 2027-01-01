@@ -8,7 +8,7 @@ export function VersionPreviewPlaceholder() {
       <p role="status" className={styles.loading}>
         {i18n("canvas.history.loading", "ja")}
       </p>
-      <SheetLayout frame="walnut" title={" "} text={() => null} />
+      <SheetLayout kind="lean" frame="walnut" title={" "} text={() => null} />
     </>
   );
 }

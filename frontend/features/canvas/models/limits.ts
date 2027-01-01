@@ -10,10 +10,10 @@ export const MAX_SUB_FIELD_LENGTH = 150;
 export type TooLongField = { field: Exclude<CanvasField, "frame">; name?: string; max: number };
 
 /** The first field that is too long to be saved. The title has no name here, as it is not a block. */
-export function findTooLongField({ title, blocks }: CanvasContent): TooLongField | undefined {
+export function findTooLongField({ title, kind, blocks }: CanvasContent): TooLongField | undefined {
   const fields: (TooLongField & { value: string })[] = [
     { field: "title", value: title, max: MAX_TITLE_LENGTH },
-    ...BLOCKS.flatMap(({ key, name, sub }) => [
+    ...BLOCKS[kind].flatMap(({ key, name, sub }) => [
       { field: key, name, value: blocks[key], max: MAX_BLOCK_LENGTH },
       ...(sub ? [{ field: sub.key, name: sub.label, value: blocks[sub.key], max: MAX_SUB_FIELD_LENGTH }] : []),
     ]),

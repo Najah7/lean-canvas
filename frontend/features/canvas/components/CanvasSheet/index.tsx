@@ -15,6 +15,7 @@ export function CanvasSheet({ canvas, activeKey, ref }: Props) {
   return (
     <SheetLayout
       ref={ref}
+      kind={canvas.kind}
       frame={canvas.frame}
       title={title2displayTitle(canvas.title, i18n("canvas.untitled", "ja"))}
       activeKey={activeKey}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HomeGuide, HomeHero, SignedInRedirect } from "@/features/home/components";
+import { HomeGuide, HomeHero, HomeMessage, SignedInRedirect } from "@/features/home/components";
 import { i18n } from "@/i18n";
 import { Footer, Header } from "@/shared/components";
 import styles from "./page.module.css";
@@ -22,7 +22,9 @@ export default function HomePage() {
       <Header links={links} />
       <main>
         <HomeHero />
-        <HomeGuide />
+        <HomeMessage />
+        <HomeGuide kind="lean" />
+        <HomeGuide kind="business" />
       </main>
       <Footer />
     </div>

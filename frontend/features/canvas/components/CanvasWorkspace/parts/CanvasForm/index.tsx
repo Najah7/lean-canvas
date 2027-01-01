@@ -45,7 +45,7 @@ export function CanvasForm({ canvas, ready, store, onActiveChange }: Props) {
       <LengthNotice id="f-title-length" value={canvas.title} max={MAX_TITLE_LENGTH} />
 
       <div className={styles.blocks}>
-        {BLOCKS.map(({ key, number, color, name, prompt, rows, sub }) => (
+        {BLOCKS[canvas.kind].map(({ key, number, color, name, prompt, rows, sub }) => (
           <div key={key} onFocus={() => onActiveChange(key)} onBlur={() => onActiveChange(null)}>
             <label htmlFor={`f-${key}`} className={`${styles.blockLabel} brush ${color}`}>
               {number}. {name}

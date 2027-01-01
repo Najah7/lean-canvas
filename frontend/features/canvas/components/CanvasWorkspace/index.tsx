@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { BlockKey, SubFieldKey } from "@/shared/models/block";
-import { emptyContent, type Frame, type LeanCanvas as Canvas } from "@/features/canvas/models/canvas";
+import { emptyContent, type Frame, type Canvas } from "@/features/canvas/models/canvas";
 import { Footer, Header } from "@/shared/components";
 import { i18n } from "@/i18n";
 import { CanvasForm, CanvasLayout, CanvasPreview } from "./parts";
@@ -31,7 +31,7 @@ type Props = {
   saveStatus?: SaveStatus;
 };
 
-export function LeanCanvas({ canvas, store, saveStatus }: Props) {
+export function CanvasWorkspace({ canvas, store, saveStatus }: Props) {
   const [activeKey, setActiveKey] = useState<BlockKey | null>(null);
   const shown = canvas ?? PLACEHOLDER;
   const ready = canvas !== null;

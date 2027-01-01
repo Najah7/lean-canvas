@@ -1,8 +1,10 @@
-import type { CanvasContent } from "@/features/canvas/models/canvas";
+import { emptyContent, type CanvasContent } from "@/features/canvas/models/canvas";
 
 export const exampleCanvas: CanvasContent = {
+  kind: "lean",
   title: "となりの工具箱",
   blocks: {
+    ...emptyContent().blocks,
     problem: "・年に数回しか使わない工具を買うのはもったいない\n・買っても置き場所がない",
     customerSegments: "・集合住宅に住む30〜40代\n・家具の組み立てや修理を自分でしたい人",
     uniqueValueProposition: "歩いて行ける距離で、必要な日だけ工具を借りられる",
