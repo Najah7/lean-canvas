@@ -23,7 +23,7 @@ func TestNewCanvas(t *testing.T) {
 			sut := NewCanvas
 
 			// Act
-			got, err := sut("canvas-id", "user-id", "title", tt.input, Blocks{})
+			got, err := sut("canvas-id", "user-id", "title", "lean", tt.input, Blocks{})
 
 			// Assert
 			if !errors.Is(err, tt.outputErr) || got.Frame != tt.output {
@@ -130,11 +130,47 @@ func TestNewCanvasLength(t *testing.T) {
 			sut := NewCanvas
 
 			// Act
-			_, err := sut("canvas-id", "user-id", tt.input.title, "oak", tt.input.blocks)
+			_, err := sut("canvas-id", "user-id", tt.input.title, "lean", "oak", tt.input.blocks)
 
 			// Assert
 			if !errors.Is(err, tt.outputErr) {
 				t.Errorf("got %v, want %v", err, tt.outputErr)
+			}
+		})
+	}
+}
+
+func TestNewCanvasKind(t *testing.T) {
+	type newCanvasInput struct {
+		kind   string
+		blocks Blocks
+	}
+	tests := []struct {
+		name      string
+		input     newCanvasInput
+		output    Kind
+		outputErr error
+	}{
+		{name: "lean", input: newCanvasInput{kind: "lean", blocks: Blocks{Problem: "p", Channels: "c"}}, output: KindLean},
+		{name: "business", input: newCanvasInput{kind: "business", blocks: Blocks{KeyPartners: "p", Channels: "c"}}, output: KindBusiness},
+		{name: "left out", input: newCanvasInput{}, output: KindLean},
+		{name: "unknown", input: newCanvasInput{kind: "other"}, outputErr: ErrInvalidKind},
+		{name: "business block on lean", input: newCanvasInput{kind: "lean", blocks: Blocks{KeyPartners: "p"}}, outputErr: ErrBlockNotOfKind},
+		{name: "lean block on business", input: newCanvasInput{kind: "business", blocks: Blocks{Problem: "p"}}, outputErr: ErrBlockNotOfKind},
+		{name: "sub field on business", input: newCanvasInput{kind: "business", blocks: Blocks{EarlyAdopters: "p"}}, outputErr: ErrBlockNotOfKind},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Arrange
+			sut := NewCanvas
+
+			// Act
+			got, err := sut("canvas-id", "user-id", "title", tt.input.kind, "oak", tt.input.blocks)
+
+			// Assert
+			if !errors.Is(err, tt.outputErr) || got.Kind != tt.output {
+				t.Errorf("got %q, %v; want %q, %v", got.Kind, err, tt.output, tt.outputErr)
 			}
 		})
 	}

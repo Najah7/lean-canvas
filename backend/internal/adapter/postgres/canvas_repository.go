@@ -73,6 +73,7 @@ func (r *canvasRepository) FindByOwnerID(ctx context.Context, userID string, que
 		summaries = append(summaries, canvas.CanvasSummary{
 			ID:           row.ID,
 			Title:        row.Title,
+			Kind:         row.Kind,
 			Frame:        row.Frame,
 			Blocks:       blocks,
 			CreatedAt:    row.CreatedAt,
@@ -120,6 +121,7 @@ func (r *canvasRepository) Save(ctx context.Context, newCanvas canvas.Canvas) (c
 		ID:      newCanvas.ID,
 		OwnerID: newCanvas.OwnerID,
 		Title:   newCanvas.Title,
+		Kind:    string(newCanvas.Kind),
 		Frame:   string(newCanvas.Frame),
 	})
 	if err != nil {
@@ -263,6 +265,7 @@ func row2canvas(row db.GetCanvasRow, blocks canvas.Blocks) canvas.Canvas {
 		ID:           row.ID,
 		OwnerID:      row.OwnerID,
 		Title:        row.Title,
+		Kind:         canvas.Kind(row.Kind),
 		Frame:        canvas.Frame(row.Frame),
 		Blocks:       blocks,
 		CreatedAt:    row.CreatedAt,

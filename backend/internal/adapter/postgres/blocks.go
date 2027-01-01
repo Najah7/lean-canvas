@@ -21,6 +21,10 @@ func blockFields(blocks *canvas.Blocks) map[string]*string {
 		"existingAlternatives":   &blocks.ExistingAlternatives,
 		"earlyAdopters":          &blocks.EarlyAdopters,
 		"highLevelConcept":       &blocks.HighLevelConcept,
+		"keyPartners":            &blocks.KeyPartners,
+		"keyActivities":          &blocks.KeyActivities,
+		"keyResources":           &blocks.KeyResources,
+		"customerRelationships":  &blocks.CustomerRelationships,
 	}
 }
 

@@ -11,6 +11,7 @@ import (
 type SharedCanvasResponse struct {
 	ID        string         `json:"id" example:"01ARZ3NDEKTSV4RRFFQ69G5FAV" validate:"required"`
 	Title     string         `json:"title" example:"My idea" validate:"required"`
+	Kind      string         `json:"kind" example:"lean" enums:"lean,business" validate:"required"`
 	Frame     string         `json:"frame" example:"walnut" enums:"walnut,gold,oak" validate:"required"`
 	Blocks    BlocksResponse `json:"blocks" validate:"required"`
 	UpdatedAt time.Time      `json:"updatedAt" example:"2026-12-27T19:00:00+09:00" validate:"required"`
@@ -42,6 +43,7 @@ func (h *GetSharedCanvasHandler) Handle(w http.ResponseWriter, r *http.Request) 
 	writeJSON(w, http.StatusOK, SharedCanvasResponse{
 		ID:        found.ID,
 		Title:     found.Title,
+		Kind:      string(found.Kind),
 		Frame:     string(found.Frame),
 		Blocks:    BlocksResponse(found.Blocks),
 		UpdatedAt: found.UpdatedAt,
