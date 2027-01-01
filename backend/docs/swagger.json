@@ -974,6 +974,9 @@
                 "costStructure": {
                     "type": "string"
                 },
+                "customerRelationships": {
+                    "type": "string"
+                },
                 "customerSegments": {
                     "type": "string"
                 },
@@ -986,7 +989,16 @@
                 "highLevelConcept": {
                     "type": "string"
                 },
+                "keyActivities": {
+                    "type": "string"
+                },
                 "keyMetrics": {
+                    "type": "string"
+                },
+                "keyPartners": {
+                    "type": "string"
+                },
+                "keyResources": {
                     "type": "string"
                 },
                 "problem": {
@@ -1015,6 +1027,9 @@
                 "costStructure": {
                     "type": "string"
                 },
+                "customerRelationships": {
+                    "type": "string"
+                },
                 "customerSegments": {
                     "type": "string"
                 },
@@ -1027,7 +1042,16 @@
                 "highLevelConcept": {
                     "type": "string"
                 },
+                "keyActivities": {
+                    "type": "string"
+                },
                 "keyMetrics": {
+                    "type": "string"
+                },
+                "keyPartners": {
+                    "type": "string"
+                },
+                "keyResources": {
                     "type": "string"
                 },
                 "problem": {
@@ -1052,11 +1076,15 @@
             "required": [
                 "channels",
                 "costStructure",
+                "customerRelationships",
                 "customerSegments",
                 "earlyAdopters",
                 "existingAlternatives",
                 "highLevelConcept",
+                "keyActivities",
                 "keyMetrics",
+                "keyPartners",
+                "keyResources",
                 "problem",
                 "revenueStreams",
                 "solution",
@@ -1068,6 +1096,9 @@
                     "type": "string"
                 },
                 "costStructure": {
+                    "type": "string"
+                },
+                "customerRelationships": {
                     "type": "string"
                 },
                 "customerSegments": {
@@ -1082,7 +1113,16 @@
                 "highLevelConcept": {
                     "type": "string"
                 },
+                "keyActivities": {
+                    "type": "string"
+                },
                 "keyMetrics": {
+                    "type": "string"
+                },
+                "keyPartners": {
+                    "type": "string"
+                },
+                "keyResources": {
                     "type": "string"
                 },
                 "problem": {
@@ -1160,6 +1200,15 @@
                     ],
                     "example": "walnut"
                 },
+                "kind": {
+                    "description": "Left out, it is lean. It cannot be changed afterwards.",
+                    "type": "string",
+                    "enum": [
+                        "lean",
+                        "business"
+                    ],
+                    "example": "lean"
+                },
                 "title": {
                     "type": "string",
                     "example": "My idea"
@@ -1173,6 +1222,7 @@
                 "createdAt",
                 "frame",
                 "id",
+                "kind",
                 "lastOpenedAt",
                 "title",
                 "updatedAt"
@@ -1197,6 +1247,14 @@
                 "id": {
                     "type": "string",
                     "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "lean",
+                        "business"
+                    ],
+                    "example": "lean"
                 },
                 "lastOpenedAt": {
                     "type": "string",
@@ -1223,6 +1281,7 @@
                 "createdAt",
                 "frame",
                 "id",
+                "kind",
                 "lastOpenedAt",
                 "title",
                 "updatedAt"
@@ -1247,6 +1306,14 @@
                 "id": {
                     "type": "string",
                     "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "lean",
+                        "business"
+                    ],
+                    "example": "lean"
                 },
                 "lastOpenedAt": {
                     "type": "string",
@@ -1449,6 +1516,7 @@
                 "blocks",
                 "frame",
                 "id",
+                "kind",
                 "title",
                 "updatedAt"
             ],
@@ -1468,6 +1536,14 @@
                 "id": {
                     "type": "string",
                     "example": "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "lean",
+                        "business"
+                    ],
+                    "example": "lean"
                 },
                 "title": {
                     "type": "string",

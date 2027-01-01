@@ -40,7 +40,7 @@ func TestCreateCanvas(t *testing.T) {
 			sut := NewCreateCanvasUseCase(&store, &fakeIDGenerator{})
 
 			// Act
-			_, err := sut.Execute(context.Background(), "user-id", "title", "oak", tt.input)
+			_, err := sut.Execute(context.Background(), "user-id", "title", "lean", "oak", tt.input)
 
 			// Assert
 			if !errors.Is(err, tt.outputErr) {

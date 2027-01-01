@@ -11,7 +11,7 @@ import (
 )
 
 const getCanvas = `-- name: GetCanvas :one
-SELECT id, owner_id, title, frame, created_at, updated_at, last_opened_at, share_token
+SELECT id, owner_id, title, kind, frame, created_at, updated_at, last_opened_at, share_token
 FROM canvases
 WHERE id = $1
   AND owner_id = $2
@@ -27,6 +27,7 @@ type GetCanvasRow struct {
 	ID           string
 	OwnerID      string
 	Title        string
+	Kind         string
 	Frame        string
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
@@ -41,6 +42,7 @@ func (q *Queries) GetCanvas(ctx context.Context, arg GetCanvasParams) (GetCanvas
 		&i.ID,
 		&i.OwnerID,
 		&i.Title,
+		&i.Kind,
 		&i.Frame,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -51,7 +53,7 @@ func (q *Queries) GetCanvas(ctx context.Context, arg GetCanvasParams) (GetCanvas
 }
 
 const getCanvasByShareToken = `-- name: GetCanvasByShareToken :one
-SELECT id, owner_id, title, frame, created_at, updated_at, last_opened_at, share_token
+SELECT id, owner_id, title, kind, frame, created_at, updated_at, last_opened_at, share_token
 FROM canvases
 WHERE share_token = $1::text
   AND deleted_at IS NULL
@@ -61,6 +63,7 @@ type GetCanvasByShareTokenRow struct {
 	ID           string
 	OwnerID      string
 	Title        string
+	Kind         string
 	Frame        string
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
@@ -75,6 +78,7 @@ func (q *Queries) GetCanvasByShareToken(ctx context.Context, shareToken string) 
 		&i.ID,
 		&i.OwnerID,
 		&i.Title,
+		&i.Kind,
 		&i.Frame,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -85,7 +89,7 @@ func (q *Queries) GetCanvasByShareToken(ctx context.Context, shareToken string) 
 }
 
 const getDeletedCanvas = `-- name: GetDeletedCanvas :one
-SELECT id, owner_id, title, frame, created_at, updated_at, last_opened_at, share_token
+SELECT id, owner_id, title, kind, frame, created_at, updated_at, last_opened_at, share_token
 FROM canvases
 WHERE id = $1
   AND owner_id = $2
@@ -101,6 +105,7 @@ type GetDeletedCanvasRow struct {
 	ID           string
 	OwnerID      string
 	Title        string
+	Kind         string
 	Frame        string
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
@@ -115,6 +120,7 @@ func (q *Queries) GetDeletedCanvas(ctx context.Context, arg GetDeletedCanvasPara
 		&i.ID,
 		&i.OwnerID,
 		&i.Title,
+		&i.Kind,
 		&i.Frame,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -125,7 +131,7 @@ func (q *Queries) GetDeletedCanvas(ctx context.Context, arg GetDeletedCanvasPara
 }
 
 const listCanvasesByLastOpened = `-- name: ListCanvasesByLastOpened :many
-SELECT id, owner_id, title, frame, created_at, updated_at, last_opened_at, share_token
+SELECT id, owner_id, title, kind, frame, created_at, updated_at, last_opened_at, share_token
 FROM canvases
 WHERE owner_id = $1
   AND deleted_at IS NULL
@@ -151,6 +157,7 @@ type ListCanvasesByLastOpenedRow struct {
 	ID           string
 	OwnerID      string
 	Title        string
+	Kind         string
 	Frame        string
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
@@ -177,6 +184,7 @@ func (q *Queries) ListCanvasesByLastOpened(ctx context.Context, arg ListCanvases
 			&i.ID,
 			&i.OwnerID,
 			&i.Title,
+			&i.Kind,
 			&i.Frame,
 			&i.CreatedAt,
 			&i.UpdatedAt,
@@ -194,7 +202,7 @@ func (q *Queries) ListCanvasesByLastOpened(ctx context.Context, arg ListCanvases
 }
 
 const listCanvasesByTitle = `-- name: ListCanvasesByTitle :many
-SELECT id, owner_id, title, frame, created_at, updated_at, last_opened_at, share_token
+SELECT id, owner_id, title, kind, frame, created_at, updated_at, last_opened_at, share_token
 FROM canvases
 WHERE owner_id = $1
   AND deleted_at IS NULL
@@ -221,6 +229,7 @@ type ListCanvasesByTitleRow struct {
 	ID           string
 	OwnerID      string
 	Title        string
+	Kind         string
 	Frame        string
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
@@ -247,6 +256,7 @@ func (q *Queries) ListCanvasesByTitle(ctx context.Context, arg ListCanvasesByTit
 			&i.ID,
 			&i.OwnerID,
 			&i.Title,
+			&i.Kind,
 			&i.Frame,
 			&i.CreatedAt,
 			&i.UpdatedAt,

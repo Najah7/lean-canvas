@@ -15,6 +15,7 @@ type Canvas struct {
 	ID        string
 	OwnerID   string
 	Title     string
+	Kind      Kind
 	Frame     Frame
 	Blocks    Blocks
 	CreatedAt time.Time
@@ -33,7 +34,11 @@ type CanvasPatch struct {
 }
 
 // The times are left zero, because the repository decides them.
-func NewCanvas(id, ownerID, title, frame string, blocks Blocks) (Canvas, error) {
+func NewCanvas(id, ownerID, title, kind, frame string, blocks Blocks) (Canvas, error) {
+	canvasKind, err := NewKind(kind)
+	if err != nil {
+		return Canvas{}, err
+	}
 	canvasFrame, err := NewFrame(frame)
 	if err != nil {
 		return Canvas{}, err
@@ -44,7 +49,10 @@ func NewCanvas(id, ownerID, title, frame string, blocks Blocks) (Canvas, error) 
 	if err := blocks.validate(); err != nil {
 		return Canvas{}, err
 	}
-	return Canvas{ID: id, OwnerID: ownerID, Title: title, Frame: canvasFrame, Blocks: blocks}, nil
+	if err := blocks.validateFor(canvasKind); err != nil {
+		return Canvas{}, err
+	}
+	return Canvas{ID: id, OwnerID: ownerID, Title: title, Kind: canvasKind, Frame: canvasFrame, Blocks: blocks}, nil
 }
 
 func (c Canvas) Patch(p CanvasPatch) (Canvas, error) {
@@ -68,10 +76,17 @@ func (c Canvas) Patch(p CanvasPatch) (Canvas, error) {
 	patch(&c.Blocks.ExistingAlternatives, p.Blocks.ExistingAlternatives)
 	patch(&c.Blocks.EarlyAdopters, p.Blocks.EarlyAdopters)
 	patch(&c.Blocks.HighLevelConcept, p.Blocks.HighLevelConcept)
+	patch(&c.Blocks.KeyPartners, p.Blocks.KeyPartners)
+	patch(&c.Blocks.KeyActivities, p.Blocks.KeyActivities)
+	patch(&c.Blocks.KeyResources, p.Blocks.KeyResources)
+	patch(&c.Blocks.CustomerRelationships, p.Blocks.CustomerRelationships)
 	if err := validateTitle(c.Title); err != nil {
 		return Canvas{}, err
 	}
 	if err := c.Blocks.validate(); err != nil {
+		return Canvas{}, err
+	}
+	if err := c.Blocks.validateFor(c.Kind); err != nil {
 		return Canvas{}, err
 	}
 	return c, nil
