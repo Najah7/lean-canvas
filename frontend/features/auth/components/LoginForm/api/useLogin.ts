@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { usePostLogin } from "@/generated/orval/endpoints/auth/auth";
 import type { LoginValues } from "@/features/auth/models/credentials";
 
-export type LoginFailure = "wrongCredentials" | "rateLimited" | "requestFailed";
+export type LoginFailure = "wrongCredentials" | "notHuman" | "rateLimited" | "requestFailed";
 
 type Options = {
   onSuccess: () => void;
@@ -20,9 +20,10 @@ export function useLogin({ onSuccess, onFailure }: Options) {
       },
       onError: (error) => {
         if (error.status === 429) onFailure("rateLimited");
+        else if (error.status === 403) onFailure("notHuman");
         else onFailure(error.status === 401 ? "wrongCredentials" : "requestFailed");
       },
     },
   });
-  return (values: LoginValues) => mutateAsync({ data: values });
+  return (values: LoginValues, turnstileToken: string) => mutateAsync({ data: { ...values, turnstileToken } });
 }

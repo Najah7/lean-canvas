@@ -89,6 +89,11 @@ export type postLoginResponse401 = {
   status: 401
 }
 
+export type postLoginResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
 export type postLoginResponse429 = {
   data: ErrorResponse
   status: 429
@@ -102,7 +107,7 @@ export type postLoginResponse500 = {
 export type postLoginResponseSuccess = (postLoginResponse200) & {
   headers: Headers;
 };
-export type postLoginResponseError = (postLoginResponse400 | postLoginResponse401 | postLoginResponse429 | postLoginResponse500) & {
+export type postLoginResponseError = (postLoginResponse400 | postLoginResponse401 | postLoginResponse403 | postLoginResponse429 | postLoginResponse500) & {
   headers: Headers;
 };
 

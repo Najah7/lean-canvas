@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Turnstile } from "@/features/auth/components/Turnstile";
+import { useHumanCheck } from "@/features/auth/hooks/useHumanCheck";
 import { signupSchema, type SignupValues } from "@/features/auth/models/credentials";
 import { i18n } from "@/i18n";
 import { SubmitButton, TextField } from "@/shared/components";
@@ -8,38 +9,23 @@ import { useZodForm } from "@/shared/form/useZodForm";
 import { toast } from "@/shared/notification/toast";
 import { showRateLimited } from "@/shared/rateLimit/showRateLimited";
 import { useSignup } from "./api/useSignup";
-import { TURNSTILE_SITE_KEY } from "./data";
-import { Turnstile } from "./parts";
 import styles from "./index.module.css";
 
 const DEFAULT_VALUES: SignupValues = { email: "" };
 
-const showLoadError = () => toast.error(i18n("auth.signup.humanCheckLoadError", "ja"));
-
 export function EmailForm({ onSent }: { onSent: (email: string) => void }) {
-  const [token, setToken] = useState("");
-  // A token works once, so a failed signup needs a new widget.
-  const [attempt, setAttempt] = useState(0);
+  const { widgetKey, setToken, renew, withToken } = useHumanCheck();
   const signup = useSignup({
     onSuccess: onSent,
     onFailure: (failure) => {
-      setAttempt((previous) => previous + 1);
+      renew();
       if (failure === "rateLimited") showRateLimited();
       else if (failure === "invalidEmail") toast.error(i18n("auth.emailError", "ja"));
-      else if (failure === "notHuman") toast.error(i18n("auth.signup.notHumanError", "ja"));
+      else if (failure === "notHuman") toast.error(i18n("auth.humanCheck.failedError", "ja"));
       else toast.error(i18n("auth.requestFailed", "ja"));
     },
   });
   const { register, errors, locked, onSubmit } = useZodForm(signupSchema, DEFAULT_VALUES);
-
-  const submit = (values: SignupValues) => {
-    if (TURNSTILE_SITE_KEY && !token) {
-      toast.info(i18n("auth.signup.checkingHuman", "ja"));
-      // Rejected, so that the form can be submitted again.
-      return Promise.reject(new Error("no Turnstile token yet"));
-    }
-    return signup(values, token);
-  };
 
   const termsButton = (text: string) => (
     <button type="button" className={styles.termsLink} onClick={() => toast.info(i18n("common.preparing", "ja"))}>
@@ -49,7 +35,7 @@ export function EmailForm({ onSent }: { onSent: (email: string) => void }) {
 
   return (
     // "post" keeps the input out of the URL if the form is submitted before hydration.
-    <form noValidate method="post" className={styles.form} onSubmit={onSubmit(submit)}>
+    <form noValidate method="post" className={styles.form} onSubmit={onSubmit(withToken(signup))}>
       <TextField
         {...register("email")}
         type="email"
@@ -68,9 +54,7 @@ export function EmailForm({ onSent }: { onSent: (email: string) => void }) {
         {termsButton(i18n("auth.signup.privacy", "ja"))}
         {i18n("auth.signup.termsAfter", "ja")}
       </p>
-      {TURNSTILE_SITE_KEY && (
-        <Turnstile key={attempt} siteKey={TURNSTILE_SITE_KEY} onToken={setToken} onLoadError={showLoadError} />
-      )}
+      <Turnstile key={widgetKey} onToken={setToken} />
       <SubmitButton text={i18n("auth.signup.submit", "ja")} disabled={locked} />
     </form>
   );
