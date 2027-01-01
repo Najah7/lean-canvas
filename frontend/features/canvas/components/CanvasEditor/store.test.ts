@@ -4,6 +4,7 @@ import type { CanvasFailure } from "@/features/canvas/models/failure";
 import { answer, getSnapshot as getConfirmation } from "@/shared/confirm/store";
 import { getSnapshot as getToasts } from "@/shared/notification/toast/store";
 import { takeReturnPath } from "@/shared/navigation/returnPath";
+import { memoryStorage } from "@/shared/storage/memoryStorage";
 import { readDraft } from "./draftStorage";
 import type { CanvasSource } from "./source";
 import {
@@ -42,18 +43,9 @@ function setup(source: CanvasSource, stored: LeanCanvas | null = null) {
 
 const settle = () => vi.advanceTimersByTimeAsync(0);
 
-function memoryStorage() {
-  const items = new Map<string, string>();
-  return {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-  };
-}
-
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.stubGlobal("sessionStorage", memoryStorage());
+  vi.stubGlobal("localStorage", memoryStorage());
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -539,6 +531,23 @@ describe("writing without an account", () => {
     store.subscribe(() => {});
     await settle();
     expect(operations.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not store the input again after another tab has stored it", async () => {
+    const before = await guest();
+    before.store.setTitle("kept");
+    before.store.prepareSignIn();
+    before.unsubscribe();
+
+    const other = setup({ kind: "blank" });
+    other.store.subscribe(() => {});
+    await settle();
+    expect(other.operations.create).toHaveBeenCalledTimes(1);
+
+    before.operations.checkSignedIn.mockResolvedValue(null);
+    before.store.subscribe(() => {});
+    await settle();
+    expect(before.operations.create).not.toHaveBeenCalled();
   });
 
   it("does not save a restored draft that was never asked to be saved", async () => {

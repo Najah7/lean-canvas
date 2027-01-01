@@ -17,15 +17,20 @@ export const loginSchema = z.object({
 });
 
 export const signupSchema = z.object({
+  email: email.refine((value) => !isTooLong(value, EMAIL_MAX_LENGTH)),
+});
+
+export const completeSignupSchema = z.object({
   displayName: z
     .string()
     .trim()
     .min(1)
     .refine((value) => !isTooLong(value, DISPLAY_NAME_MAX_LENGTH)),
-  email: email.refine((value) => !isTooLong(value, EMAIL_MAX_LENGTH)),
   password: z.string().min(PASSWORD_MIN_LENGTH),
 });
 
 export type LoginValues = z.infer<typeof loginSchema>;
 
 export type SignupValues = z.infer<typeof signupSchema>;
+
+export type CompleteSignupValues = z.infer<typeof completeSignupSchema>;

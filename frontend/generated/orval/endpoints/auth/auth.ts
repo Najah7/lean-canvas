@@ -25,11 +25,14 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CompleteSignupRequest,
   CredentialsRequest,
   ErrorResponse,
   MeResponse,
   SessionResponse,
-  SignupRequest
+  SignupRequest,
+  VerifySignupRequest,
+  VerifySignupResponse
 } from '../../model';
 
 
@@ -457,9 +460,9 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = glo
 
 
 
-export type postSignupResponse201 = {
-  data: SessionResponse
-  status: 201
+export type postSignupResponse202 = {
+  data: void
+  status: 202
 }
 
 export type postSignupResponse400 = {
@@ -472,11 +475,6 @@ export type postSignupResponse403 = {
   status: 403
 }
 
-export type postSignupResponse409 = {
-  data: ErrorResponse
-  status: 409
-}
-
 export type postSignupResponse429 = {
   data: ErrorResponse
   status: 429
@@ -487,10 +485,10 @@ export type postSignupResponse500 = {
   status: 500
 }
 
-export type postSignupResponseSuccess = (postSignupResponse201) & {
+export type postSignupResponseSuccess = (postSignupResponse202) & {
   headers: Headers;
 };
-export type postSignupResponseError = (postSignupResponse400 | postSignupResponse403 | postSignupResponse409 | postSignupResponse429 | postSignupResponse500) & {
+export type postSignupResponseError = (postSignupResponse400 | postSignupResponse403 | postSignupResponse429 | postSignupResponse500) & {
   headers: Headers;
 };
 
@@ -503,8 +501,8 @@ export const getPostSignupUrl = () => {
 }
 
 /**
- * Creates a user and sets the session cookie
- * @summary Sign up
+ * Mails the link that completes the signup. The response is the same for a registered email, which gets a notice instead
+ * @summary Request a signup
  */
 export const postSignup = async (signupRequest: SignupRequest, options?: RequestInit): Promise<postSignupResponseSuccess> => {
 
@@ -530,7 +528,7 @@ export const postSignup = async (signupRequest: SignupRequest, options?: Request
     }
     throw err;
   }
-  const data: postSignupResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  const data: postSignupResponseSuccess['data'] = body ? JSON.parse(body) : undefined
   return { data, status: res.status, headers: res.headers } as postSignupResponseSuccess
 }
 
@@ -573,8 +571,8 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type PostSignupMutationVariables = {data: SignupRequest}
 
     /**
- * Creates a user and sets the session cookie
- * @summary Sign up
+ * Mails the link that completes the signup. The response is the same for a registered email, which gets a notice instead
+ * @summary Request a signup
  */
 export const usePostSignup = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postSignup>>, TError,PostSignupMutationVariables, TContext>, fetch?: RequestInit}
@@ -585,4 +583,247 @@ export const usePostSignup = <TError = globalThis.Error & { info?: ErrorResponse
         TContext
       > => {
       return useMutation(getPostSignupMutationOptions(options), queryClient);
+    }
+    export type postSignupcompleteResponse201 = {
+  data: SessionResponse
+  status: 201
+}
+
+export type postSignupcompleteResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type postSignupcompleteResponse409 = {
+  data: ErrorResponse
+  status: 409
+}
+
+export type postSignupcompleteResponse410 = {
+  data: ErrorResponse
+  status: 410
+}
+
+export type postSignupcompleteResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type postSignupcompleteResponseSuccess = (postSignupcompleteResponse201) & {
+  headers: Headers;
+};
+export type postSignupcompleteResponseError = (postSignupcompleteResponse400 | postSignupcompleteResponse409 | postSignupcompleteResponse410 | postSignupcompleteResponse500) & {
+  headers: Headers;
+};
+
+export const getPostSignupcompleteUrl = () => {
+
+
+
+
+  return `/api/v1/signup:complete`
+}
+
+/**
+ * Creates the user of the token and sets the session cookie
+ * @summary Complete a signup
+ */
+export const postSignupcomplete = async (completeSignupRequest: CompleteSignupRequest, options?: RequestInit): Promise<postSignupcompleteResponseSuccess> => {
+
+  const res = await fetch(getPostSignupcompleteUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(completeSignupRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: postSignupcompleteResponseError['data'], status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: postSignupcompleteResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as postSignupcompleteResponseSuccess
+}
+
+
+
+
+
+export const getPostSignupcompleteMutationKey = () => ['postSignupcomplete'] as const;
+
+export const getPostSignupcompleteMutationOptions = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postSignupcomplete>>, TError,PostSignupcompleteMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof postSignupcomplete>>, TError,PostSignupcompleteMutationVariables, TContext> => {
+
+const mutationKey = getPostSignupcompleteMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postSignupcomplete>>, PostSignupcompleteMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postSignupcomplete(data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostSignupcompleteMutationResult = NonNullable<Awaited<ReturnType<typeof postSignupcomplete>>>
+    export type PostSignupcompleteMutationBody = CompleteSignupRequest
+    export type PostSignupcompleteMutationError = globalThis.Error & { info?: ErrorResponse; status?: number }
+    export type PostSignupcompleteMutationVariables = {data: CompleteSignupRequest}
+
+    /**
+ * Creates the user of the token and sets the session cookie
+ * @summary Complete a signup
+ */
+export const usePostSignupcomplete = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postSignupcomplete>>, TError,PostSignupcompleteMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postSignupcomplete>>,
+        TError,
+        PostSignupcompleteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostSignupcompleteMutationOptions(options), queryClient);
+    }
+    export type postSignupverifyResponse200 = {
+  data: VerifySignupResponse
+  status: 200
+}
+
+export type postSignupverifyResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type postSignupverifyResponse410 = {
+  data: ErrorResponse
+  status: 410
+}
+
+export type postSignupverifyResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type postSignupverifyResponseSuccess = (postSignupverifyResponse200) & {
+  headers: Headers;
+};
+export type postSignupverifyResponseError = (postSignupverifyResponse400 | postSignupverifyResponse410 | postSignupverifyResponse500) & {
+  headers: Headers;
+};
+
+export const getPostSignupverifyUrl = () => {
+
+
+
+
+  return `/api/v1/signup:verify`
+}
+
+/**
+ * Returns the email that the token of the mail link proves. The token stays usable
+ * @summary Verify a signup token
+ */
+export const postSignupverify = async (verifySignupRequest: VerifySignupRequest, options?: RequestInit): Promise<postSignupverifyResponseSuccess> => {
+
+  const res = await fetch(getPostSignupverifyUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(verifySignupRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: postSignupverifyResponseError['data'], status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: postSignupverifyResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as postSignupverifyResponseSuccess
+}
+
+
+
+
+
+export const getPostSignupverifyMutationKey = () => ['postSignupverify'] as const;
+
+export const getPostSignupverifyMutationOptions = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postSignupverify>>, TError,PostSignupverifyMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof postSignupverify>>, TError,PostSignupverifyMutationVariables, TContext> => {
+
+const mutationKey = getPostSignupverifyMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postSignupverify>>, PostSignupverifyMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postSignupverify(data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostSignupverifyMutationResult = NonNullable<Awaited<ReturnType<typeof postSignupverify>>>
+    export type PostSignupverifyMutationBody = VerifySignupRequest
+    export type PostSignupverifyMutationError = globalThis.Error & { info?: ErrorResponse; status?: number }
+    export type PostSignupverifyMutationVariables = {data: VerifySignupRequest}
+
+    /**
+ * Returns the email that the token of the mail link proves. The token stays usable
+ * @summary Verify a signup token
+ */
+export const usePostSignupverify = <TError = globalThis.Error & { info?: ErrorResponse; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postSignupverify>>, TError,PostSignupverifyMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postSignupverify>>,
+        TError,
+        PostSignupverifyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostSignupverifyMutationOptions(options), queryClient);
     }

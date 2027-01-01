@@ -1,1 +1,1 @@
-export { Turnstile } from "./Turnstile";
+export { EmailForm } from "./EmailForm";

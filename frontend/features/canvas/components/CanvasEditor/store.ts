@@ -85,6 +85,8 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
   let guest = false;
   // Set when signing in was asked for in order to save, which is then done without asking again.
   let saveAfterSignIn = false;
+  // Set while the input is also in the draft storage, where another tab can take it over.
+  let draftKept = false;
   let asking: AbortController | null = null;
   const listeners = new Set<() => void>();
 
@@ -114,7 +116,7 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
 
   function keepDraft() {
     if (state.status === "ready" && hasText(state.canvas)) {
-      writeDraft({ source, content: canvas2content(state.canvas), saveAfterSignIn });
+      draftKept = writeDraft({ source, content: canvas2content(state.canvas), saveAfterSignIn });
     }
   }
 
@@ -146,7 +148,7 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
       else {
         const { id, createdAt } = result.canvas;
         savedId = id;
-        removeDraft();
+        removeDraft(source);
         if (state.canvas) set({ ...state, canvas: { ...state.canvas, id, createdAt } });
         // After leaving, the address bar belongs to another screen.
         if (listeners.size > 0) onCreate(id);
@@ -196,7 +198,8 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
   function discard() {
     savedVersion = version;
     unsent.clear();
-    removeDraft();
+    // A stored canvas has no draft, so one found now is the input of another tab.
+    if (savedId === null) removeDraft(source);
     guardUnload();
   }
 
@@ -284,6 +287,7 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
         return;
       }
       if (draft) {
+        draftKept = true;
         version++;
         saveAfterSignIn = draft.saveAfterSignIn;
       }
@@ -300,6 +304,8 @@ export function createCanvasStore({ source, operations, onCreate, onUnauthorized
     }
     if (failure) fail(failure);
     guest = false;
+    // Gone when a tab opened by the signup mail has already stored it. Saving here too would make a copy.
+    if (draftKept && !readDraft(source)) saveAfterSignIn = false;
     if (!saveAfterSignIn) return;
     saveAfterSignIn = false;
     await flush();
