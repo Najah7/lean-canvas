@@ -1,15 +1,19 @@
 import { useCallback } from "react";
+import { i18n } from "@/i18n";
+import { toast } from "@/shared/notification/toast";
+import { TURNSTILE_SITE_KEY } from "@/features/auth/data/turnstile";
 import { loadTurnstile, type TurnstileApi } from "./loadTurnstile";
 
 type Props = {
-  siteKey: string;
   /** Receives an empty string when there is no token that can be sent. Must be a stable reference. */
   onToken: (token: string) => void;
-  /** Must be a stable reference. */
-  onLoadError: () => void;
 };
 
-export function Turnstile({ siteKey, onToken, onLoadError }: Props) {
+export function Turnstile({ onToken }: Props) {
+  return TURNSTILE_SITE_KEY ? <Widget siteKey={TURNSTILE_SITE_KEY} onToken={onToken} /> : null;
+}
+
+function Widget({ siteKey, onToken }: Props & { siteKey: string }) {
   // A ref rather than an effect, because the widget lives as long as the element it is drawn in.
   const draw = useCallback(
     (container: HTMLDivElement) => {
@@ -29,7 +33,7 @@ export function Turnstile({ siteKey, onToken, onLoadError }: Props) {
           widget = { api, id };
         },
         () => {
-          if (!removed) onLoadError();
+          if (!removed) toast.error(i18n("auth.humanCheck.loadError", "ja"));
         },
       );
       return () => {
@@ -38,7 +42,7 @@ export function Turnstile({ siteKey, onToken, onLoadError }: Props) {
         forget();
       };
     },
-    [siteKey, onToken, onLoadError],
+    [siteKey, onToken],
   );
 
   return <div ref={draw} />;
